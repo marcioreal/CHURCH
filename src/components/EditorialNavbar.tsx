@@ -38,7 +38,11 @@ export function EditorialNavbar({
     const destino = document.getElementById(href.slice(1));
     if (!destino) return;
     e.preventDefault();
-    destino.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (window.lenisScroll) {
+      window.lenisScroll.scrollTo(destino, { offset: -80 });
+    } else {
+      destino.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
     history.replaceState(null, "", href);
   };
 
