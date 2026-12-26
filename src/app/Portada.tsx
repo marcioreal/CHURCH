@@ -407,7 +407,8 @@ export default function Portada({ inicial }: { inicial: string | null }) {
   const colorHero = config.heroTextoColor?.trim() || paleta.primario;
   const alturaHeroVh = Math.min(100, Math.max(45, config.heroAlturaVh ?? 82));
 
-  const fuentesHref = `https://fonts.googleapis.com/css2?${Array.from(new Set(juego.google)).map((f) => `family=${f}`).join("&")}&display=swap`;
+  // Fuentes alojadas en el propio sitio (public/fonts/google). Solo se descargan las que usa la página.
+  const fuentesHref = "/fonts/google/fonts.css";
 
   const fontFaceCss = [
     `@font-face { font-family: "Alteix Sans Demo"; src: url("/fonts/AlteixsansRegulardemo-E4j1n.otf") format("opentype"); font-weight: 400; font-style: normal; font-display: swap; }`,
