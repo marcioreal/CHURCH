@@ -10,4 +10,7 @@ export type ExtConfig = ConfiguracionComunidadData & {
   heroPosicionV?: "arriba" | "centro" | "abajo";
   ofrendaUrlExterna?: string;
   ofrendaBotonTexto?: string;
+  heroImagenes?: string[];
+  heroCarrusel?: boolean;
+  heroCarruselSegundos?: number;
 };

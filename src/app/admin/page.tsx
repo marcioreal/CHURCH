@@ -379,6 +379,22 @@ export default function AdminPage() {
                   className="w-full"
                 />
               </div>
+              <div className="sm:col-span-2 space-y-2">
+                <label className="flex items-center gap-2 text-xs font-bold">
+                  <input type="checkbox" checked={Boolean(config.heroCarrusel)} onChange={(e) => setConfig({ ...config, heroCarrusel: e.target.checked })} />
+                  Hero con varias fotos que se deslizan
+                </label>
+                <label className="block text-xs font-bold mb-1">Fotos del carrusel (una URL por línea)</label>
+                <textarea
+                  rows={3}
+                  value={(config.heroImagenes || []).join("\n")}
+                  onChange={(e) => setConfig({ ...config, heroImagenes: e.target.value.split("\n") })}
+                  placeholder={"/uploads/foto1.jpg\nhttps://.../foto2.jpg"}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                />
+                <label className="block text-xs font-bold">Cambio automático cada {config.heroCarruselSegundos ?? 6} s</label>
+                <input type="range" min={3} max={15} step={1} value={config.heroCarruselSegundos ?? 6} onChange={(e) => setConfig({ ...config, heroCarruselSegundos: Number(e.target.value) })} className="w-full" />
+              </div>
               <div className="sm:col-span-2">
                 <label className="block text-xs font-bold mb-1">Descripción Hero</label>
                 <textarea rows={2} value={config.heroBajada} onChange={(e) => setConfig({ ...config, heroBajada: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
@@ -864,6 +880,19 @@ export default function AdminPage() {
                         <option value="onda">Onda</option>
                         <option value="simultaneo">Simultáneo</option>
                       </select>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-4 text-xs font-bold">
+                      <label className="inline-flex items-center gap-2">
+                        Color de fondo
+                        <input type="color" value={mod.colorFondo || "#ffffff"} onChange={(e) => patchModulo({ colorFondo: e.target.value })} className="h-8 w-12 rounded-lg border cursor-pointer" />
+                      </label>
+                      <button type="button" onClick={() => patchModulo({ colorFondo: undefined })} className="px-3 py-1.5 rounded-lg border bg-white cursor-pointer">Automático</button>
+                      <label className="inline-flex items-center gap-2">
+                        Color de texto
+                        <input type="color" value={mod.colorTexto || "#0f172a"} onChange={(e) => patchModulo({ colorTexto: e.target.value })} className="h-8 w-12 rounded-lg border cursor-pointer" />
+                      </label>
+                      <button type="button" onClick={() => patchModulo({ colorTexto: undefined })} className="px-3 py-1.5 rounded-lg border bg-white cursor-pointer">Automático</button>
                     </div>
 
                     {(modExt.fondoModo === "foto-estatica" || modExt.fondoModo === "video-fondo") && (

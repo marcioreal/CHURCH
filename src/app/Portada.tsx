@@ -55,6 +55,7 @@ import { SectionTransitionWrapper, type ModoFondoSeccion } from "@/components/Se
 import { JUEGOS_PORTADA } from "@/data/tipografia";
 import type { ExtConfig } from "@/data/tipos-estudio";
 import { obtenerEmbedUrl, KineticCounter, WordToken, ScrubVerse, EditorialSectionHeader, DetalleModal } from "@/components/portada/piezas";
+import { HeroCarrusel } from "@/components/portada/HeroCarrusel";
 
 const SECCIONES_CIERRE = new Set(["contacto", "ofrendas"]);
 
@@ -132,6 +133,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
   const escalaLetra = estudioExt.escalaLetra ?? 100;
   const colorHero = config.heroTextoColor?.trim() || paleta.primario;
   const alturaHeroVh = Math.min(100, Math.max(45, config.heroAlturaVh ?? 82));
+  const fotosHero = (config.heroImagenes || []).map((u) => u.trim()).filter(Boolean);
 
   // Fuentes alojadas en el propio sitio (public/fonts/google). Solo se descargan las que usa la página.
   const fuentesHref = "/fonts/google/fonts.css";
@@ -282,6 +284,17 @@ export default function Portada({ inicial }: { inicial: string | null }) {
   const modOfrendas = estudio.modulosPortada.find((m) => (m.id as string) === "ofrendas");
   const mostrarCierre = (modContacto?.activo ?? true) || (modOfrendas?.activo ?? true);
 
+  // Colores propios de cada sección: si no se definen, manda el estilo de la paleta.
+  const estiloPersonalizado = (base: React.CSSProperties, mod: ModuloPortadaConfig): React.CSSProperties => {
+    const s: React.CSSProperties = { ...base };
+    if (mod.colorFondo) {
+      delete s.background;
+      s.backgroundColor = mod.colorFondo;
+    }
+    if (mod.colorTexto) s.color = mod.colorTexto;
+    return s;
+  };
+
   const envolverModulo = (mod: ModuloPortadaConfig, idx: number, idHtml: string, contenido: React.ReactNode) => {
     const ext = mod as ModuloPortadaConfig & {
       fondoModo?: ModoFondoSeccion;
@@ -294,7 +307,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
       <SectionTransitionWrapper
         key={`${mod.id}-${idx}`}
         idHtml={idHtml}
-        style={sec.style}
+        style={estiloPersonalizado(sec.style, mod)}
         index={idx}
         tipoGlobal={estudio.transicionBloques || "editorial-rise"}
         tipoIndividual={mod.transicionBloque || "heredar-global"}
@@ -306,7 +319,13 @@ export default function Portada({ inicial }: { inicial: string | null }) {
         fondoOverlayOpacidad={ext.fondoOverlayOpacidad ?? 70}
         coloresMovimiento={[paleta.fondoContraste, paleta.secundario, paleta.fondoAlterno]}
       >
-        {contenido}
+        {mod.colorTexto ? (
+          <div data-texto-custom="" style={{ ["--texto-custom" as string]: mod.colorTexto } as React.CSSProperties} className="contents">
+            {contenido}
+          </div>
+        ) : (
+          contenido
+        )}
       </SectionTransitionWrapper>
     );
   };
@@ -597,9 +616,13 @@ export default function Portada({ inicial }: { inicial: string | null }) {
               {config.heroTipoMedio === "video" && config.heroImagen ? (
                 <video src={config.heroImagen} autoPlay muted loop playsInline style={estiloMedioHero(config)} className="w-full h-full object-cover" />
               ) : (
-                <img src={config.heroImagen || heroBgFallback} alt={config.nombreComunidad} fetchPriority="high" decoding="async" style={estiloMedioHero(config)} className="w-full h-full object-cover" />
+                config.heroCarrusel && fotosHero.length > 1 ? (
+                  <HeroCarrusel imagenes={fotosHero} segundos={config.heroCarruselSegundos ?? 6} alt={config.nombreComunidad} estilo={estiloMedioHero(config)} />
+                ) : (
+                  <img src={config.heroImagen || heroBgFallback} alt={config.nombreComunidad} fetchPriority="high" decoding="async" style={estiloMedioHero(config)} className="w-full h-full object-cover" />
+                )
               )}
-              <div className="absolute inset-0" style={{ backgroundColor: paleta.fondoContraste, opacity: (config.heroOverlayOpacidad ?? 75) / 100 }} />
+              <div className="absolute inset-0 pointer-events-none" style={{ backgroundColor: paleta.fondoContraste, opacity: (config.heroOverlayOpacidad ?? 75) / 100 }} />
             </div>
           )}
 

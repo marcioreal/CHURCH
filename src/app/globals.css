@@ -84,3 +84,8 @@ h1, h2, h3 {
 @keyframes parallax {
   to { translate: 0 var(--desplazo); }
 }
+
+/* Color de texto propio de cada sección (panel de estudio). */
+[data-texto-custom] :is(h1, h2, h3, h4, h5, h6, p, li, label, dt, dd, figcaption, span) {
+  color: var(--texto-custom) !important;
+}
