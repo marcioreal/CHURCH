@@ -1,0 +1,302 @@
+{
+  "config": {
+    "tradicion": "evangelica",
+    "pestanasHabilitadas": [
+      "identidad",
+      "horarios",
+      "palabra",
+      "ministerios",
+      "noticias",
+      "ofrendas",
+      "bandeja"
+    ],
+    "etiquetaSuperior": "Iglesia Cristiana · Una Familia en Cristo",
+    "nombreComunidad": "Casa de Gracia",
+    "subnombre": "Comunidad Cristiana",
+    "heroTitulo": "Un lugar donde encuentras",
+    "heroHighlight": [
+      "familia",
+      "gracia",
+      "restauración",
+      "esperanza"
+    ],
+    "heroBajada": "Te esperamos cada domingo para adorar juntos, estudiar la Palabra de Dios y caminar en comunidad.",
+    "ctaPrimario": "Horarios de culto",
+    "ctaSecundario": "Enviar pedido de oración",
+    "enVivoTexto": "Culto dominical en vivo · 11:00 hrs",
+    "marqueeItems": [
+      "Adoración & Palabra",
+      "Grupos en Casas",
+      "Escuela Dominical",
+      "Jóvenes & Adolescentes",
+      "Oración e Intercesión",
+      "Acción Social"
+    ],
+    "scrubCita": "Somos una iglesia centrada en Cristo, comprometida con enseñar las Escrituras con claridad, restaurar familias y servir con amor práctico a nuestra ciudad.",
+    "metricas": [
+      {
+        "target": 25,
+        "suffix": "+",
+        "label": "Grupos en casas",
+        "sub": "Comunión semanal en toda la ciudad"
+      },
+      {
+        "target": 12,
+        "suffix": "",
+        "label": "Ministerios activos",
+        "sub": "Para niños, jóvenes, matrimonios y adultos"
+      },
+      {
+        "target": 100,
+        "suffix": "%",
+        "label": "Puertas abiertas",
+        "sub": "Un ambiente cálido para tu primera visita"
+      }
+    ],
+    "horarios": [
+      {
+        "dia": "Domingo",
+        "hora": "09:30 hrs",
+        "titulo": "Primer Culto & Escuela Dominical",
+        "lugar": "Templo Principal",
+        "desc": "Alabanza congregacional, enseñanza bíblica expositiva y clases simultáneas para niños."
+      },
+      {
+        "dia": "Domingo",
+        "hora": "11:30 hrs",
+        "titulo": "Segundo Culto Familiar",
+        "lugar": "Templo Principal",
+        "desc": "Reunión general para toda la familia con recepción especial para visitas nuevas."
+      },
+      {
+        "dia": "Miércoles",
+        "hora": "20:00 hrs",
+        "titulo": "Noche de Oración y Estudio Bíblico",
+        "lugar": "Salón Multiuso / Zoom",
+        "desc": "Tiempo de intercesión por las familias, enfermos y profundización en la Palabra."
+      },
+      {
+        "dia": "Sábado",
+        "hora": "18:30 hrs",
+        "titulo": "Reunión de Jóvenes",
+        "lugar": "Auditorio Juvenil",
+        "desc": "Música en vivo, amistad genuina y conversaciones relevantes sobre la fe hoy."
+      }
+    ],
+    "palabraTitulo": "Última Prédica",
+    "palabraItem": {
+      "serie": "Fundamentos Inconmovibles",
+      "titulo": "Caminando en fe cuando no vemos el camino completo",
+      "predicador": "Pastor Andrés Morales",
+      "cita": "Hebreos 11:1-6",
+      "resumen": "Descubre cómo la confianza diaria en las promesas de Dios sostiene nuestro corazón en medio de los cambios y desafíos familiares.",
+      "imagen": "https://images.unsplash.com/photo-1507692049790-de58290a4334?auto=format&fit=crop&w=1200&q=80",
+      "urlVideo": "https://www.youtube.com/watch?v=jfKfPfyJRdk"
+    },
+    "ministerios": [
+      {
+        "id": 1,
+        "titulo": "Grupos en Casas",
+        "categoria": "Comunidad",
+        "responsable": "Pr. Rodrigo y Camila Díaz",
+        "horario": "Jueves 20:00 hrs",
+        "resumen": "Reuniones semanales en hogares para compartir la Palabra y orar unos por otros.",
+        "detalle": "Nuestros grupos pequeños se reúnen en distintos sectores de la comuna para estudiar la Biblia en un ambiente cercano, compartir un café y acompañarnos en la vida diaria.",
+        "imagen": "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        "id": 2,
+        "titulo": "Generación Viva",
+        "categoria": "Juventud",
+        "responsable": "Matías Fuentes",
+        "horario": "Sábados 18:30 hrs",
+        "resumen": "Un espacio vibrante para estudiantes y jóvenes profesionales que buscan propósito.",
+        "detalle": "Noches de adoración, campamentos, discipulado y servicio comunitario diseñados para formar jóvenes apasionados por Jesús.",
+        "imagen": "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        "id": 3,
+        "titulo": "Kids & Escuela Dominical",
+        "categoria": "Niñez",
+        "responsable": "Tía Carolina Méndez",
+        "horario": "Domingos 09:30 y 11:30 hrs",
+        "resumen": "Enseñanza bíblica creativa y segura por edades mientras los padres participan del culto.",
+        "detalle": "Contamos con salas acondicionadas por rangos de edad y un equipo capacitado para enseñar valores cristianos con alegría y cuidado.",
+        "imagen": "https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        "id": 4,
+        "titulo": "Matrimonios & Familia",
+        "categoria": "Hogar",
+        "responsable": "Héctor y Elena Rivas",
+        "horario": "Primer viernes de mes",
+        "resumen": "Herramientas prácticas y consejería bíblica para fortalecer el matrimonio y la crianza.",
+        "detalle": "Encuentros mensuales, cenas de matrimonios y acompañamiento pastoral para construir hogares sanos sobre la Roca.",
+        "imagen": "https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=900&q=80"
+      }
+    ],
+    "noticiasEventos": [
+      {
+        "id": 201,
+        "tipo": "Evento",
+        "diaNumero": "24",
+        "mesCorto": "Dic",
+        "titulo": "Noche de Adoración y Cena Comunitaria",
+        "lugarHora": "Templo Principal · 19:30 hrs",
+        "resumen": "Celebraremos juntos el nacimiento de Jesús con villancicos, coro y compartir fraterno.",
+        "detalle": "Invitamos a toda la congregación y vecinos del sector a una noche especial de alabanza acústica, lectura bíblica y cena comunitaria en el patio central.",
+        "imagen": "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1000&q=80",
+        "destacado": true
+      },
+      {
+        "id": 202,
+        "tipo": "Noticia",
+        "diaNumero": "12",
+        "mesCorto": "Ene",
+        "titulo": "Inscripciones Abiertas: Campamento Juvenil",
+        "lugarHora": "Sector Precordillera · 3 Días",
+        "resumen": "Ya están disponibles los cupos y becas para nuestro retiro anual de jóvenes.",
+        "detalle": "Un fin de semana completo de naturaleza, talleres bíblicos, fogatas y amistad genuina para jóvenes entre 15 y 28 años.",
+        "imagen": "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=1000&q=80"
+      },
+      {
+        "id": 203,
+        "tipo": "Actividad",
+        "diaNumero": "18",
+        "mesCorto": "Ene",
+        "titulo": "Operativo Solidario y Entrega de Canastas",
+        "lugarHora": "Plaza Central · 10:00 hrs",
+        "resumen": "Unidos como iglesia bendecimos a 80 familias de nuestra comuna con alimentos y apoyo.",
+        "detalle": "Puedes colaborar trayendo alimentos no perecibles este domingo o inscribiéndote como voluntario en el mesón de recepción.",
+        "imagen": "https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=1000&q=80"
+      }
+    ],
+    "tiposSolicitud": [
+      "Pedido de Oración",
+      "Primera Visita",
+      "Consejería Pastoral",
+      "Bautismos / Discipulado"
+    ],
+    "ofrendaTitulo": "Diezmos y Ofrendas",
+    "ofrendaTexto": "Tu generosidad sostiene la obra misionera, la ayuda social a familias vulnerables y el crecimiento de nuestra iglesia local.",
+    "heroImagen": "/uploads/bf1980d6-65d0-40de-9f62-9ae5612d168b.mp4",
+    "heroOpacidad": 78,
+    "heroOverlayOpacidad": 45,
+    "enVivoActivo": true,
+    "urlTransmision": "https://youtube.com",
+    "direccion": "providenica 3033 · Entrada Liberada",
+    "datosCuentaOfrenda": "Banco Estado · Cuenta Corriente 123-45678-90 · RUT 65.123.456-7 · contacto@comunidad.cl",
+    "estudioVisual": {
+      "paletaId": "lapis-velvet-evening",
+      "esquinas": "suaves",
+      "transparencia": "solido",
+      "efectos": "ninguno",
+      "animacionHero": "ninguna",
+      "fondoHeroTipo": "canvas",
+      "textoFondoVivo": "En el principio era el Verbo, y el Verbo era con Dios, y el Verbo era Dios. Este era en el principio con Dios. Todas las cosas por él fueron hechas, y sin él nada de lo que es hecho, fué hecho. En él estaba la vida, y la vida era la luz de los hombres. Y la luz en las tinieblas resplandece; mas las tinieblas no la comprendieron.",
+      "configFondoVivo": {
+        "radio": 0.28,
+        "intensidad": 0.05,
+        "suavidad": 0.84,
+        "liberacion": 0.025,
+        "palabrasPorGrupo": 4,
+        "giro": 1,
+        "movimiento": 30,
+        "dispersion": 0.32,
+        "variacionTamano": 1,
+        "desenfoque": 0,
+        "mostrarAnillo": true
+      },
+      "mostrarPanelFondoVivo": true,
+      "estiloHeroTitular": "rotador-letras",
+      "estiloMarquee": "marquee-infinito",
+      "estiloNavbar": "editorial-pill",
+      "estiloEventos": "agenda-editorial",
+      "transicionBloques": "editorial-rise",
+      "intensidadBloques": "moderada",
+      "modulosPortada": [
+        {
+          "id": "identidad",
+          "nombre": "Identidad & Métricas de Impacto",
+          "activo": true,
+          "fondo": "base",
+          "transicionBloque": "heredar-global",
+          "intensidadBloque": "heredar-global",
+          "animacion": {
+            "entrada": "subir",
+            "cascada": "rapido",
+            "hover": "elevar"
+          }
+        },
+        {
+          "id": "horarios",
+          "nombre": "Servicios y Horarios de Reunión",
+          "activo": true,
+          "fondo": "alterno",
+          "transicionBloque": "heredar-global",
+          "intensidadBloque": "heredar-global",
+          "animacion": {
+            "entrada": "alternar",
+            "cascada": "onda",
+            "hover": "numerada-ictef"
+          }
+        },
+        {
+          "id": "palabra",
+          "nombre": "Mensaje Destacado / Prédica",
+          "activo": true,
+          "fondo": "base",
+          "transicionBloque": "heredar-global",
+          "intensidadBloque": "heredar-global",
+          "animacion": {
+            "entrada": "izquierda",
+            "cascada": "rapido",
+            "hover": "elevar"
+          }
+        },
+        {
+          "id": "ministerios",
+          "nombre": "Ministerios & Comunidad",
+          "activo": true,
+          "fondo": "alterno",
+          "transicionBloque": "heredar-global",
+          "intensidadBloque": "heredar-global",
+          "animacion": {
+            "entrada": "subir",
+            "cascada": "rapido",
+            "hover": "bento-parallax"
+          }
+        },
+        {
+          "id": "noticias",
+          "nombre": "Upcoming Events & Noticias",
+          "activo": true,
+          "fondo": "base",
+          "transicionBloque": "heredar-global",
+          "intensidadBloque": "heredar-global",
+          "animacion": {
+            "entrada": "subir",
+            "cascada": "rapido",
+            "hover": "elevar"
+          }
+        },
+        {
+          "id": "contacto",
+          "nombre": "Oración, Intenciones & Ofrendas",
+          "activo": true,
+          "fondo": "alterno",
+          "transicionBloque": "heredar-global",
+          "intensidadBloque": "heredar-global",
+          "animacion": {
+            "entrada": "fade",
+            "cascada": "pausado",
+            "hover": "ninguno"
+          }
+        }
+      ],
+      "heroAlto": 45
+    },
+    "heroTipoMedio": "video"
+  },
+  "solicitudes": null
+}

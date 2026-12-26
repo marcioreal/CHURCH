@@ -1,0 +1,184 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Menu, X } from "lucide-react";
+import { EstiloNavbarTipo, PaletaConfig } from "@/data/comunidadData";
+
+interface EditorialNavbarProps {
+  nombreComunidad: React.ReactNode;
+  subnombre: string;
+  paleta: PaletaConfig;
+  estiloNavbar?: EstiloNavbarTipo;
+}
+
+const NAV_LINKS = [
+  { href: "#horarios", label: "Horarios" },
+  { href: "#palabra", label: "Palabra" },
+  { href: "#ministerios", label: "Ministerios" },
+  { href: "#noticias", label: "Eventos" },
+  { href: "#contacto", label: "Oración" },
+  { href: "#ubicacion", label: "Mapa" },
+];
+
+export function EditorialNavbar({
+  nombreComunidad,
+  subnombre,
+  paleta,
+  estiloNavbar = "editorial-pill",
+}: EditorialNavbarProps) {
+  const [hoveredHref, setHoveredHref] = useState<string | null>(null);
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 30);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen]);
+
+  const isTransparentHero = estiloNavbar === "transparent-morph" && !scrolled;
+  const isFloating = estiloNavbar === "floating-island";
+  const surfaceAlpha = isTransparentHero ? (paleta.esOscura ? 0.72 : 0.78) : 0.96;
+
+  const barStyle: React.CSSProperties = {
+    backgroundColor: paleta.esOscura
+      ? `rgba(18, 18, 18, ${surfaceAlpha})`
+      : `rgba(255, 255, 255, ${surfaceAlpha})`,
+    borderColor: paleta.esOscura ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.1)",
+    color: paleta.primario,
+  };
+
+  return (
+    <>
+      <header
+        className={`fixed top-0 left-0 right-0 z-50 w-full transition-all duration-300 ${
+          isFloating ? "pt-3 px-3 sm:px-6" : ""
+        }`}
+      >
+        <nav
+          aria-label="Navegación principal"
+          style={barStyle}
+          className={`${
+            isFloating
+              ? "max-w-6xl mx-auto rounded-2xl border shadow-xl backdrop-blur-md"
+              : "w-full border-b backdrop-blur-md shadow-sm"
+          } transition-all duration-300`}
+        >
+          <div
+            className={`max-w-6xl mx-auto px-4 sm:px-8 ${
+              scrolled && estiloNavbar === "transparent-morph" ? "h-14 sm:h-16" : "h-16 sm:h-20"
+            } flex items-center justify-between gap-4 transition-all duration-300`}
+          >
+            <a href="#" className="min-w-0 shrink-0">
+              <span
+                style={{ color: paleta.primario }}
+                className="font-semibold text-base sm:text-lg tracking-tight block truncate"
+              >
+                {nombreComunidad}
+              </span>
+              <span style={{ color: paleta.primario }} className="text-xs opacity-80 block truncate">
+                {subnombre}
+              </span>
+            </a>
+
+            <div
+              onMouseLeave={() => setHoveredHref(null)}
+              className="hidden md:flex items-center gap-1 lg:gap-2"
+            >
+              {NAV_LINKS.map((item) => {
+                const isHovered = hoveredHref === item.href;
+                const usesUnderline = estiloNavbar !== "editorial-pill";
+                return (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    onMouseEnter={() => setHoveredHref(item.href)}
+                    className="relative px-3 py-2 text-xs uppercase tracking-wider font-semibold transition-colors whitespace-nowrap"
+                  >
+                    {estiloNavbar === "editorial-pill" && isHovered && (
+                      <motion.span
+                        layoutId="nav-pill-bg"
+                        transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                        style={{ backgroundColor: `${paleta.secundario}26` }}
+                        className="absolute inset-0 rounded-md -z-10"
+                      />
+                    )}
+                    {usesUnderline && (
+                      <motion.span
+                        initial={false}
+                        animate={{ scaleX: isHovered ? 1 : 0, opacity: isHovered ? 1 : 0 }}
+                        transition={{ duration: 0.2, ease: "easeOut" }}
+                        style={{ backgroundColor: paleta.secundario }}
+                        className="absolute left-2.5 right-2.5 bottom-1 h-0.5 origin-center rounded-full"
+                      />
+                    )}
+                    <span
+                      style={{ color: isHovered ? paleta.secundario : paleta.primario }}
+                      className="transition-colors duration-200"
+                    >
+                      {item.label}
+                    </span>
+                  </a>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setMobileOpen((v) => !v)}
+              aria-label={mobileOpen ? "Cerrar menú" : "Abrir menú"}
+              aria-expanded={mobileOpen}
+              style={{ color: paleta.primario }}
+              className="md:hidden p-2 rounded-md border border-current/25 cursor-pointer shrink-0"
+            >
+              {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            </button>
+          </div>
+
+          <AnimatePresence>
+            {mobileOpen && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.22 }}
+                className="md:hidden overflow-hidden border-t border-current/15 px-4 pb-4 pt-2"
+              >
+                <div className="flex flex-col gap-1">
+                  {NAV_LINKS.map((item, idx) => (
+                    <motion.a
+                      key={item.href}
+                      href={item.href}
+                      initial={{ x: -10, opacity: 0 }}
+                      animate={{ x: 0, opacity: 1 }}
+                      transition={{ delay: idx * 0.03 }}
+                      onClick={() => setMobileOpen(false)}
+                      style={{ color: paleta.primario }}
+                      className="py-2.5 px-3 rounded-md text-xs font-semibold uppercase tracking-wider hover:bg-current/5 flex items-center justify-between"
+                    >
+                      <span>{item.label}</span>
+                      <span style={{ color: paleta.secundario }}>→</span>
+                    </motion.a>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </nav>
+      </header>
+
+      <div className="h-16 sm:h-20 w-full" aria-hidden="true" />
+    </>
+  );
+}
