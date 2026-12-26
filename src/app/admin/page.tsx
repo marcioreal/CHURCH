@@ -1,0 +1,943 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
+import { useRol } from "@/components/admin/Acceso";
+import {
+  ArrowLeft,
+  Save,
+  RotateCcw,
+  Sparkles,
+  CheckCircle2,
+  Plus,
+  Trash2,
+  Eye,
+  EyeOff,
+  ArrowUp,
+  ArrowDown,
+  Inbox,
+  Check,
+  Palette,
+  Layers,
+  Type,
+  Upload,
+} from "lucide-react";
+import {
+  ANIMACION_MODULO_DEFAULT,
+  ConfiguracionComunidadData,
+  ESTUDIO_VISUAL_DEFAULT,
+  EfectoHoverTarjeta,
+  EstiloEsquinas,
+  EstiloEventosTipo,
+  EstiloHeroTitular,
+  EstiloNavbarTipo,
+  FondoSeccionTipo,
+  IntensidadAnimacionBloque,
+  NivelTransparencia,
+  PALETAS_PANTONE,
+  estiloMedioHero,
+  RitmoCascada,
+  STORAGE_KEY_CMS,
+  STORAGE_KEY_SOLICITUDES,
+  SeccionAdmin,
+  SolicitudPastoralItem,
+  TipoEfectos,
+  TipoEntradaTarjeta,
+  TransicionBloqueTipo,
+  hidratarConfiguracion,
+  obtenerPaletaActiva,
+  obtenerPlantillaBase,
+  TipoFondoHero,
+} from "@/data/comunidadData";
+import type { NoticiaEventoItem } from "@/data/comunidadData";
+import { TipoAnimacionHero } from "@/components/HeroCanvasAnimation";
+import type { EstiloMarqueeExt } from "@/components/IctefEffects";
+import type { ModoFondoSeccion } from "@/components/SectionTransitionWrapper";
+
+const JUEGOS_TIPOGRAFIA = [
+  { id: "editorial-clasica", nombre: "Editorial Clásica", display: '"Cormorant Garamond", Georgia, serif', body: '"Source Serif 4", Georgia, serif', button: '"Inter", system-ui, sans-serif' },
+  { id: "swiss-grid", nombre: "Swiss Grid", display: '"Inter", system-ui, sans-serif', body: '"Inter", system-ui, sans-serif', button: '"Inter", system-ui, sans-serif' },
+  { id: "alta-costura", nombre: "Alta Costura", display: '"Playfair Display", Georgia, serif', body: '"Lato", system-ui, sans-serif', button: '"Lato", system-ui, sans-serif' },
+  { id: "tradicion-impresa", nombre: "Tradición Impresa", display: '"Libre Baskerville", Georgia, serif', body: '"Lora", Georgia, serif', button: '"Source Sans 3", system-ui, sans-serif' },
+  { id: "humanista-calida", nombre: "Humanista Cálida", display: '"Merriweather", Georgia, serif', body: '"Open Sans", system-ui, sans-serif', button: '"Open Sans", system-ui, sans-serif' },
+  { id: "arquitectura-geo", nombre: "Arquitectura Geo", display: '"Montserrat", system-ui, sans-serif', body: '"Roboto", system-ui, sans-serif', button: '"Montserrat", system-ui, sans-serif' },
+  { id: "monumental-lapidaria", nombre: "Monumental Lapidaria", display: '"Cinzel", Georgia, serif', body: '"EB Garamond", Georgia, serif', button: '"Cinzel", Georgia, serif' },
+  { id: "periodismo-digital", nombre: "Periodismo Digital", display: '"Oswald", system-ui, sans-serif', body: '"PT Serif", Georgia, serif', button: '"Oswald", system-ui, sans-serif' },
+  { id: "literaria-contemporanea", nombre: "Literaria Contemporánea", display: '"Fraunces", Georgia, serif', body: '"Work Sans", system-ui, sans-serif', button: '"Work Sans", system-ui, sans-serif' },
+  { id: "tecnica-editorial", nombre: "Técnica Editorial", display: '"IBM Plex Serif", Georgia, serif', body: '"IBM Plex Sans", system-ui, sans-serif', button: '"IBM Plex Mono", monospace' },
+  { id: "alteix-local", nombre: "Alteix Sans (/public/fonts)", display: '"Alteix Sans Demo", system-ui, sans-serif', body: '"Inter", system-ui, sans-serif', button: '"Alteix Sans Demo", system-ui, sans-serif' },
+  { id: "local-public-fonts", nombre: "Fuente Local Personalizada", display: '"FuenteLocalDisplay", Georgia, serif', body: '"FuenteLocalBody", Georgia, serif', button: '"FuenteLocalDisplay", system-ui, sans-serif' },
+];
+
+const OPCIONES_FUENTE_ROL = [
+  { label: "Heredar del juego elegido", value: "" },
+  { label: "Alteix Sans Demo (local)", value: '"Alteix Sans Demo", system-ui, sans-serif' },
+  { label: "Cormorant Garamond", value: '"Cormorant Garamond", Georgia, serif' },
+  { label: "Playfair Display", value: '"Playfair Display", Georgia, serif' },
+  { label: "Libre Baskerville", value: '"Libre Baskerville", Georgia, serif' },
+  { label: "Fraunces", value: '"Fraunces", Georgia, serif' },
+  { label: "Source Serif 4", value: '"Source Serif 4", Georgia, serif' },
+  { label: "Lora", value: '"Lora", Georgia, serif' },
+  { label: "Inter", value: '"Inter", system-ui, sans-serif' },
+  { label: "Plus Jakarta Sans", value: '"Plus Jakarta Sans", system-ui, sans-serif' },
+  { label: "IBM Plex Sans", value: '"IBM Plex Sans", system-ui, sans-serif' },
+  { label: "IBM Plex Mono", value: '"IBM Plex Mono", monospace' },
+];
+
+type ExtConfig = ConfiguracionComunidadData & {
+  logoUrl?: string;
+  faviconUrl?: string;
+  heroTextoColor?: string;
+  heroAlturaVh?: number;
+  heroPosicionH?: "izquierda" | "centro" | "derecha";
+  heroPosicionV?: "arriba" | "centro" | "abajo";
+  ofrendaUrlExterna?: string;
+  ofrendaBotonTexto?: string;
+};
+
+export default function AdminPage() {
+  const esSuper = useRol() === "super";
+  const [config, setConfig] = useState<ExtConfig>(() => obtenerPlantillaBase("evangelica"));
+  const [tabActiva, setTabActiva] = useState<SeccionAdmin | "superadmin">("identidad");
+  const [guardadoOk, setGuardadoOk] = useState(false);
+  const [guardando, setGuardando] = useState(false);
+  const [mensajeHero, setMensajeHero] = useState("");
+  const [mensajeSeccion, setMensajeSeccion] = useState<Record<string, string>>({});
+  const [solicitudes, setSolicitudes] = useState<SolicitudPastoralItem[]>([]);
+
+  useEffect(() => {
+    const saved = localStorage.getItem(STORAGE_KEY_CMS);
+    setConfig(hidratarConfiguracion(saved));
+    try {
+      const rawSol = localStorage.getItem(STORAGE_KEY_SOLICITUDES);
+      if (rawSol) setSolicitudes(JSON.parse(rawSol));
+    } catch {}
+
+    fetch("/api/config", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.config && typeof data.config === "object") {
+          const remota = hidratarConfiguracion(JSON.stringify(data.config));
+          setConfig(remota);
+          localStorage.setItem(STORAGE_KEY_CMS, JSON.stringify(remota));
+        }
+        if (Array.isArray(data?.solicitudes)) {
+          setSolicitudes(data.solicitudes);
+          localStorage.setItem(STORAGE_KEY_SOLICITUDES, JSON.stringify(data.solicitudes));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const estudio = config.estudioVisual || ESTUDIO_VISUAL_DEFAULT;
+  const estudioExt = estudio as typeof estudio & {
+    tipografiaId?: string;
+    fuenteTitulos?: string;
+    fuenteCuerpo?: string;
+    fuenteBotones?: string;
+    escalaLetra?: number;
+    fuenteLocalDisplayUrl?: string;
+    fuenteLocalBodyUrl?: string;
+    marqueeActiva?: boolean;
+    estiloMarquee?: EstiloMarqueeExt;
+  };
+  const paleta = obtenerPaletaActiva(estudio.paletaId);
+
+  function subirFotoHero(e: React.ChangeEvent<HTMLInputElement>) {
+    const archivo = e.target.files?.[0];
+    if (!archivo) return;
+    setMensajeHero("");
+    if (archivo.type.startsWith("video/")) {
+      setMensajeHero("Subiendo video...");
+      const datos = new FormData();
+      datos.append("archivo", archivo);
+      fetch("/api/subir", { method: "POST", body: datos })
+        .then((r) => r.json())
+        .then((res) => {
+          if (res.ok) {
+            setConfig((prev) => ({ ...prev, heroTipoMedio: "video", heroImagen: res.url }));
+            setMensajeHero("Video listo. Recuerda guardar los cambios.");
+          } else {
+            setMensajeHero(res.error || "No se pudo subir el video.");
+          }
+        })
+        .catch(() => setMensajeHero("No se pudo subir el video."));
+      return;
+    }
+    const lector = new FileReader();
+    lector.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const escala = Math.min(1, 1920 / img.width);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * escala);
+        canvas.height = Math.round(img.height * escala);
+        canvas.getContext("2d")?.drawImage(img, 0, 0, canvas.width, canvas.height);
+        setConfig((prev) => ({ ...prev, heroTipoMedio: "imagen", heroImagen: canvas.toDataURL("image/jpeg", 0.8) }));
+      };
+      img.src = String(lector.result);
+    };
+    lector.readAsDataURL(archivo);
+  }
+
+  function subirMedioSeccion(modId: string, tipo: "imagen" | "video", e: React.ChangeEvent<HTMLInputElement>) {
+    const archivo = e.target.files?.[0];
+    if (!archivo) return;
+    setMensajeSeccion((prev) => ({ ...prev, [modId]: "Subiendo..." }));
+    const datos = new FormData();
+    datos.append("archivo", archivo);
+    fetch("/api/subir", { method: "POST", body: datos })
+      .then((r) => r.json())
+      .then((res) => {
+        if (!res.ok) {
+          setMensajeSeccion((prev) => ({ ...prev, [modId]: res.error || "Error al subir." }));
+          return;
+        }
+        const patch = tipo === "video" ? { fondoVideoUrl: res.url } : { fondoImagenUrl: res.url };
+        actualizarEstudio({
+          modulosPortada: estudio.modulosPortada.map((item) => (item.id === modId ? { ...item, ...patch } : item)),
+        });
+        setMensajeSeccion((prev) => ({ ...prev, [modId]: `Listo: ${res.url}` }));
+      })
+      .catch(() => setMensajeSeccion((prev) => ({ ...prev, [modId]: "No se pudo subir." })));
+  }
+
+  function cambiarMinisterio(id: number, cambios: Record<string, string>) {
+    setConfig((prev) => ({ ...prev, ministerios: prev.ministerios.map((m) => (m.id === id ? { ...m, ...cambios } : m)) }));
+  }
+
+  function actualizarEstudio(parcial: Record<string, unknown>) {
+    setConfig((prev) => ({
+      ...prev,
+      estudioVisual: {
+        ...(prev.estudioVisual || ESTUDIO_VISUAL_DEFAULT),
+        ...parcial,
+      },
+    }));
+  }
+
+  async function guardarCambios() {
+    setGuardando(true);
+    try {
+      localStorage.setItem(STORAGE_KEY_CMS, JSON.stringify(config));
+      window.dispatchEvent(new StorageEvent("storage", { key: STORAGE_KEY_CMS }));
+      const res = await fetch("/api/config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ config }),
+      });
+      if (!res.ok) {
+        window.alert("No se guardó. Recarga la página e inicia sesión otra vez.");
+        return;
+      }
+      setGuardadoOk(true);
+      setTimeout(() => setGuardadoOk(false), 3200);
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  function moverModulo(index: number, direccion: -1 | 1) {
+    const destino = index + direccion;
+    if (destino < 0 || destino >= estudio.modulosPortada.length) return;
+    const copia = [...estudio.modulosPortada];
+    const [movido] = copia.splice(index, 1);
+    copia.splice(destino, 0, movido);
+    actualizarEstudio({ modulosPortada: copia });
+  }
+
+  async function toggleAtendido(id: number) {
+    const actualizadas = solicitudes.map((s) => (s.id === id ? { ...s, atendido: !s.atendido } : s));
+    setSolicitudes(actualizadas);
+    localStorage.setItem(STORAGE_KEY_SOLICITUDES, JSON.stringify(actualizadas));
+    try {
+      await fetch("/api/config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ solicitudes: actualizadas }),
+      });
+    } catch {}
+  }
+
+  const tabs: { id: SeccionAdmin | "superadmin"; label: string }[] = [
+    { id: "identidad", label: "Identidad & Hero" },
+    { id: "horarios", label: "Horarios" },
+    { id: "palabra", label: "Palabra / Video" },
+    { id: "ministerios", label: "Ministerios" },
+    { id: "noticias", label: "Eventos & Noticias" },
+    { id: "ofrendas", label: "Ofrendas & Contacto" },
+    { id: "bandeja", label: `Bandeja (${solicitudes.filter((s) => !s.atendido).length})` },
+    ...(esSuper ? [{ id: "superadmin" as const, label: "✦ Estudio Visual" }] : []),
+  ];
+
+  return (
+    <div className="min-h-screen bg-slate-100 text-slate-900">
+      <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <Link href="/" className="px-3.5 py-2 rounded-full border border-slate-300 text-xs font-bold inline-flex items-center gap-1.5 hover:bg-slate-50">
+              <ArrowLeft className="w-3.5 h-3.5" /> Ver Portada
+            </Link>
+            <button
+              type="button"
+              onClick={async () => {
+                await fetch("/api/auth", { method: "DELETE" });
+                localStorage.removeItem(STORAGE_KEY_SOLICITUDES);
+                window.location.href = "/";
+              }}
+              className="text-xs font-bold underline cursor-pointer"
+            >
+              Salir
+            </button>
+            <div>
+              <h1 className="text-sm sm:text-base font-bold leading-none">Panel de Administración</h1>
+              <span className="text-[11px] text-slate-500">{config.nombreComunidad}</span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            {esSuper && (
+              <button
+                type="button"
+                onClick={() => setConfig(obtenerPlantillaBase(config.tradicion))}
+                className="px-3.5 py-2 rounded-full border border-slate-300 text-xs font-bold inline-flex items-center gap-1.5 hover:bg-slate-50 cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" /> Restaurar plantilla
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={guardarCambios}
+              disabled={guardando}
+              style={{ backgroundColor: paleta.primario, color: "#FFFFFF" }}
+              className="px-5 py-2 rounded-full text-xs font-bold inline-flex items-center gap-1.5 shadow-sm cursor-pointer"
+            >
+              <Save className="w-3.5 h-3.5" />
+              {guardando ? "Guardando..." : "Guardar cambios"}
+            </button>
+          </div>
+        </div>
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-2.5 flex items-center gap-2 overflow-x-auto border-t border-slate-100">
+          {tabs.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setTabActiva(t.id)}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer ${
+                tabActiva === t.id
+                  ? t.id === "superadmin"
+                    ? "bg-amber-500 text-slate-950"
+                    : "bg-slate-900 text-white"
+                  : "bg-slate-200/70 text-slate-700 hover:bg-slate-200"
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+      </header>
+
+      {guardadoOk && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-4">
+          <div className="p-3.5 rounded-2xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 shrink-0" /> Cambios guardados y sincronizados.
+          </div>
+        </div>
+      )}
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-8 py-8 space-y-6">
+        {tabActiva === "identidad" && (
+          <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-6">
+            <h2 className="text-xl font-bold border-b border-slate-100 pb-3">Identidad, Logo, Favicon & Hero</h2>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-bold mb-1">Nombre de la comunidad</label>
+                <input type="text" value={config.nombreComunidad} onChange={(e) => setConfig({ ...config, nombreComunidad: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">Subnombre</label>
+                <input type="text" value={config.subnombre} onChange={(e) => setConfig({ ...config, subnombre: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">Logo (URL o /uploads/...)</label>
+                <input type="text" value={config.logoUrl || ""} onChange={(e) => setConfig({ ...config, logoUrl: e.target.value })} placeholder="https://... o /logo.png" className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">Favicon (URL o /favicon.ico)</label>
+                <input type="text" value={config.faviconUrl || ""} onChange={(e) => setConfig({ ...config, faviconUrl: e.target.value })} placeholder="https://... o /favicon.ico" className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">Titular principal (Hero)</label>
+                <input type="text" value={config.heroTitulo} onChange={(e) => setConfig({ ...config, heroTitulo: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">Color del texto del Hero (sobre foto o video)</label>
+                <div className="flex items-center gap-2">
+                  <input type="color" value={config.heroTextoColor || paleta.primario} onChange={(e) => setConfig({ ...config, heroTextoColor: e.target.value })} className="h-10 w-14 rounded-lg border border-slate-300 cursor-pointer" />
+                  <button type="button" onClick={() => setConfig({ ...config, heroTextoColor: "#FFFFFF" })} className="px-3 py-2 rounded-lg border text-xs font-bold">Blanco</button>
+                  <button type="button" onClick={() => setConfig({ ...config, heroTextoColor: "#0F172A" })} className="px-3 py-2 rounded-lg border text-xs font-bold">Oscuro</button>
+                  <button type="button" onClick={() => setConfig({ ...config, heroTextoColor: "" })} className="px-3 py-2 rounded-lg border text-xs font-bold">Paleta</button>
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">Palabras rotatorias (coma)</label>
+                <input type="text" value={config.heroHighlight.join(", ")} onChange={(e) => setConfig({ ...config, heroHighlight: e.target.value.split(",").map((w) => w.trim()).filter(Boolean) })} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">Dirección</label>
+                <input type="text" value={config.direccion} onChange={(e) => setConfig({ ...config, direccion: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="block text-xs font-bold">
+                  Texto: horizontal
+                  <select value={config.heroPosicionH || "centro"} onChange={(e) => setConfig({ ...config, heroPosicionH: e.target.value as "izquierda" | "centro" | "derecha" })} className="mt-1 w-full rounded-lg border px-3 py-2 text-xs bg-transparent">
+                    <option value="izquierda" className="text-slate-900">Izquierda</option>
+                    <option value="centro" className="text-slate-900">Centro</option>
+                    <option value="derecha" className="text-slate-900">Derecha</option>
+                  </select>
+                </label>
+                <label className="block text-xs font-bold">
+                  Texto: vertical
+                  <select value={config.heroPosicionV || "centro"} onChange={(e) => setConfig({ ...config, heroPosicionV: e.target.value as "arriba" | "centro" | "abajo" })} className="mt-1 w-full rounded-lg border px-3 py-2 text-xs bg-transparent">
+                    <option value="arriba" className="text-slate-900">Arriba</option>
+                    <option value="centro" className="text-slate-900">Centro</option>
+                    <option value="abajo" className="text-slate-900">Abajo</option>
+                  </select>
+                </label>
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-bold mb-1">Altura del Hero: {config.heroAlturaVh ?? 82}vh</label>
+                <input
+                  type="range"
+                  min={45}
+                  max={100}
+                  step={1}
+                  value={config.heroAlturaVh ?? 82}
+                  onChange={(e) => setConfig({ ...config, heroAlturaVh: Number(e.target.value) })}
+                  className="w-full"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-bold mb-1">Descripción Hero</label>
+                <textarea rows={2} value={config.heroBajada} onChange={(e) => setConfig({ ...config, heroBajada: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-bold mb-1">Cita de visión</label>
+                <textarea rows={2} value={config.scrubCita} onChange={(e) => setConfig({ ...config, scrubCita: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+
+              <div className="sm:col-span-2 rounded-2xl border border-slate-200 p-4 space-y-4">
+                <h3 className="text-sm font-bold">Fondo de la portada</h3>
+                <div className="grid sm:grid-cols-3 gap-3">
+                  {(
+                    [
+                      ["canvas", "Foto o video"],
+                      ["imagen-texto-vivo", "Foto o video + texto vivo"],
+                      ["texto-vivo", "Solo texto vivo"],
+                    ] as const
+                  ).map(([id, titulo]) => (
+                    <label key={id} className={`cursor-pointer rounded-xl border p-3 text-xs font-bold flex items-center gap-2 ${(estudio.fondoHeroTipo || "canvas") === id ? "border-slate-900 bg-slate-50" : "border-slate-300"}`}>
+                      <input type="radio" name="fondoHeroTipo" checked={(estudio.fondoHeroTipo || "canvas") === id} onChange={() => actualizarEstudio({ fondoHeroTipo: id as TipoFondoHero })} />
+                      {titulo}
+                    </label>
+                  ))}
+                </div>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold mb-1">Tipo de medio</label>
+                    <select value={config.heroTipoMedio || "imagen"} onChange={(e) => setConfig({ ...config, heroTipoMedio: e.target.value as "imagen" | "video" })} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                      <option value="imagen">Foto</option>
+                      <option value="video">Video (.mp4 / .webm)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold mb-1">Subir foto o video</label>
+                    <input type="file" accept="image/*,video/mp4,video/webm" onChange={subirFotoHero} className="w-full text-sm" />
+                    {mensajeHero && <p className="text-xs mt-1 font-bold">{mensajeHero}</p>}
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-bold mb-1">URL de imagen o video</label>
+                    <input type="text" value={config.heroImagen?.startsWith("data:") ? "" : config.heroImagen || ""} onChange={(e) => setConfig({ ...config, heroImagen: e.target.value })} placeholder="https://..." className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                  </div>
+                </div>
+
+                <div className="relative h-44 rounded-xl overflow-hidden bg-slate-200">
+                  {config.heroTipoMedio === "video" && config.heroImagen ? (
+                    <video src={config.heroImagen} autoPlay muted loop playsInline style={estiloMedioHero(config)} className="w-full h-full object-cover" />
+                  ) : config.heroImagen ? (
+                    <img src={config.heroImagen} alt="Vista previa" style={estiloMedioHero(config)} className="w-full h-full object-cover" />
+                  ) : (
+                    <p className="p-4 text-xs text-slate-500">Sin imagen propia: se usa la imagen por defecto.</p>
+                  )}
+                  {config.heroFiltro === "color" && (
+                    <div className="absolute inset-0" style={{ backgroundColor: config.heroFiltroColor || "#8A6A23", mixBlendMode: "multiply", opacity: (config.heroFiltroIntensidad ?? 50) / 100 }} />
+                  )}
+                </div>
+
+                <div className="grid sm:grid-cols-2 gap-3">
+                  {(
+                    [
+                      ["heroZoom", "Tamaño (zoom %)", 100, 250, 100],
+                      ["heroPosX", "Posición horizontal %", 0, 100, 50],
+                      ["heroPosY", "Posición vertical %", 0, 100, 50],
+                      ["heroBrillo", "Brillo %", 40, 160, 100],
+                      ["heroOpacidad", "Visibilidad de la imagen %", 10, 100, 55],
+                      ["heroOverlayOpacidad", "Velo de color sobre la imagen %", 0, 100, 75],
+                    ] as const
+                  ).map(([k, et, min, max, def]) => (
+                    <div key={k}>
+                      <label className="block text-xs font-bold mb-1">{et}: {config[k] ?? def}</label>
+                      <input type="range" min={min} max={max} value={config[k] ?? def} onChange={(e) => setConfig({ ...config, [k]: Number(e.target.value) })} className="w-full" />
+                    </div>
+                  ))}
+                  <div>
+                    <label className="block text-xs font-bold mb-1">Filtro</label>
+                    <select value={config.heroFiltro || "ninguno"} onChange={(e) => setConfig({ ...config, heroFiltro: e.target.value as NonNullable<typeof config.heroFiltro> })} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                      <option value="ninguno">Sin filtro</option>
+                      <option value="color">Color</option>
+                      <option value="grises">Blanco y negro</option>
+                      <option value="sepia">Sepia</option>
+                      <option value="desenfoque">Desenfoque</option>
+                    </select>
+                  </div>
+                  {config.heroFiltro === "color" && (
+                    <>
+                      <div>
+                        <label className="block text-xs font-bold mb-1">Color del filtro</label>
+                        <input type="color" value={config.heroFiltroColor || "#8A6A23"} onChange={(e) => setConfig({ ...config, heroFiltroColor: e.target.value })} className="h-10 w-full" />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold mb-1">Intensidad %: {config.heroFiltroIntensidad ?? 50}</label>
+                        <input type="range" min={0} max={100} value={config.heroFiltroIntensidad ?? 50} onChange={(e) => setConfig({ ...config, heroFiltroIntensidad: Number(e.target.value) })} className="w-full" />
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setConfig({ ...config, heroAlturaVh: 82, heroZoom: 100, heroPosX: 50, heroPosY: 50, heroBrillo: 100, heroOpacidad: 55, heroOverlayOpacidad: 75, heroFiltro: "ninguno" })}
+                  className="text-xs font-bold underline cursor-pointer"
+                >
+                  Restablecer ajustes de imagen
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {tabActiva === "horarios" && (
+          <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-5">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-bold">Horarios</h2>
+              <button type="button" onClick={() => setConfig({ ...config, horarios: [...config.horarios, { dia: "Domingo", hora: "11:00 hrs", titulo: "Nueva Reunión", lugar: "Templo", desc: "" }] })} className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+                <Plus className="w-3.5 h-3.5" /> Agregar
+              </button>
+            </div>
+            {config.horarios.map((h, idx) => (
+              <div key={idx} className="p-4 rounded-2xl border border-slate-200 grid sm:grid-cols-12 gap-3">
+                <input type="text" value={h.dia} onChange={(e) => { const c = [...config.horarios]; c[idx] = { ...h, dia: e.target.value }; setConfig({ ...config, horarios: c }); }} className="sm:col-span-2 px-3 py-2 rounded-xl border text-xs font-bold" />
+                <input type="text" value={h.hora} onChange={(e) => { const c = [...config.horarios]; c[idx] = { ...h, hora: e.target.value }; setConfig({ ...config, horarios: c }); }} className="sm:col-span-2 px-3 py-2 rounded-xl border text-xs" />
+                <input type="text" value={h.titulo} onChange={(e) => { const c = [...config.horarios]; c[idx] = { ...h, titulo: e.target.value }; setConfig({ ...config, horarios: c }); }} className="sm:col-span-4 px-3 py-2 rounded-xl border text-xs font-bold" />
+                <input type="text" value={h.lugar} onChange={(e) => { const c = [...config.horarios]; c[idx] = { ...h, lugar: e.target.value }; setConfig({ ...config, horarios: c }); }} className="sm:col-span-3 px-3 py-2 rounded-xl border text-xs" />
+                <button type="button" onClick={() => setConfig({ ...config, horarios: config.horarios.filter((_, i) => i !== idx) })} className="sm:col-span-1 p-2 text-rose-600 cursor-pointer flex justify-center"><Trash2 className="w-4 h-4" /></button>
+                <textarea rows={2} value={h.desc} onChange={(e) => { const c = [...config.horarios]; c[idx] = { ...h, desc: e.target.value }; setConfig({ ...config, horarios: c }); }} className="sm:col-span-12 px-3 py-2 rounded-xl border text-xs" />
+              </div>
+            ))}
+          </div>
+        )}
+
+        {tabActiva === "palabra" && (
+          <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-4">
+            <h2 className="text-xl font-bold">Mensaje Destacado</h2>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <input type="text" value={config.palabraItem.serie} onChange={(e) => setConfig({ ...config, palabraItem: { ...config.palabraItem, serie: e.target.value } })} placeholder="Serie" className="px-3.5 py-2.5 rounded-xl border text-sm" />
+              <input type="text" value={config.palabraItem.cita} onChange={(e) => setConfig({ ...config, palabraItem: { ...config.palabraItem, cita: e.target.value } })} placeholder="Cita" className="px-3.5 py-2.5 rounded-xl border text-sm" />
+              <input type="text" value={config.palabraItem.titulo} onChange={(e) => setConfig({ ...config, palabraItem: { ...config.palabraItem, titulo: e.target.value } })} placeholder="Título" className="sm:col-span-2 px-3.5 py-2.5 rounded-xl border text-sm" />
+              <input type="text" value={config.palabraItem.predicador} onChange={(e) => setConfig({ ...config, palabraItem: { ...config.palabraItem, predicador: e.target.value } })} placeholder="Predicador" className="px-3.5 py-2.5 rounded-xl border text-sm" />
+              <input type="text" value={config.palabraItem.urlVideo || ""} onChange={(e) => setConfig({ ...config, palabraItem: { ...config.palabraItem, urlVideo: e.target.value } })} placeholder="URL YouTube" className="px-3.5 py-2.5 rounded-xl border text-sm" />
+              <textarea rows={3} value={config.palabraItem.resumen} onChange={(e) => setConfig({ ...config, palabraItem: { ...config.palabraItem, resumen: e.target.value } })} className="sm:col-span-2 px-3.5 py-2.5 rounded-xl border text-sm" />
+            </div>
+          </div>
+        )}
+
+        {tabActiva === "ministerios" && (
+          <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-5">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-bold">Ministerios</h2>
+              <button type="button" onClick={() => setConfig({ ...config, ministerios: [...config.ministerios, { id: Date.now(), titulo: "Nuevo ministerio", categoria: "", responsable: "", horario: "", resumen: "", detalle: "", imagen: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=900&q=80" }] })} className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+                <Plus className="w-3.5 h-3.5" /> Agregar
+              </button>
+            </div>
+            <div className="grid md:grid-cols-2 gap-4">
+              {config.ministerios.map((m) => (
+                <div key={m.id} className="p-4 rounded-2xl border space-y-2">
+                <input type="text" aria-label="Nombre" placeholder="Nombre" value={m.titulo} onChange={(e) => cambiarMinisterio(m.id, { titulo: e.target.value })} className="w-full px-3 py-2 rounded-xl border text-xs font-bold" />
+                <input type="text" aria-label="Categoría" placeholder="Categoría" value={m.categoria} onChange={(e) => cambiarMinisterio(m.id, { categoria: e.target.value })} className="w-full px-3 py-2 rounded-xl border text-xs" />
+                <input type="text" aria-label="Responsable" placeholder="Responsable" value={m.responsable} onChange={(e) => cambiarMinisterio(m.id, { responsable: e.target.value })} className="w-full px-3 py-2 rounded-xl border text-xs" />
+                <input type="text" aria-label="Horario" placeholder="Horario" value={m.horario} onChange={(e) => cambiarMinisterio(m.id, { horario: e.target.value })} className="w-full px-3 py-2 rounded-xl border text-xs" />
+                <textarea rows={2} aria-label="Resumen" placeholder="Resumen" value={m.resumen} onChange={(e) => cambiarMinisterio(m.id, { resumen: e.target.value })} className="w-full px-3 py-2 rounded-xl border text-xs" />
+                <textarea rows={2} aria-label="Detalle" placeholder="Detalle" value={m.detalle} onChange={(e) => cambiarMinisterio(m.id, { detalle: e.target.value })} className="w-full px-3 py-2 rounded-xl border text-xs" />
+                <input type="text" aria-label="Dirección de la imagen" placeholder="Dirección de la imagen" value={m.imagen} onChange={(e) => cambiarMinisterio(m.id, { imagen: e.target.value })} className="w-full px-3 py-2 rounded-xl border text-xs" />
+                <button type="button" onClick={() => window.confirm(`¿Borrar "${m.titulo}"?`) && setConfig({ ...config, ministerios: config.ministerios.filter((x) => x.id !== m.id) })} className="text-rose-600 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+                  <Trash2 className="w-4 h-4" /> Borrar ministerio
+                </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {tabActiva === "noticias" && (
+          <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-bold">Eventos & Noticias</h2>
+              <button type="button" onClick={() => setConfig({ ...config, noticiasEventos: [...config.noticiasEventos, { id: Date.now(), tipo: "Evento" as NoticiaEventoItem["tipo"], diaNumero: "28", mesCorto: "Ene", titulo: "Nuevo Encuentro", lugarHora: "Templo · 19:00 hrs", resumen: "", detalle: "", imagen: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1000&q=80" }] })} className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+                <Plus className="w-3.5 h-3.5" /> Agregar evento
+              </button>
+            </div>
+            <div className="grid md:grid-cols-3 gap-4">
+              {config.noticiasEventos.map((n, idx) => (
+                <div key={n.id} className="p-4 rounded-2xl border space-y-2">
+                  <div className="grid grid-cols-2 gap-2">
+                    <input type="text" value={n.diaNumero} onChange={(e) => { const c = [...config.noticiasEventos]; c[idx] = { ...n, diaNumero: e.target.value }; setConfig({ ...config, noticiasEventos: c }); }} className="px-3 py-1.5 rounded-xl border text-xs font-bold" />
+                    <input type="text" value={n.mesCorto} onChange={(e) => { const c = [...config.noticiasEventos]; c[idx] = { ...n, mesCorto: e.target.value }; setConfig({ ...config, noticiasEventos: c }); }} className="px-3 py-1.5 rounded-xl border text-xs font-bold" />
+                  </div>
+                  <input type="text" value={n.titulo} onChange={(e) => { const c = [...config.noticiasEventos]; c[idx] = { ...n, titulo: e.target.value }; setConfig({ ...config, noticiasEventos: c }); }} className="w-full px-3 py-2 rounded-xl border text-xs font-bold" />
+                  <textarea rows={2} value={n.resumen} onChange={(e) => { const c = [...config.noticiasEventos]; c[idx] = { ...n, resumen: e.target.value }; setConfig({ ...config, noticiasEventos: c }); }} className="w-full px-3 py-1.5 rounded-xl border text-xs" />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {tabActiva === "ofrendas" && (
+          <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-4">
+            <h2 className="text-xl font-bold">Generosidad, Transferencia & Mercado Pago</h2>
+            <input type="text" value={config.ofrendaTitulo} onChange={(e) => setConfig({ ...config, ofrendaTitulo: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+            <textarea rows={2} value={config.ofrendaTexto} onChange={(e) => setConfig({ ...config, ofrendaTexto: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+            <textarea rows={2} value={config.datosCuentaOfrenda} onChange={(e) => setConfig({ ...config, datosCuentaOfrenda: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+            <div className="grid sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+              <div>
+                <label className="block text-xs font-bold mb-1">Enlace externo de donación (Mercado Pago, etc.)</label>
+                <input type="url" value={config.ofrendaUrlExterna || ""} onChange={(e) => setConfig({ ...config, ofrendaUrlExterna: e.target.value })} placeholder="https://mpago.la/..." className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">Texto del botón de pago</label>
+                <input type="text" value={config.ofrendaBotonTexto || ""} onChange={(e) => setConfig({ ...config, ofrendaBotonTexto: e.target.value })} placeholder="Donar con Mercado Pago" className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {tabActiva === "bandeja" && (
+          <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-4">
+            <h2 className="text-xl font-bold flex items-center gap-2"><Inbox className="w-5 h-5" /> Solicitudes</h2>
+            {solicitudes.length === 0 ? (
+              <p className="text-sm text-slate-500">Sin mensajes aún.</p>
+            ) : (
+              solicitudes.map((s) => (
+                <div key={s.id} className="p-4 rounded-2xl border flex items-center justify-between gap-4">
+                  <div>
+                    <span className="text-xs font-bold text-amber-700">{s.tipo} · {s.fecha}</span>
+                    <h3 className="font-bold text-sm">{s.nombre} ({s.contacto})</h3>
+                    <p className="text-xs text-slate-700">{s.mensaje}</p>
+                  </div>
+                  <button type="button" onClick={() => toggleAtendido(s.id)} className="px-3.5 py-2 rounded-full border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+                    <Check className="w-3.5 h-3.5" /> {s.atendido ? "Atendido" : "Marcar atendido"}
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+
+        {esSuper && tabActiva === "superadmin" && (
+          <div className="space-y-6">
+            <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-4">
+              <div className="flex items-center gap-2"><Palette className="w-5 h-5 text-amber-600" /><h2 className="text-lg font-bold">1. Paleta Cromática</h2></div>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {PALETAS_PANTONE.map((p) => (
+                  <button key={p.id} type="button" onClick={() => actualizarEstudio({ paletaId: p.id })} className={`p-3.5 rounded-2xl border text-left cursor-pointer ${estudio.paletaId === p.id ? "border-slate-900 bg-slate-50" : "border-slate-200"}`}>
+                    <div className="flex items-center gap-1.5 mb-2">
+                      {p.muestras.map((hex, i) => <span key={i} style={{ backgroundColor: hex }} className="w-5 h-5 rounded-full border border-black/10" />)}
+                    </div>
+                    <div className="text-xs font-bold">{p.nombre}</div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-4">
+              <div className="flex items-center gap-2"><Type className="w-5 h-5 text-amber-600" /><h2 className="text-lg font-bold">2. Juego de Tipografías, Roles & Escala</h2></div>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {JUEGOS_TIPOGRAFIA.map((t) => (
+                  <button key={t.id} type="button" onClick={() => actualizarEstudio({ tipografiaId: t.id })} className={`p-4 rounded-2xl border text-left cursor-pointer space-y-1 ${estudioExt.tipografiaId === t.id ? "border-slate-900 bg-slate-50" : "border-slate-200"}`}>
+                    <div style={{ fontFamily: t.display }} className="text-lg font-medium">{t.nombre}</div>
+                    <div style={{ fontFamily: t.body }} className="text-xs text-slate-600">Texto editorial y lectura</div>
+                  </button>
+                ))}
+              </div>
+
+              <div className="grid sm:grid-cols-3 gap-3 pt-2">
+                <div>
+                  <label className="block text-xs font-bold mb-1">Tipografía de títulos</label>
+                  <select value={estudioExt.fuenteTitulos || ""} onChange={(e) => actualizarEstudio({ fuenteTitulos: e.target.value })} className="w-full px-3 py-2.5 rounded-xl border text-xs font-semibold">
+                    {OPCIONES_FUENTE_ROL.map((o) => <option key={`t-${o.label}`} value={o.value}>{o.label}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Tipografía de cuerpo</label>
+                  <select value={estudioExt.fuenteCuerpo || ""} onChange={(e) => actualizarEstudio({ fuenteCuerpo: e.target.value })} className="w-full px-3 py-2.5 rounded-xl border text-xs font-semibold">
+                    {OPCIONES_FUENTE_ROL.map((o) => <option key={`c-${o.label}`} value={o.value}>{o.label}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Tipografía de botones</label>
+                  <select value={estudioExt.fuenteBotones || ""} onChange={(e) => actualizarEstudio({ fuenteBotones: e.target.value })} className="w-full px-3 py-2.5 rounded-xl border text-xs font-semibold">
+                    {OPCIONES_FUENTE_ROL.map((o) => <option key={`b-${o.label}`} value={o.value}>{o.label}</option>)}
+                  </select>
+                </div>
+              </div>
+
+              <div className="pt-2">
+                <label className="block text-xs font-bold mb-1">Escala general de lectura: {estudioExt.escalaLetra ?? 100}%</label>
+                <input type="range" min={85} max={135} step={5} value={estudioExt.escalaLetra ?? 100} onChange={(e) => actualizarEstudio({ escalaLetra: Number(e.target.value) })} className="w-full max-w-md" />
+              </div>
+
+              {estudioExt.tipografiaId === "local-public-fonts" && (
+                <div className="grid sm:grid-cols-2 gap-3 pt-2">
+                  <input type="text" value={estudioExt.fuenteLocalDisplayUrl || ""} onChange={(e) => actualizarEstudio({ fuenteLocalDisplayUrl: e.target.value })} placeholder="/fonts/AlteixsansRegulardemo-E4j1n.otf" className="px-3.5 py-2.5 rounded-xl border text-xs" />
+                  <input type="text" value={estudioExt.fuenteLocalBodyUrl || ""} onChange={(e) => actualizarEstudio({ fuenteLocalBodyUrl: e.target.value })} placeholder="/fonts/MiCuerpo.woff2" className="px-3.5 py-2.5 rounded-xl border text-xs" />
+                </div>
+              )}
+            </div>
+
+            <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-4">
+              <div className="flex items-center gap-2"><Sparkles className="w-5 h-5 text-amber-600" /><h2 className="text-lg font-bold">3. Cinta, Animaciones & Acabados</h2></div>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <label className="flex items-center gap-2 p-3 rounded-xl border text-xs font-bold cursor-pointer">
+                  <input type="checkbox" checked={estudioExt.marqueeActiva ?? true} onChange={(e) => actualizarEstudio({ marqueeActiva: e.target.checked })} />
+                  Mostrar cinta superior
+                </label>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Animación de la cinta</label>
+                  <select value={estudioExt.estiloMarquee || "marquee-infinito"} onChange={(e) => actualizarEstudio({ estiloMarquee: e.target.value as EstiloMarqueeExt })} className="w-full px-3 py-2.5 rounded-xl border text-xs font-semibold">
+                    <option value="marquee-infinito">Desplazamiento infinito</option>
+                    <option value="cascada-letras">Cascada letra por letra</option>
+                    <option value="pulso-letras">Pulso y espaciado de letras</option>
+                    <option value="rebote-suave">Rebote suave</option>
+                    <option value="estatico">Estática (sin mover)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Transición entre bloques</label>
+                  <select value={estudio.transicionBloques || "editorial-rise"} onChange={(e) => actualizarEstudio({ transicionBloques: e.target.value as TransicionBloqueTipo })} className="w-full px-3 py-2.5 rounded-xl border text-xs font-semibold">
+                    <option value="editorial-rise">Elevación Editorial</option>
+                    <option value="sticky-stack">Apilado en Cascada</option>
+                    <option value="curtain-wipe">Apertura de Telón</option>
+                    <option value="depth-zoom">Profundidad & Zoom</option>
+                    <option value="slide-alternating">Deslizamiento Alternado</option>
+                    <option value="ninguna">Sin transición</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Intensidad</label>
+                  <select value={estudio.intensidadBloques || "moderada"} onChange={(e) => actualizarEstudio({ intensidadBloques: e.target.value as Exclude<IntensidadAnimacionBloque, "heredar-global"> })} className="w-full px-3 py-2.5 rounded-xl border text-xs font-semibold">
+                    <option value="sutil">Sutil</option>
+                    <option value="moderada">Moderada</option>
+                    <option value="intensa">Intensa</option>
+                    <option value="dramatica">Dramática</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Menú Superior</label>
+                  <select value={estudio.estiloNavbar || "editorial-pill"} onChange={(e) => actualizarEstudio({ estiloNavbar: e.target.value as EstiloNavbarTipo })} className="w-full px-3 py-2.5 rounded-xl border text-xs font-semibold">
+                    <option value="editorial-pill">Píldora magnética</option>
+                    <option value="transparent-morph">Transparente → Compacto</option>
+                    <option value="underline-center">Línea al centro</option>
+                    <option value="floating-island">Isla flotante</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Diseño de Eventos</label>
+                  <select value={estudio.estiloEventos || "agenda-editorial"} onChange={(e) => actualizarEstudio({ estiloEventos: e.target.value as EstiloEventosTipo })} className="w-full px-3 py-2.5 rounded-xl border text-xs font-semibold">
+                    <option value="agenda-editorial">Agenda Editorial</option>
+                    <option value="destacado-mas-lista">Destacado + Lista</option>
+                    <option value="tarjetas-grid">Grilla 3 Tarjetas</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Partículas Hero</label>
+                  <select value={estudio.animacionHero} onChange={(e) => actualizarEstudio({ animacionHero: e.target.value as TipoAnimacionHero })} className="w-full px-3 py-2.5 rounded-xl border text-xs font-semibold">
+                    <option value="cruz-particulas">Cruz de Luz</option>
+                    <option value="paloma-brillos">Paloma & Destellos</option>
+                    <option value="rayos-gracia">Rayos de Gracia</option>
+                    <option value="ninguna">Sin partículas</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Titular Hero</label>
+                  <select value={estudio.estiloHeroTitular || "rotador-letras"} onChange={(e) => actualizarEstudio({ estiloHeroTitular: e.target.value as EstiloHeroTitular })} className="w-full px-3 py-2.5 rounded-xl border text-xs font-semibold">
+                    <option value="rotador-letras">Rotador palabra por palabra</option>
+                    <option value="fijo">Fijo</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Esquinas</label>
+                  <select value={estudio.esquinas} onChange={(e) => actualizarEstudio({ esquinas: e.target.value as EstiloEsquinas })} className="w-full px-3 py-2.5 rounded-xl border text-xs font-semibold">
+                    <option value="suaves">Suaves</option>
+                    <option value="redondeadas">Redondeadas</option>
+                    <option value="squircle">Squircle</option>
+                    <option value="cuadradas">Rectas</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Acabado de tarjetas</label>
+                  <select value={estudio.superficie || "normal"} onChange={(e) => actualizarEstudio({ superficie: e.target.value })} className="w-full px-3 py-2.5 rounded-xl border text-xs font-semibold bg-transparent">
+                    <option value="normal" className="text-slate-900">Normal</option>
+                    <option value="vidrio" className="text-slate-900">Vidrio (glassmorphism)</option>
+                    <option value="neumorfismo" className="text-slate-900">Relieve (neumorfismo)</option>
+                  </select>
+                </div>
+                <label className="flex items-center gap-2 text-xs font-bold">
+                  <input type="checkbox" checked={!!estudio.bentoHorarios} onChange={(e) => actualizarEstudio({ bentoHorarios: e.target.checked })} />
+                  Horarios en bento grid
+                </label>
+                <label className="flex items-center gap-2 text-xs font-bold">
+                  <input type="checkbox" checked={!!estudio.parallaxHero} onChange={(e) => actualizarEstudio({ parallaxHero: e.target.checked })} />
+                  Parallax en la portada
+                </label>
+                <label className="flex items-center gap-2 text-xs font-bold">
+                  <input type="checkbox" checked={!!estudio.meshActivo} onChange={(e) => actualizarEstudio({ meshActivo: e.target.checked })} />
+                  Gradient mesh (portada y peticiones)
+                </label>
+                {estudio.meshActivo && (
+                  <div className="flex gap-2">
+                    {["#6D5DFC", "#E58FB1", "#3CC6C4"].map((def, i) => {
+                      const colores = estudio.meshColores || ["#6D5DFC", "#E58FB1", "#3CC6C4"];
+                      return (
+                        <input key={def} type="color" aria-label={`Color del mesh ${i + 1}`} value={colores[i] || def} onChange={(e) => actualizarEstudio({ meshColores: colores.map((c, n) => (n === i ? e.target.value : c)) })} />
+                      );
+                    })}
+                  </div>
+                )}
+                <div>
+                  <label className="block text-xs font-bold mb-1">Transparencia</label>
+                  <select value={estudio.transparencia} onChange={(e) => actualizarEstudio({ transparencia: e.target.value as NivelTransparencia })} className="w-full px-3 py-2.5 rounded-xl border text-xs font-semibold">
+                    <option value="solido">Sólido</option>
+                    <option value="cristal">Cristal</option>
+                    <option value="sutil">Sutil</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Efectos</label>
+                  <select value={estudio.efectos} onChange={(e) => actualizarEstudio({ efectos: e.target.value as TipoEfectos })} className="w-full px-3 py-2.5 rounded-xl border text-xs font-semibold">
+                    <option value="ninguno">Sutil</option>
+                    <option value="glow">Glow</option>
+                    <option value="neon">Neón</option>
+                    <option value="aurora">Aurora</option>
+                    <option value="cristal-prisma">Cristal Prisma</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-4">
+              <div className="flex items-center gap-2"><Layers className="w-5 h-5 text-amber-600" /><h2 className="text-lg font-bold">4. Secciones, Fondos en Movimiento, Fotos & Videos</h2></div>
+              {estudio.modulosPortada.map((mod, idx) => {
+                const anim = mod.animacion || ANIMACION_MODULO_DEFAULT;
+                const modExt = mod as typeof mod & {
+                  fondoModo?: ModoFondoSeccion;
+                  fondoImagenUrl?: string;
+                  fondoVideoUrl?: string;
+                  fondoOverlayOpacidad?: number;
+                };
+                const patchModulo = (patch: Record<string, unknown>) =>
+                  actualizarEstudio({
+                    modulosPortada: estudio.modulosPortada.map((item) => (item.id === mod.id ? { ...item, ...patch } : item)),
+                  });
+
+                return (
+                  <div key={mod.id} className="p-4 rounded-2xl border bg-slate-50/70 space-y-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="font-bold text-sm">{idx + 1}. {mod.nombre}</span>
+                      <div className="flex items-center gap-1.5">
+                        <button type="button" onClick={() => moverModulo(idx, -1)} disabled={idx === 0} className="p-1.5 rounded-lg border bg-white disabled:opacity-30 cursor-pointer"><ArrowUp className="w-3.5 h-3.5" /></button>
+                        <button type="button" onClick={() => moverModulo(idx, 1)} disabled={idx === estudio.modulosPortada.length - 1} className="p-1.5 rounded-lg border bg-white disabled:opacity-30 cursor-pointer"><ArrowDown className="w-3.5 h-3.5" /></button>
+                        <button type="button" onClick={() => patchModulo({ activo: !mod.activo })} className={`px-3 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1 cursor-pointer ${mod.activo ? "bg-emerald-600 text-white" : "bg-slate-300 text-slate-700"}`}>
+                          {mod.activo ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />} {mod.activo ? "Visible" : "Oculto"}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                      <select value={modExt.fondoModo || "color"} onChange={(e) => patchModulo({ fondoModo: e.target.value as ModoFondoSeccion })} className="px-3 py-2 rounded-xl border bg-white text-xs font-semibold">
+                        <option value="color">Fondo: Color</option>
+                        <option value="gradiente-animado">Fondo: Colores en movimiento</option>
+                        <option value="foto-estatica">Fondo: Foto estática</option>
+                        <option value="video-fondo">Fondo: Video</option>
+                      </select>
+                      <select value={mod.fondo || "heredar"} onChange={(e) => patchModulo({ fondo: e.target.value as FondoSeccionTipo })} className="px-3 py-2 rounded-xl border bg-white text-xs font-semibold">
+                        <option value="heredar">Base</option>
+                        <option value="alterno">Alterno</option>
+                        <option value="contraste-primario">Contraste</option>
+                        <option value="cristal-tintado">Tinte</option>
+                      </select>
+                      <select value={anim.hover} onChange={(e) => patchModulo({ animacion: { ...anim, hover: e.target.value as EfectoHoverTarjeta } })} className="px-3 py-2 rounded-xl border bg-white text-xs font-semibold">
+                        <option value="bento-parallax">Bento Parallax</option>
+                        <option value="holo-tilt-glare">Holo Tilt 3D</option>
+                        <option value="numerada-ictef">Numerada 01/02</option>
+                        <option value="acordeon-expandible">Acordeón</option>
+                        <option value="elevar">Elevar</option>
+                      </select>
+                      <select value={anim.entrada} onChange={(e) => patchModulo({ animacion: { ...anim, entrada: e.target.value as TipoEntradaTarjeta } })} className="px-3 py-2 rounded-xl border bg-white text-xs font-semibold">
+                        <option value="subir">Subir</option>
+                        <option value="zoom">Zoom</option>
+                        <option value="fade">Fade</option>
+                        <option value="ninguna">Sin entrada</option>
+                      </select>
+                      <select value={anim.cascada} onChange={(e) => patchModulo({ animacion: { ...anim, cascada: e.target.value as RitmoCascada } })} className="px-3 py-2 rounded-xl border bg-white text-xs font-semibold">
+                        <option value="rapido">Rápido</option>
+                        <option value="onda">Onda</option>
+                        <option value="simultaneo">Simultáneo</option>
+                      </select>
+                    </div>
+
+                    {(modExt.fondoModo === "foto-estatica" || modExt.fondoModo === "video-fondo") && (
+                      <div className="grid sm:grid-cols-12 gap-3 items-center">
+                        {modExt.fondoModo === "foto-estatica" ? (
+                          <>
+                            <input type="text" value={modExt.fondoImagenUrl || ""} onChange={(e) => patchModulo({ fondoImagenUrl: e.target.value })} placeholder="URL de foto o /uploads/..." className="sm:col-span-6 px-3 py-2 rounded-xl border bg-white text-xs" />
+                            <label className="sm:col-span-3 px-3 py-2 rounded-xl border bg-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                              <Upload className="w-3.5 h-3.5" /> Subir foto
+                              <input type="file" accept="image/*" onChange={(e) => subirMedioSeccion(mod.id, "imagen", e)} className="hidden" />
+                            </label>
+                          </>
+                        ) : (
+                          <>
+                            <input type="text" value={modExt.fondoVideoUrl || ""} onChange={(e) => patchModulo({ fondoVideoUrl: e.target.value })} placeholder="URL de video (.mp4/.webm) o /uploads/..." className="sm:col-span-6 px-3 py-2 rounded-xl border bg-white text-xs" />
+                            <label className="sm:col-span-3 px-3 py-2 rounded-xl border bg-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                              <Upload className="w-3.5 h-3.5" /> Subir video
+                              <input type="file" accept="video/mp4,video/webm" onChange={(e) => subirMedioSeccion(mod.id, "video", e)} className="hidden" />
+                            </label>
+                          </>
+                        )}
+                        <label className="sm:col-span-3 text-xs font-bold flex items-center gap-2">
+                          Velo {modExt.fondoOverlayOpacidad ?? 70}%
+                          <input type="range" min={0} max={95} value={modExt.fondoOverlayOpacidad ?? 70} onChange={(e) => patchModulo({ fondoOverlayOpacidad: Number(e.target.value) })} className="w-full" />
+                        </label>
+                        {mensajeSeccion[mod.id] && <p className="sm:col-span-12 text-[11px] font-semibold text-slate-600">{mensajeSeccion[mod.id]}</p>}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}

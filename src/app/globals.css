@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "Jost", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+section[id],
+header[id] {
+  scroll-margin-top: 5.5rem;
+}
+
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+h1, h2, h3 {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+:root {
+  --fondo-bg: transparent;
+  --fondo-tinta: currentColor;
+}
+:root {
+  interpolate-size: allow-keywords;
+}
+
+/* El panel se despliega hasta su altura natural, solo con CSS. */
+.despliega {
+  overflow: hidden;
+  transition: height 0.3s ease;
+  @starting-style { height: 0; }
+}
+
+@media (min-width: 48rem) {
+  .bento > :nth-child(4n + 1), .bento > :nth-child(4n) { grid-column: span 2; }
+  .bento > :last-child:nth-child(4n + 1), .bento > :last-child:nth-child(4n + 3) { grid-column: span 3; }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .parallax-fondo, .parallax-medio, .parallax-frente {
+      animation: parallax linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+    .parallax-fondo { --desplazo: 30vh; }
+    .parallax-medio { --desplazo: 18vh; }
+    .parallax-frente { --desplazo: 8vh; }
+  }
+}
+
+@keyframes parallax {
+  to { translate: 0 var(--desplazo); }
+}
