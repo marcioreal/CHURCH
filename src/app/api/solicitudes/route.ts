@@ -11,7 +11,8 @@ export async function POST(req: Request) {
     const nombre = texto(b.nombre, 100);
     const mensaje = texto(b.mensaje, 2000);
     if (!nombre || !mensaje) return NextResponse.json({ ok: false }, { status: 400 });
-    const ip = req.headers.get("x-forwarded-for")?.split(",")[0] || "local";
+    // Vercel agrega la IP real al final de x-forwarded-for; el primer valor lo puede falsificar el visitante.
+    const ip = req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for")?.split(",").pop()?.trim() || "local";
     if ((await contar(`envios:${ip}`, 600)) > 5) return NextResponse.json({ ok: false }, { status: 429 });
     await agregarSolicitud({
       id: Date.now(), tipo: texto(b.tipo, 80) || "Consulta", nombre, mensaje,
