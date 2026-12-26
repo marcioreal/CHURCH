@@ -725,7 +725,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
         )}
 
         <footer className="w-full mt-auto">
-          <div style={{ ["--alto-mapa" as string]: `${alturaHeroVh}svh` }} className="w-full h-[60svh] md:h-[var(--alto-mapa)] min-h-80">
+          <div id="ubicacion" style={{ ["--alto-mapa" as string]: `${alturaHeroVh}svh` }} className="w-full h-[60svh] md:h-[var(--alto-mapa)] min-h-80 scroll-mt-20">
             <StyledLocationMap direccion={config.direccion} nombreComunidad={config.nombreComunidad} paleta={paleta} claseEsquinas="rounded-none" />
           </div>
           <div style={{ backgroundColor: paleta.fondoContraste, color: "#FFFFFF" }} className="w-full px-4 sm:px-8 py-5 text-center text-xs opacity-90">

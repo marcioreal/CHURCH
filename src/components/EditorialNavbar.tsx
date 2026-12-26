@@ -31,6 +31,17 @@ export function EditorialNavbar({
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  // Enlaces internos: cierra el menú móvil y lleva a la sección con margen para la barra fija.
+  const irASeccion = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    setMobileOpen(false);
+    if (!href.startsWith("#")) return;
+    const destino = document.getElementById(href.slice(1));
+    if (!destino) return;
+    e.preventDefault();
+    destino.scrollIntoView({ behavior: "smooth", block: "start" });
+    history.replaceState(null, "", href);
+  };
+
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 30);
     onScroll();
@@ -103,6 +114,7 @@ export function EditorialNavbar({
                   <a
                     key={item.href}
                     href={item.href}
+                    onClick={(e) => irASeccion(e, item.href)}
                     onMouseEnter={() => setHoveredHref(item.href)}
                     className="relative px-3 py-2 text-xs uppercase tracking-wider font-semibold transition-colors whitespace-nowrap"
                   >
@@ -163,7 +175,7 @@ export function EditorialNavbar({
                       initial={{ x: -10, opacity: 0 }}
                       animate={{ x: 0, opacity: 1 }}
                       transition={{ delay: idx * 0.03 }}
-                      onClick={() => setMobileOpen(false)}
+                      onClick={(e) => irASeccion(e, item.href)}
                       style={{ color: paleta.primario }}
                       className="py-2.5 px-3 rounded-md text-xs font-semibold uppercase tracking-wider hover:bg-current/5 flex items-center justify-between"
                     >

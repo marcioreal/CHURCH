@@ -34,6 +34,13 @@ export function StyledLocationMap({
         loading="lazy"
         referrerPolicy="no-referrer-when-downgrade"
         className="w-full h-full border-0 block"
+        style={{ filter: "grayscale(0.6) contrast(1.05)" }}
+      />
+      {/* Capa de color de la marca: el iframe de Google no admite estilos propios. */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none"
+        style={{ backgroundColor: paleta.primario, mixBlendMode: "color", opacity: 0.45 }}
       />
     </div>
   );
