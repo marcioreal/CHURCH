@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { SITE_URL, NOMBRE, DESCRIPCION } from "./site";
+import SmoothScroll from "@/components/SmoothScroll";
 
 const titulo = `${NOMBRE} — Comunidad Cristiana`;
 
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="es-CL">
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(datos) }} />
+        <SmoothScroll />
         {children}
       </body>
     </html>
