@@ -53,47 +53,8 @@ import type { NoticiaEventoItem } from "@/data/comunidadData";
 import { TipoAnimacionHero } from "@/components/HeroCanvasAnimation";
 import type { EstiloMarqueeExt } from "@/components/IctefEffects";
 import type { ModoFondoSeccion } from "@/components/SectionTransitionWrapper";
-
-const JUEGOS_TIPOGRAFIA = [
-  { id: "editorial-clasica", nombre: "Editorial Clásica", display: '"Cormorant Garamond", Georgia, serif', body: '"Source Serif 4", Georgia, serif', button: '"Inter", system-ui, sans-serif' },
-  { id: "swiss-grid", nombre: "Swiss Grid", display: '"Inter", system-ui, sans-serif', body: '"Inter", system-ui, sans-serif', button: '"Inter", system-ui, sans-serif' },
-  { id: "alta-costura", nombre: "Alta Costura", display: '"Playfair Display", Georgia, serif', body: '"Lato", system-ui, sans-serif', button: '"Lato", system-ui, sans-serif' },
-  { id: "tradicion-impresa", nombre: "Tradición Impresa", display: '"Libre Baskerville", Georgia, serif', body: '"Lora", Georgia, serif', button: '"Source Sans 3", system-ui, sans-serif' },
-  { id: "humanista-calida", nombre: "Humanista Cálida", display: '"Merriweather", Georgia, serif', body: '"Open Sans", system-ui, sans-serif', button: '"Open Sans", system-ui, sans-serif' },
-  { id: "arquitectura-geo", nombre: "Arquitectura Geo", display: '"Montserrat", system-ui, sans-serif', body: '"Roboto", system-ui, sans-serif', button: '"Montserrat", system-ui, sans-serif' },
-  { id: "monumental-lapidaria", nombre: "Monumental Lapidaria", display: '"Cinzel", Georgia, serif', body: '"EB Garamond", Georgia, serif', button: '"Cinzel", Georgia, serif' },
-  { id: "periodismo-digital", nombre: "Periodismo Digital", display: '"Oswald", system-ui, sans-serif', body: '"PT Serif", Georgia, serif', button: '"Oswald", system-ui, sans-serif' },
-  { id: "literaria-contemporanea", nombre: "Literaria Contemporánea", display: '"Fraunces", Georgia, serif', body: '"Work Sans", system-ui, sans-serif', button: '"Work Sans", system-ui, sans-serif' },
-  { id: "tecnica-editorial", nombre: "Técnica Editorial", display: '"IBM Plex Serif", Georgia, serif', body: '"IBM Plex Sans", system-ui, sans-serif', button: '"IBM Plex Mono", monospace' },
-  { id: "alteix-local", nombre: "Alteix Sans (/public/fonts)", display: '"Alteix Sans Demo", system-ui, sans-serif', body: '"Inter", system-ui, sans-serif', button: '"Alteix Sans Demo", system-ui, sans-serif' },
-  { id: "local-public-fonts", nombre: "Fuente Local Personalizada", display: '"FuenteLocalDisplay", Georgia, serif', body: '"FuenteLocalBody", Georgia, serif', button: '"FuenteLocalDisplay", system-ui, sans-serif' },
-];
-
-const OPCIONES_FUENTE_ROL = [
-  { label: "Heredar del juego elegido", value: "" },
-  { label: "Alteix Sans Demo (local)", value: '"Alteix Sans Demo", system-ui, sans-serif' },
-  { label: "Cormorant Garamond", value: '"Cormorant Garamond", Georgia, serif' },
-  { label: "Playfair Display", value: '"Playfair Display", Georgia, serif' },
-  { label: "Libre Baskerville", value: '"Libre Baskerville", Georgia, serif' },
-  { label: "Fraunces", value: '"Fraunces", Georgia, serif' },
-  { label: "Source Serif 4", value: '"Source Serif 4", Georgia, serif' },
-  { label: "Lora", value: '"Lora", Georgia, serif' },
-  { label: "Inter", value: '"Inter", system-ui, sans-serif' },
-  { label: "Plus Jakarta Sans", value: '"Plus Jakarta Sans", system-ui, sans-serif' },
-  { label: "IBM Plex Sans", value: '"IBM Plex Sans", system-ui, sans-serif' },
-  { label: "IBM Plex Mono", value: '"IBM Plex Mono", monospace' },
-];
-
-type ExtConfig = ConfiguracionComunidadData & {
-  logoUrl?: string;
-  faviconUrl?: string;
-  heroTextoColor?: string;
-  heroAlturaVh?: number;
-  heroPosicionH?: "izquierda" | "centro" | "derecha";
-  heroPosicionV?: "arriba" | "centro" | "abajo";
-  ofrendaUrlExterna?: string;
-  ofrendaBotonTexto?: string;
-};
+import { JUEGOS_TIPOGRAFIA, OPCIONES_FUENTE_ROL } from "@/data/tipografia";
+import type { ExtConfig } from "@/data/tipos-estudio";
 
 export default function AdminPage() {
   const esSuper = useRol() === "super";
