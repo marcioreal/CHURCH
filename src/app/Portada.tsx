@@ -12,7 +12,6 @@ import {
   CheckCircle2,
   X,
   Radio,
-  Sparkles,
   Copy,
   Check,
   Send,
@@ -201,7 +200,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
     backdropFilter: estudio.transparencia === "cristal" || estudio.efectos === "cristal-prisma" ? "blur(16px)" : undefined,
   });
 
-  const [ma = "#6D5DFC", mb = "#E58FB1", mc = "#3CC6C4"] = estudio.meshColores || [];
+  const [ma = paleta.secundario, mb = paleta.acento, mc = paleta.primario] = estudio.meshColores || [];
   const meshCss = `radial-gradient(at 15% 20%, ${ma}99 0, transparent 55%), radial-gradient(at 85% 15%, ${mb}80 0, transparent 50%), radial-gradient(at 70% 90%, ${mc}80 0, transparent 55%)`;
   const meshPara = (id: string) => (seccionesMesh(estudio).includes(id) ? meshCss : undefined);
   const capa = (nivel: string) => (estudio.parallaxHero ? ` parallax-${nivel}` : "");
@@ -384,7 +383,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
             >
               {config.metricas.map((m, i) => (
                 <div key={`${m.label}-${i}`} className={i > 0 ? "pt-6 sm:pt-0 sm:pl-7" : ""}>
-                  <KineticCounter target={m.target} suffix={m.suffix} label={m.label} sub={m.sub} colorNumero={paleta.secundario} colorSub="rgba(255,255,255,0.78)" />
+                  <KineticCounter target={m.target} suffix={m.suffix} label={m.label} sub={m.sub} colorNumero="#FFFFFF" colorSub="rgba(255,255,255,0.92)" />
                 </div>
               ))}
             </div>
@@ -668,8 +667,8 @@ export default function Portada({ inicial }: { inicial: string | null }) {
           )}
 
           <div className={`relative z-10 max-w-[68rem] mx-auto w-full ${claseHeroTexto} space-y-6`} style={{ color: colorHero }}>
-            <span style={{ color: paleta.secundario }} className="text-xs font-semibold uppercase tracking-[0.22em] inline-flex items-center gap-2">
-              <Sparkles className="w-3.5 h-3.5" /> {config.subnombre}
+            <span style={{ color: paleta.secundario }} className="text-sm font-medium">
+              {config.subnombre}
             </span>
             <h1 style={{ fontFamily: fuenteDisplay }} className="text-4xl sm:text-6xl lg:text-7xl font-medium tracking-tight leading-[1.06]">
               {config.heroTitulo}{" "}
@@ -753,7 +752,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
                     </p>
                   </div>
                   <div className="space-y-3">
-                    <div className={`${claseEsquinas} border border-current/15 p-4 text-xs whitespace-pre-line font-mono`}>
+                    <div className="border-t border-current/15 pt-3 text-xs whitespace-pre-line font-mono">
                       {config.datosCuentaOfrenda}
                     </div>
                     <div className="flex flex-wrap gap-2.5">
@@ -792,12 +791,12 @@ export default function Portada({ inicial }: { inicial: string | null }) {
             <div className="max-w-6xl mx-auto grid gap-10 md:grid-cols-4 text-sm">
               <div className="md:col-span-2 space-y-2">
                 <p className="text-lg font-semibold">{config.nombreComunidad}</p>
-                <p className="opacity-85">{config.subnombre}</p>
-                <p className="opacity-85">{config.direccion}</p>
+                <p className="opacity-100">{config.subnombre}</p>
+                <p className="opacity-100">{config.direccion}</p>
               </div>
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-widest mb-3 opacity-90">Horarios</h3>
-                <ul className="space-y-2 opacity-90">
+                <h3 className="text-xs font-bold uppercase tracking-widest mb-3 opacity-100">Horarios</h3>
+                <ul className="space-y-2 opacity-100">
                   {config.horarios.map((h, i) => (
                     <li key={i}>
                       <span className="font-semibold">{h.dia}</span> · {h.hora}
@@ -806,7 +805,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
                 </ul>
               </div>
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-widest mb-3 opacity-90">Enlaces</h3>
+                <h3 className="text-xs font-bold uppercase tracking-widest mb-3 opacity-100">Enlaces</h3>
                 <ul className="space-y-2">
                   {NAV_LINKS_PIE.map((l) => (
                     <li key={l.href}>
@@ -827,7 +826,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
               </div>
             </div>
 
-            <div className="max-w-6xl mx-auto mt-10 pt-6 border-t border-white/20 flex flex-col sm:flex-row justify-between gap-3 text-xs opacity-85">
+            <div className="max-w-6xl mx-auto mt-10 pt-6 border-t border-white/20 flex flex-col sm:flex-row justify-between gap-3 text-xs opacity-100">
               <span>© {new Date().getFullYear()} {config.nombreComunidad}</span>
               <span>
                 Mapa ©{" "}

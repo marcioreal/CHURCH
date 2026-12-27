@@ -10,7 +10,7 @@ export type JuegoTipografia = {
 };
 
 export const JUEGOS_TIPOGRAFIA: JuegoTipografia[] = [
-  { id: "editorial-clasica", nombre: "Editorial Clásica", display: '"Cormorant Garamond", Georgia, serif', body: '"Source Serif 4", Georgia, serif', button: '"Inter", system-ui, sans-serif' },
+  { id: "editorial-clasica", nombre: "Editorial Clásica", display: '"Cormorant Garamond", Georgia, serif', body: '"Source Serif 4", Georgia, serif', button: '"Source Serif 4", Georgia, serif' },
   { id: "swiss-grid", nombre: "Swiss Grid", display: '"Inter", system-ui, sans-serif', body: '"Inter", system-ui, sans-serif', button: '"Inter", system-ui, sans-serif' },
   { id: "alta-costura", nombre: "Alta Costura", display: '"Playfair Display", Georgia, serif', body: '"Lato", system-ui, sans-serif', button: '"Lato", system-ui, sans-serif' },
   { id: "tradicion-impresa", nombre: "Tradición Impresa", display: '"Libre Baskerville", Georgia, serif', body: '"Lora", Georgia, serif', button: '"Source Sans 3", system-ui, sans-serif' },

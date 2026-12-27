@@ -41,7 +41,7 @@ export type ConfigEfecto = {
 
 export const CONFIG_EFECTO: ConfigEfecto = {
   color: "#70d6ff",
-  colorSecundario: "#a78bfa",
+  colorSecundario: "#e8c07d",
   densidad: 1,
   velocidad: 1,
   interactividad: 0.55,

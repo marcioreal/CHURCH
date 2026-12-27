@@ -868,8 +868,8 @@ export default function AdminPage() {
                 </div>
                 {seccionesMesh(estudio).length > 0 && (
                   <div className="flex gap-2">
-                    {["#6D5DFC", "#E58FB1", "#3CC6C4"].map((def, i) => {
-                      const colores = estudio.meshColores || ["#6D5DFC", "#E58FB1", "#3CC6C4"];
+                    {[paleta.secundario, paleta.acento, paleta.primario].map((def, i) => {
+                      const colores = estudio.meshColores || [paleta.secundario, paleta.acento, paleta.primario];
                       return (
                         <input key={def} type="color" aria-label={`Color del mesh ${i + 1}`} value={colores[i] || def} onChange={(e) => actualizarEstudio({ meshColores: colores.map((c, n) => (n === i ? e.target.value : c)) })} />
                       );
