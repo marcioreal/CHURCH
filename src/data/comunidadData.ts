@@ -179,6 +179,8 @@ export interface ConfiguracionComunidadData {
   subnombre: string;
   heroTitulo: string;
   heroHighlight: string[];
+  /** Color de las palabras rotatorias del hero; vacío = color secundario de la paleta. */
+  heroPalabraColor?: string;
   heroBajada: string;
   heroImagen?: string;
   heroOpacidad?: number;

@@ -524,6 +524,15 @@ export default function AdminPage() {
                 <input type="text" value={config.heroHighlight.join(", ")} onChange={(e) => setConfig({ ...config, heroHighlight: e.target.value.split(",").map((w) => w.trim()).filter(Boolean) })} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
               </div>
               <div>
+                <label className="block text-xs font-bold mb-1">Color de las palabras rotatorias</label>
+                <div className="flex items-center gap-2">
+                  <input type="color" value={config.heroPalabraColor || paleta.secundario} onChange={(e) => setConfig({ ...config, heroPalabraColor: e.target.value })} className="h-10 w-14 rounded-lg border border-slate-300 cursor-pointer" aria-label="Color de las palabras rotatorias" />
+                  <button type="button" onClick={() => setConfig({ ...config, heroPalabraColor: "#FFFFFF" })} className="px-3 py-2 rounded-lg border text-xs font-bold">Blanco</button>
+                  <button type="button" onClick={() => setConfig({ ...config, heroPalabraColor: "#0F172A" })} className="px-3 py-2 rounded-lg border text-xs font-bold">Oscuro</button>
+                  <button type="button" onClick={() => setConfig({ ...config, heroPalabraColor: "" })} className="px-3 py-2 rounded-lg border text-xs font-bold">{config.heroPalabraColor ? "Paleta" : "Paleta ✓"}</button>
+                </div>
+              </div>
+              <div>
                 <label className="block text-xs font-bold mb-1">Dirección</label>
                 <input type="text" value={config.direccion} onChange={(e) => setConfig({ ...config, direccion: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
                 <div className="grid grid-cols-2 gap-2 mt-2">

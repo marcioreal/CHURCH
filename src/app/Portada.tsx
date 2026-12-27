@@ -689,7 +689,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
             </span>
             <h1 style={{ fontFamily: fuenteDisplay }} className="text-4xl sm:text-6xl lg:text-7xl font-medium tracking-tight leading-[1.06]">
               {config.heroTitulo}{" "}
-              {config.heroHighlight.length > 0 && <StaggerWordRotator palabras={config.heroHighlight} colorAcento={paleta.secundario} />}
+              {config.heroHighlight.length > 0 && <StaggerWordRotator palabras={config.heroHighlight} colorAcento={config.heroPalabraColor?.trim() || paleta.secundario} />}
             </h1>
             <p className={`text-base sm:text-xl max-w-2xl ${claseHeroBajada} opacity-90 leading-relaxed`}>{config.heroBajada}</p>
             <div className={`flex flex-wrap items-center ${claseHeroBotones} gap-3 pt-2`}>
