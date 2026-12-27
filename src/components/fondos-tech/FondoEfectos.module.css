@@ -1,0 +1,16 @@
+/* La capa es transparente: el color de fondo lo pone la sección que la contiene. */
+.capa {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .canvas { opacity: 0.78; }
+}

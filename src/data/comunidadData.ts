@@ -1,5 +1,7 @@
 import { TipoAnimacionHero } from "@/components/HeroCanvasAnimation";
 import type { ConfigTextoVivo } from "@/components/fondo-texto-vivo/FondoTextoVivo";
+import type { ModoFondoSeccion } from "@/components/SectionTransitionWrapper";
+import type { ConfigEfecto, EfectoFondo } from "@/components/fondos-tech/FondoEfectos";
 
 export type PerfilTradicion = "evangelica" | "catolica";
 export type SeccionAdmin = "identidad" | "horarios" | "palabra" | "ministerios" | "noticias" | "ofrendas" | "bandeja";
@@ -84,6 +86,13 @@ export interface ModuloPortadaConfig {
   animacion?: AnimacionModuloConfig;
   colorFondo?: string;
   colorTexto?: string;
+  fondoModo?: ModoFondoSeccion;
+  fondoImagenUrl?: string;
+  fondoVideoUrl?: string;
+  fondoOverlayOpacidad?: number;
+  /** Efecto de canvas cuando fondoModo es "efecto-tecnologico". */
+  fondoEfecto?: EfectoFondo;
+  configEfecto?: Partial<ConfigEfecto>;
 }
 
 export interface EstudioVisualConfig {
