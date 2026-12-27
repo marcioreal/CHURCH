@@ -55,7 +55,8 @@ import type { EstiloMarqueeExt } from "@/components/IctefEffects";
 import type { ModoFondoSeccion } from "@/components/SectionTransitionWrapper";
 import { JUEGOS_PORTADA, JUEGOS_TIPOGRAFIA, OPCIONES_FUENTE_ROL } from "@/data/tipografia";
 import type { ExtConfig } from "@/data/tipos-estudio";
-import { CONFIG_EFECTO, CONTROLES_NUMERICOS, EFECTOS_FONDO, type ConfigEfecto, type EfectoFondo } from "@/components/fondos-tech/FondoEfectos";
+import { CONFIG_EFECTO, CONTROLES_NUMERICOS, EFECTOS_FONDO, normalizarEfecto, type ConfigEfecto, type EfectoFondo } from "@/components/fondos-tech/FondoEfectos";
+import { seccionesMesh } from "@/data/comunidadData";
 
 export default function AdminPage() {
   const esSuper = useRol() === "super";
@@ -837,11 +838,32 @@ export default function AdminPage() {
                   <input type="checkbox" checked={!!estudio.parallaxHero} onChange={(e) => actualizarEstudio({ parallaxHero: e.target.checked })} />
                   Parallax en la portada
                 </label>
-                <label className="flex items-center gap-2 text-xs font-bold">
-                  <input type="checkbox" checked={!!estudio.meshActivo} onChange={(e) => actualizarEstudio({ meshActivo: e.target.checked })} />
-                  Gradient mesh (portada y peticiones)
-                </label>
-                {estudio.meshActivo && (
+                <div className="space-y-2">
+                  <span className="text-xs font-bold">Gradient mesh en:</span>
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      { id: "hero", nombre: "Hero" },
+                      ...estudio.modulosPortada
+                        .filter((m) => !["contacto", "ofrendas"].includes(m.id))
+                        .map((m) => ({ id: m.id, nombre: m.nombre })),
+                      { id: "cierre", nombre: "Peticiones y Ofrendas" },
+                    ].map((d) => {
+                      const activos = seccionesMesh(estudio);
+                      const marcado = activos.includes(d.id);
+                      return (
+                        <label key={d.id} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border bg-white text-xs font-bold cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={marcado}
+                            onChange={() => actualizarEstudio({ meshSecciones: marcado ? activos.filter((x) => x !== d.id) : [...activos, d.id] })}
+                          />
+                          {d.nombre}
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+                {seccionesMesh(estudio).length > 0 && (
                   <div className="flex gap-2">
                     {["#6D5DFC", "#E58FB1", "#3CC6C4"].map((def, i) => {
                       const colores = estudio.meshColores || ["#6D5DFC", "#E58FB1", "#3CC6C4"];
@@ -943,13 +965,13 @@ export default function AdminPage() {
                     </div>
 
                     {mod.fondoModo === "efecto-tecnologico" && (() => {
-                      const ajustes = { ...CONFIG_EFECTO, ...mod.configEfecto };
+                      const ajustes = { ...CONFIG_EFECTO, texto: config.heroHighlight.join(" | "), ...mod.configEfecto };
                       const cambiarEfecto = (k: keyof ConfigEfecto, v: ConfigEfecto[keyof ConfigEfecto]) =>
                         patchModulo({ configEfecto: { ...mod.configEfecto, [k]: v } });
                       return (
                         <div className="p-3 rounded-xl border bg-white space-y-3">
                           <div className="flex flex-wrap items-center gap-3 text-xs font-bold">
-                            <select value={mod.fondoEfecto || "particulas"} onChange={(e) => patchModulo({ fondoEfecto: e.target.value as EfectoFondo })} className="px-3 py-2 rounded-xl border bg-white text-xs font-semibold">
+                            <select value={normalizarEfecto(mod.fondoEfecto)} onChange={(e) => patchModulo({ fondoEfecto: e.target.value as EfectoFondo })} className="px-3 py-2 rounded-xl border bg-white text-xs font-semibold">
                               {EFECTOS_FONDO.map((ef) => <option key={ef.valor} value={ef.valor}>{ef.nombre}</option>)}
                             </select>
                             <label className="inline-flex items-center gap-2">
@@ -966,8 +988,8 @@ export default function AdminPage() {
                             </label>
                             <button type="button" onClick={() => patchModulo({ configEfecto: undefined })} className="px-3 py-1.5 rounded-lg border bg-white cursor-pointer">Restablecer</button>
                           </div>
-                          {(mod.fondoEfecto || "particulas") === "texto-digital" && (
-                            <input type="text" value={ajustes.texto} onChange={(e) => cambiarEfecto("texto", e.target.value)} placeholder="Texto del fondo" className="w-full px-3 py-2 rounded-xl border bg-white text-xs" />
+                          {normalizarEfecto(mod.fondoEfecto) === "constelacion-palabras" && (
+                            <input type="text" value={ajustes.texto} onChange={(e) => cambiarEfecto("texto", e.target.value)} placeholder="Palabras separadas por |" className="w-full px-3 py-2 rounded-xl border bg-white text-xs" />
                           )}
                           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
                             {CONTROLES_NUMERICOS.map((c) => (

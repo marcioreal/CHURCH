@@ -51,6 +51,7 @@ import {
 import { EditorialNavbar } from "@/components/EditorialNavbar";
 import { EditorialEventsSection } from "@/components/EditorialEventsSection";
 import { SectionTransitionWrapper } from "@/components/SectionTransitionWrapper";
+import { seccionesMesh } from "@/data/comunidadData";
 import { JUEGOS_PORTADA } from "@/data/tipografia";
 import type { ExtConfig } from "@/data/tipos-estudio";
 import { obtenerEmbedUrl, KineticCounter, WordToken, ScrubVerse, EditorialSectionHeader, DetalleModal } from "@/components/portada/piezas";
@@ -206,12 +207,9 @@ export default function Portada({ inicial }: { inicial: string | null }) {
     backdropFilter: estudio.transparencia === "cristal" || estudio.efectos === "cristal-prisma" ? "blur(16px)" : undefined,
   });
 
-  const mesh = estudio.meshActivo
-    ? (() => {
-        const [a = "#6D5DFC", b = "#E58FB1", c = "#3CC6C4"] = estudio.meshColores || [];
-        return `radial-gradient(at 15% 20%, ${a}99 0, transparent 55%), radial-gradient(at 85% 15%, ${b}80 0, transparent 50%), radial-gradient(at 70% 90%, ${c}80 0, transparent 55%)`;
-      })()
-    : undefined;
+  const [ma = "#6D5DFC", mb = "#E58FB1", mc = "#3CC6C4"] = estudio.meshColores || [];
+  const meshCss = `radial-gradient(at 15% 20%, ${ma}99 0, transparent 55%), radial-gradient(at 85% 15%, ${mb}80 0, transparent 50%), radial-gradient(at 70% 90%, ${mc}80 0, transparent 55%)`;
+  const meshPara = (id: string) => (seccionesMesh(estudio).includes(id) ? meshCss : undefined);
   const capa = (nivel: string) => (estudio.parallaxHero ? ` parallax-${nivel}` : "");
 
   // Vidrio y neumorfismo reemplazan el acabado de las tarjetas.
@@ -348,7 +346,8 @@ export default function Portada({ inicial }: { inicial: string | null }) {
         fondoOverlayOpacidad={mod.fondoOverlayOpacidad ?? 70}
         coloresMovimiento={[paleta.fondoContraste, paleta.secundario, paleta.fondoAlterno]}
         fondoEfecto={mod.fondoEfecto}
-        configEfecto={mod.configEfecto}
+        configEfecto={{ texto: config.heroHighlight.join(" | "), ...mod.configEfecto }}
+        meshCss={meshPara(mod.id)}
       >
         {mod.colorTexto ? (
           <div data-texto-custom="" style={{ ["--texto-custom" as string]: mod.colorTexto } as React.CSSProperties} className="contents">
@@ -658,7 +657,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
             </div>
           )}
 
-          {mesh && <div aria-hidden="true" style={{ backgroundImage: mesh }} className={`absolute inset-0 z-0 pointer-events-none${capa("medio")}`} />}
+          {meshPara("hero") && <div aria-hidden="true" style={{ backgroundImage: meshPara("hero") }} className={`absolute inset-0 z-0 pointer-events-none${capa("medio")}`} />}
 
           {(fondoHeroTipo === "texto-vivo" || fondoHeroTipo === "imagen-texto-vivo") && (
             <div className={`absolute inset-0 z-0 opacity-75 pointer-events-none${capa("frente")}`}>
@@ -708,7 +707,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
 
         {/* Peticiones + Ofrendas lado a lado */}
         {mostrarCierre && (
-          <section id="contacto" style={{ backgroundColor: paleta.fondoAlterno, backgroundImage: mesh }} className="w-full px-4 sm:px-8 py-16">
+          <section id="contacto" style={{ backgroundColor: paleta.fondoAlterno, backgroundImage: meshPara("cierre") }} className="w-full px-4 sm:px-8 py-16">
             <div className="max-w-[68rem] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
               {(modContacto?.activo ?? true) && (
                 <form onSubmit={enviarSolicitud} style={estiloSuperficie(false)} className={`${claseEsquinas} lg:col-span-6 border p-6 sm:p-8 flex flex-col justify-between gap-4`}>

@@ -28,6 +28,8 @@ interface SectionTransitionWrapperProps {
   coloresMovimiento?: [string, string, string];
   fondoEfecto?: EfectoFondo;
   configEfecto?: Partial<ConfigEfecto>;
+  /** Gradient mesh de esta sección (si está marcada en el admin). */
+  meshCss?: string;
 }
 
 const INTENSIDAD_FACTORES: Record<
@@ -54,8 +56,9 @@ export function SectionTransitionWrapper({
   fondoVideoUrl,
   fondoOverlayOpacidad = 70,
   coloresMovimiento = ["#1e293b", "#8A6A23", "#0f172a"],
-  fondoEfecto = "particulas",
+  fondoEfecto = "constelacion",
   configEfecto,
+  meshCss,
 }: SectionTransitionWrapperProps) {
   const tipoEfectivo =
     tipoIndividual && tipoIndividual !== "heredar-global" ? tipoIndividual : tipoGlobal;
@@ -139,6 +142,8 @@ export function SectionTransitionWrapper({
           className="absolute inset-0 pointer-events-none"
         />
       )}
+
+      {meshCss && <div aria-hidden="true" style={{ backgroundImage: meshCss }} className="absolute inset-0 z-0 pointer-events-none" />}
 
       {fondoModo === "efecto-tecnologico" && (
         <FondoEfectos efecto={fondoEfecto} config={configEfecto} />
