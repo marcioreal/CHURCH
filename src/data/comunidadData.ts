@@ -75,6 +75,8 @@ export interface AnimacionModuloConfig {
   hover: EfectoHoverTarjeta;
 }
 
+export type TamanoTituloSeccion = "sm" | "md" | "lg" | "xl";
+
 export interface ModuloPortadaConfig {
   id: ModuloPortadaId;
   nombre: string;
@@ -82,6 +84,9 @@ export interface ModuloPortadaConfig {
   titulo?: string;
   eyebrow?: string;
   subtitulo?: string;
+  // Color y tamaño del título; vacío = automático (legible sobre el fondo de la sección).
+  tituloColor?: string;
+  tituloTamano?: TamanoTituloSeccion;
   activo: boolean;
   fondo?: FondoSeccionTipo;
   transicionBloque?: TransicionBloqueTipo;

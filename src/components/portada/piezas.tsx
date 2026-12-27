@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence, useScroll, useTransform, useInView } from "framer-motion";
 import { X } from "lucide-react";
-import { obtenerPaletaActiva } from "@/data/comunidadData";
+import { obtenerPaletaActiva, type TamanoTituloSeccion } from "@/data/comunidadData";
 
 export function obtenerEmbedUrl(url?: string): string | null {
   if (!url) return null;
@@ -98,23 +98,34 @@ export function ScrubVerse({ text, colorTexto }: { text: string; colorTexto: str
   );
 }
 
+export const clasesTamanoTitulo: Record<TamanoTituloSeccion, string> = {
+  sm: "text-2xl sm:text-3xl",
+  md: "text-3xl sm:text-4xl",
+  lg: "text-4xl sm:text-5xl",
+  xl: "text-5xl sm:text-6xl",
+};
+
 export function EditorialSectionHeader({
   eyebrow,
   title,
   subtitle,
   accentColor,
+  colorTitulo,
+  tamano = "md",
 }: {
   eyebrow: string;
   title: string;
   subtitle?: string;
   accentColor: string;
+  colorTitulo?: string;
+  tamano?: TamanoTituloSeccion;
 }) {
   return (
     <div className="text-center max-w-2xl mx-auto space-y-2.5">
       <span style={{ color: accentColor }} className="text-xs font-semibold tracking-[0.18em] uppercase block">
         {eyebrow}
       </span>
-      <h2 className="text-3xl sm:text-4xl font-medium tracking-tight">{title}</h2>
+      <h2 style={colorTitulo ? { color: colorTitulo } : undefined} className={`${clasesTamanoTitulo[tamano]} font-medium tracking-tight`}>{title}</h2>
       <div style={{ backgroundColor: accentColor }} className="w-12 h-0.5 mx-auto rounded-full opacity-80" />
       {subtitle && <p className="text-sm opacity-80 leading-relaxed pt-1">{subtitle}</p>}
     </div>
