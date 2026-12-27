@@ -46,13 +46,15 @@ function estiloMarca(base: StyleSpecification, p: PaletaMapaMarca): StyleSpecifi
         break;
       case "fill":
         if (/water/.test(id)) paint["fill-color"] = p.secundario;
-        else if (/park|grass|wood|forest|landuse|cemetery|pitch|golf/.test(id))
-          paint["fill-color"] = mezclar(p.acento, p.fondoAlterno, 0.55);
-        else if (/building/.test(id)) paint["fill-color"] = mezclar(p.primario, p.fondoAlterno, 0.12);
+        else if (/park|grass|wood|forest|landuse|landcover|cemetery|pitch|golf|grass/.test(id))
+          paint["fill-color"] = mezclar(p.acento, p.fondoAlterno, 0.5);
+        else if (/building/.test(id)) paint["fill-color"] = mezclar(p.primario, p.fondoAlterno, 0.2);
+        else paint["fill-color"] = mezclar(p.primario, p.fondoAlterno, 0.1);
         break;
       case "line":
-        if (/road|street|motorway|trunk|primary|secondary|tertiary|bridge|tunnel|path/.test(id))
-          paint["line-color"] = mezclar(p.primario, p.fondoAlterno, 0.45);
+        // Calles, carreteras, puentes y límites: todas toman el color principal de la marca.
+        if (/water/.test(id)) paint["line-color"] = p.secundario;
+        else paint["line-color"] = mezclar(p.primario, p.fondoAlterno, 0.45);
         break;
       case "symbol": {
         const layout = (layer as { layout?: Record<string, unknown> }).layout;
