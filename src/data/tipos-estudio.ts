@@ -13,4 +13,7 @@ export type ExtConfig = ConfiguracionComunidadData & {
   heroImagenes?: string[];
   heroCarrusel?: boolean;
   heroCarruselSegundos?: number;
+  mapaLat?: number;
+  mapaLng?: number;
+  mapaFotoUrl?: string;
 };

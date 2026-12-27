@@ -48,7 +48,6 @@ import {
   LiveBroadcastPulseBanner,
   type EstiloMarqueeExt,
 } from "@/components/IctefEffects";
-import { StyledLocationMap } from "@/components/StyledLocationMap";
 import { EditorialNavbar } from "@/components/EditorialNavbar";
 import { EditorialEventsSection } from "@/components/EditorialEventsSection";
 import { SectionTransitionWrapper, type ModoFondoSeccion } from "@/components/SectionTransitionWrapper";
@@ -56,6 +55,16 @@ import { JUEGOS_PORTADA } from "@/data/tipografia";
 import type { ExtConfig } from "@/data/tipos-estudio";
 import { obtenerEmbedUrl, KineticCounter, WordToken, ScrubVerse, EditorialSectionHeader, DetalleModal } from "@/components/portada/piezas";
 import { HeroCarrusel } from "@/components/portada/HeroCarrusel";
+import { MapaMarca } from "@/components/portada/MapaMarca";
+
+const NAV_LINKS_PIE = [
+  { href: "#horarios", label: "Horarios" },
+  { href: "#palabra", label: "Palabra" },
+  { href: "#ministerios", label: "Ministerios" },
+  { href: "#noticias", label: "Eventos" },
+  { href: "#contacto", label: "Oración" },
+  { href: "#ubicacion", label: "Mapa" },
+];
 
 const SECCIONES_CIERRE = new Set(["contacto", "ofrendas"]);
 
@@ -224,6 +233,19 @@ export default function Portada({ inicial }: { inicial: string | null }) {
         return { style: { backgroundColor: paleta.fondoContraste, color: "#FFFFFF" }, oscuro: true };
       case "cristal-tintado":
         return { style: { backgroundColor: `${paleta.secundario}14`, backdropFilter: "blur(12px)" }, oscuro: paleta.esOscura };
+      case "mesh-gradiente":
+        return {
+          style: {
+            backgroundColor: paleta.fondo,
+            backgroundImage: [
+              `radial-gradient(at 15% 20%, ${paleta.secundario}55 0px, transparent 55%)`,
+              `radial-gradient(at 85% 15%, ${paleta.acento}4D 0px, transparent 50%)`,
+              `radial-gradient(at 60% 90%, ${paleta.fondoContraste}66 0px, transparent 55%)`,
+              `radial-gradient(at 10% 85%, ${paleta.primario}33 0px, transparent 50%)`,
+            ].join(", "),
+          },
+          oscuro: paleta.esOscura,
+        };
       case "degradado-suave":
         return {
           style: { background: `linear-gradient(180deg, ${paleta.fondo} 0%, ${paleta.fondoAlterno} 50%, ${paleta.fondo} 100%)` },
@@ -748,11 +770,66 @@ export default function Portada({ inicial }: { inicial: string | null }) {
         )}
 
         <footer className="w-full mt-auto">
-          <div id="ubicacion" style={{ ["--alto-mapa" as string]: `${alturaHeroVh}svh` }} className="w-full h-[60svh] md:h-[var(--alto-mapa)] min-h-80 scroll-mt-20">
-            <StyledLocationMap direccion={config.direccion} nombreComunidad={config.nombreComunidad} paleta={paleta} claseEsquinas="rounded-none" />
+          <div id="ubicacion" className="w-full scroll-mt-20">
+            <MapaMarca
+              nombreComunidad={config.nombreComunidad}
+              direccion={config.direccion}
+              horarios={config.horarios.map((h) => ({ dia: h.dia, hora: h.hora }))}
+              paleta={paleta}
+              fotoMarcador={config.mapaFotoUrl?.trim() || config.heroImagen || undefined}
+              lat={config.mapaLat}
+              lng={config.mapaLng}
+              alto="min(70svh, 640px)"
+            />
           </div>
-          <div style={{ backgroundColor: paleta.fondoContraste, color: "#FFFFFF" }} className="w-full px-4 sm:px-8 py-5 text-center text-xs opacity-90">
-            {config.nombreComunidad} · {config.direccion}
+
+          <div style={{ backgroundColor: paleta.fondoContraste, color: "#FFFFFF" }} className="w-full px-4 sm:px-8 py-12">
+            <div className="max-w-6xl mx-auto grid gap-10 md:grid-cols-4 text-sm">
+              <div className="md:col-span-2 space-y-2">
+                <p className="text-lg font-semibold">{config.nombreComunidad}</p>
+                <p className="opacity-85">{config.subnombre}</p>
+                <p className="opacity-85">{config.direccion}</p>
+              </div>
+              <div>
+                <h3 className="text-xs font-bold uppercase tracking-widest mb-3 opacity-90">Horarios</h3>
+                <ul className="space-y-2 opacity-90">
+                  {config.horarios.map((h, i) => (
+                    <li key={i}>
+                      <span className="font-semibold">{h.dia}</span> · {h.hora}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h3 className="text-xs font-bold uppercase tracking-widest mb-3 opacity-90">Enlaces</h3>
+                <ul className="space-y-2">
+                  {NAV_LINKS_PIE.map((l) => (
+                    <li key={l.href}>
+                      <a href={l.href} className="hover:underline">{l.label}</a>
+                    </li>
+                  ))}
+                  {config.urlTransmision?.trim() && (
+                    <li>
+                      <a href={config.urlTransmision.trim()} target="_blank" rel="noreferrer" className="hover:underline">En vivo</a>
+                    </li>
+                  )}
+                  {config.ofrendaUrlExterna?.trim() && (
+                    <li>
+                      <a href={config.ofrendaUrlExterna.trim()} target="_blank" rel="noreferrer" className="hover:underline">Donar</a>
+                    </li>
+                  )}
+                </ul>
+              </div>
+            </div>
+
+            <div className="max-w-6xl mx-auto mt-10 pt-6 border-t border-white/20 flex flex-col sm:flex-row justify-between gap-3 text-xs opacity-85">
+              <span>© {new Date().getFullYear()} {config.nombreComunidad}</span>
+              <span>
+                Mapa ©{" "}
+                <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline">OpenStreetMap</a>{" "}
+                · <a href="https://openfreemap.org" target="_blank" rel="noreferrer" className="underline">OpenFreeMap</a>
+              </span>
+            </div>
           </div>
         </footer>
 

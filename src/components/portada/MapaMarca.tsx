@@ -1,0 +1,184 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { Map as MapLibreMap, Marker, NavigationControl, Popup, type StyleSpecification } from "maplibre-gl";
+import "maplibre-gl/dist/maplibre-gl.css";
+
+// Mapa con MapLibre GL JS y el estilo gratuito de OpenFreeMap (sin clave de API).
+// Los colores del estilo se toman de la paleta de la marca.
+const ESTILO_BASE = "https://tiles.openfreemap.org/styles/liberty";
+
+export interface PaletaMapaMarca {
+  primario: string;
+  secundario: string;
+  acento: string;
+  fondo: string;
+  fondoAlterno: string;
+  fondoContraste: string;
+  esOscura: boolean;
+}
+
+function mezclar(a: string, b: string, t: number): string {
+  const hex = (c: string) => {
+    const m = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(c.trim());
+    if (!m) return null;
+    const v = m[1].length === 3 ? m[1].split("").map((x) => x + x).join("") : m[1];
+    return [0, 2, 4].map((i) => parseInt(v.slice(i, i + 2), 16));
+  };
+  const A = hex(a);
+  const B = hex(b);
+  if (!A || !B) return a;
+  const r = A.map((x, i) => Math.round(x * (1 - t) + B[i] * t));
+  return "#" + r.map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+
+// Pinta el estilo de OpenFreeMap con la paleta: agua, parques, calles, edificios y etiquetas.
+function estiloMarca(base: StyleSpecification, p: PaletaMapaMarca): StyleSpecification {
+  const layers = base.layers.map((layer) => {
+    const id = String(layer.id).toLowerCase();
+    const paint: Record<string, unknown> = { ...((layer as { paint?: object }).paint || {}) };
+    switch (layer.type) {
+      case "background":
+        paint["background-color"] = p.fondoAlterno;
+        break;
+      case "fill":
+        if (/water/.test(id)) paint["fill-color"] = p.secundario;
+        else if (/park|grass|wood|forest|landuse|cemetery|pitch|golf/.test(id))
+          paint["fill-color"] = mezclar(p.acento, p.fondoAlterno, 0.55);
+        else if (/building/.test(id)) paint["fill-color"] = mezclar(p.primario, p.fondoAlterno, 0.12);
+        break;
+      case "line":
+        if (/road|street|motorway|trunk|primary|secondary|tertiary|bridge|tunnel|path/.test(id))
+          paint["line-color"] = mezclar(p.primario, p.fondoAlterno, 0.45);
+        break;
+      case "symbol": {
+        const layout = (layer as { layout?: Record<string, unknown> }).layout;
+        if (layout?.["text-field"]) {
+          paint["text-color"] = p.primario;
+          paint["text-halo-color"] = p.fondoAlterno;
+        }
+        break;
+      }
+    }
+    return { ...layer, paint } as typeof layer;
+  });
+  return { ...base, layers };
+}
+
+function escapar(t: string): string {
+  return t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] || c);
+}
+
+export function MapaMarca({
+  nombreComunidad,
+  direccion,
+  horarios,
+  paleta,
+  fotoMarcador,
+  lat,
+  lng,
+  alto = "60svh",
+}: {
+  nombreComunidad: string;
+  direccion: string;
+  horarios: { dia: string; hora: string }[];
+  paleta: PaletaMapaMarca;
+  fotoMarcador?: string;
+  lat?: number;
+  lng?: number;
+  alto?: string;
+}) {
+  const contenedor = useRef<HTMLDivElement>(null);
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(
+    typeof lat === "number" && typeof lng === "number" ? { lat, lng } : null
+  );
+  const [sinUbicacion, setSinUbicacion] = useState(false);
+
+  // Sin coordenadas guardadas, se buscan a partir de la dirección.
+  useEffect(() => {
+    if (coords || !direccion.trim()) return;
+    const ctrl = new AbortController();
+    fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(direccion)}`, {
+      signal: ctrl.signal,
+      headers: { Accept: "application/json" },
+    })
+      .then((r) => r.json())
+      .then((data: { lat: string; lon: string }[]) => {
+        if (data?.[0]) setCoords({ lat: Number(data[0].lat), lng: Number(data[0].lon) });
+        else setSinUbicacion(true);
+      })
+      .catch(() => setSinUbicacion(true));
+    return () => ctrl.abort();
+  }, [coords, direccion]);
+
+  useEffect(() => {
+    if (!contenedor.current || !coords) return;
+    let mapa: MapLibreMap | null = null;
+    let cancelado = false;
+
+    fetch(ESTILO_BASE)
+      .then((r) => r.json())
+      .then((base: StyleSpecification) => {
+        if (cancelado || !contenedor.current) return;
+        const m = new MapLibreMap({
+          container: contenedor.current,
+          style: estiloMarca(base, paleta),
+          center: [coords.lng, coords.lat],
+          zoom: 15,
+          attributionControl: { compact: false },
+        });
+        m.addControl(new NavigationControl({ showCompass: false }), "top-right");
+        mapa = m;
+
+        const tarjeta = document.createElement("div");
+        tarjeta.innerHTML = `
+          <div style="font-family:inherit;color:${escapar(paleta.primario)};min-width:200px">
+            <strong style="display:block;font-size:14px">${escapar(nombreComunidad)}</strong>
+            <span style="display:block;font-size:12px;opacity:.8;margin-top:2px">${escapar(direccion)}</span>
+            ${
+              horarios.length
+                ? `<ul style="margin:8px 0 0;padding:0;list-style:none;font-size:12px">${horarios
+                    .map((h) => `<li>${escapar(h.dia)} · ${escapar(h.hora)}</li>`)
+                    .join("")}</ul>`
+                : ""
+            }
+          </div>`;
+        const popup = new Popup({ offset: 40, maxWidth: "280px" }).setDOMContent(tarjeta);
+
+        const pin = document.createElement("button");
+        pin.type = "button";
+        pin.className = "marca-pin";
+        pin.setAttribute("aria-label", `Ver ubicación de ${nombreComunidad}`);
+        pin.style.backgroundColor = paleta.primario;
+        if (fotoMarcador) pin.style.backgroundImage = `url("${fotoMarcador.replace(/"/g, "%22")}")`;
+        else pin.textContent = nombreComunidad.charAt(0).toUpperCase();
+
+        new Marker({ element: pin, anchor: "bottom" })
+          .setLngLat([coords.lng, coords.lat])
+          .setPopup(popup)
+          .addTo(m);
+      })
+      .catch(() => setSinUbicacion(true));
+
+    return () => {
+      cancelado = true;
+      mapa?.remove();
+    };
+    // Se reconstruye solo cuando cambian coordenadas o colores de la marca.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [coords, paleta.primario, paleta.secundario, paleta.acento, paleta.fondoAlterno, fotoMarcador]);
+
+  return (
+    <div style={{ height: alto }} className="relative w-full min-h-80">
+      <div ref={contenedor} className="absolute inset-0" />
+      {sinUbicacion && (
+        <div
+          style={{ backgroundColor: paleta.fondoAlterno, color: paleta.primario }}
+          className="absolute inset-0 flex items-center justify-center text-sm p-6 text-center"
+        >
+          No encontramos la ubicación en el mapa. Agrega latitud y longitud en el panel de administración.
+        </div>
+      )}
+    </div>
+  );
+}
