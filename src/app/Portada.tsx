@@ -316,6 +316,8 @@ export default function Portada({ inicial }: { inicial: string | null }) {
   const modContacto = estudio.modulosPortada.find((m) => m.id === "contacto");
   const modOfrendas = estudio.modulosPortada.find((m) => (m.id as string) === "ofrendas");
   const mostrarCierre = (modContacto?.activo ?? true) || (modOfrendas?.activo ?? true);
+  // Peticiones y Ofrendas comparten una sola sección: manda la configuración de "contacto".
+  const modCierre: ModuloPortadaConfig = modContacto ?? ({ id: "contacto", nombre: "", activo: true, fondo: "alterno" } as ModuloPortadaConfig);
 
   // Colores propios de cada sección: si no se definen, manda el estilo de la paleta.
   const estiloPersonalizado = (base: React.CSSProperties, mod: ModuloPortadaConfig): React.CSSProperties => {
@@ -328,7 +330,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
     return s;
   };
 
-  const envolverModulo = (mod: ModuloPortadaConfig, idx: number, idHtml: string, contenido: React.ReactNode) => {
+  const envolverModulo = (mod: ModuloPortadaConfig, idx: number, idHtml: string, contenido: React.ReactNode, meshId: string = mod.id) => {
     const sec = estiloSeccion(mod.fondo);
     return (
       <SectionTransitionWrapper
@@ -347,7 +349,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
         coloresMovimiento={[paleta.fondoContraste, paleta.secundario, paleta.fondoAlterno]}
         fondoEfecto={mod.fondoEfecto}
         configEfecto={{ texto: config.heroHighlight.join(" | "), ...mod.configEfecto }}
-        meshCss={meshPara(mod.id)}
+        meshCss={meshPara(meshId)}
       >
         {mod.colorTexto ? (
           <div data-texto-custom="" style={{ ["--texto-custom" as string]: mod.colorTexto } as React.CSSProperties} className="contents">
@@ -401,7 +403,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
           idx,
           "horarios",
           <>
-            <EditorialSectionHeader eyebrow="Encuéntranos esta semana" title="Horarios de Reunión" subtitle={config.direccion} accentColor={paleta.acento} />
+            <EditorialSectionHeader eyebrow="Encuéntranos esta semana" title={mod.titulo || "Horarios de Reunión"} subtitle={config.direccion} accentColor={paleta.acento} />
             <div className={`grid grid-cols-1 gap-6 ${estudio.bentoHorarios ? "md:grid-cols-3 bento" : "md:grid-cols-2"}`}>
               {config.horarios.map((h, i) =>
                 anim.hover === "numerada-ictef" ? (
@@ -522,7 +524,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
           idx,
           "ministerios",
           <>
-            <EditorialSectionHeader eyebrow="Comunidad en acción" title="Ministerios & Servicio" subtitle="Espacios diseñados para crecer en la fe, servir al prójimo y caminar acompañados" accentColor={paleta.acento} />
+            <EditorialSectionHeader eyebrow="Comunidad en acción" title={mod.titulo || "Ministerios & Servicio"} subtitle="Espacios diseñados para crecer en la fe, servir al prójimo y caminar acompañados" accentColor={paleta.acento} />
             {anim.hover === "acordeon-expandible" ? (
               <div className="space-y-3">
                 {config.ministerios.map((m, i) => {
@@ -707,7 +709,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
 
         {/* Peticiones + Ofrendas lado a lado */}
         {mostrarCierre && (
-          <section id="contacto" style={{ backgroundColor: paleta.fondoAlterno, backgroundImage: meshPara("cierre") }} className="w-full px-4 sm:px-8 py-16">
+          envolverModulo(modCierre, modulosPrincipales.length, "contacto", (
             <div className="max-w-[68rem] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
               {(modContacto?.activo ?? true) && (
                 <form onSubmit={enviarSolicitud} style={estiloSuperficie(false)} className={`${claseEsquinas} lg:col-span-6 border p-6 sm:p-8 flex flex-col justify-between gap-4`}>
@@ -715,7 +717,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
                     <span style={{ color: paleta.acento }} className="text-xs font-semibold uppercase tracking-[0.18em] block">
                       Estamos para escucharte
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-medium">Peticiones & Acompañamiento</h2>
+                    <h2 className="text-2xl sm:text-3xl font-medium">{modCierre.titulo || "Peticiones & Acompañamiento"}</h2>
                   </div>
                   <div className="space-y-3">
                     <div className="grid sm:grid-cols-2 gap-3">
@@ -775,7 +777,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
                 </div>
               )}
             </div>
-          </section>
+          ), "cierre")
         )}
 
         <footer className="w-full mt-auto">
