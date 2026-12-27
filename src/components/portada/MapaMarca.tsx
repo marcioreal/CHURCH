@@ -189,7 +189,7 @@ export function MapaMarca({
 
   return (
     <div style={{ height: alto }} className="relative w-full min-h-80">
-      <div ref={contenedor} className="absolute inset-0" />
+      <div ref={contenedor} style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }} />
       {errorMapa && !sinUbicacion && (
         <div
           style={{ backgroundColor: paleta.fondoAlterno, color: paleta.primario }}
