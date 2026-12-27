@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Map as MapLibreMap, Marker, NavigationControl, Popup, type StyleSpecification } from "maplibre-gl";
+import { Map as MapLibreMap, Marker, NavigationControl, Popup, setWorkerUrl, type StyleSpecification } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 
 // Mapa con MapLibre GL JS y el estilo gratuito de OpenFreeMap (sin clave de API).
 // Los colores del estilo se toman de la paleta de la marca.
 const ESTILO_BASE = "https://tiles.openfreemap.org/styles/liberty";
+
+// El worker de MapLibre se sirve desde el propio sitio (public/maplibre) para que cargue en Next.js.
+setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
 
 export interface PaletaMapaMarca {
   primario: string;
@@ -93,6 +96,7 @@ export function MapaMarca({
     typeof lat === "number" && typeof lng === "number" ? { lat, lng } : null
   );
   const [sinUbicacion, setSinUbicacion] = useState(false);
+  const [errorMapa, setErrorMapa] = useState(false);
 
   // Sin coordenadas guardadas, se buscan a partir de la dirección.
   useEffect(() => {
@@ -158,7 +162,7 @@ export function MapaMarca({
           .setPopup(popup)
           .addTo(m);
       })
-      .catch(() => setSinUbicacion(true));
+      .catch(() => setErrorMapa(true));
 
     return () => {
       cancelado = true;
@@ -171,6 +175,14 @@ export function MapaMarca({
   return (
     <div style={{ height: alto }} className="relative w-full min-h-80">
       <div ref={contenedor} className="absolute inset-0" />
+      {errorMapa && !sinUbicacion && (
+        <div
+          style={{ backgroundColor: paleta.fondoAlterno, color: paleta.primario }}
+          className="absolute inset-0 flex items-center justify-center text-sm p-6 text-center"
+        >
+          No se pudo cargar el mapa en este momento. Recarga la página o revisa tu conexión.
+        </div>
+      )}
       {sinUbicacion && (
         <div
           style={{ backgroundColor: paleta.fondoAlterno, color: paleta.primario }}
