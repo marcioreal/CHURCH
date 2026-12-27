@@ -170,6 +170,35 @@ export default function AdminPage() {
     setConfig((prev) => ({ ...prev, ministerios: prev.ministerios.map((m) => (m.id === id ? { ...m, ...cambios } : m)) }));
   }
 
+  // Textos de encabezado de una sección (etiqueta, título y subtítulo). Visible para el cliente.
+  function editarTextosModulo(id: string, conTitulo = true) {
+    const mod = estudio.modulosPortada.find((m) => m.id === id);
+    if (!mod) return null;
+    const cambiar = (patch: Record<string, unknown>) =>
+      actualizarEstudio({ modulosPortada: estudio.modulosPortada.map((m) => (m.id === id ? { ...m, ...patch } : m)) });
+    const campo = "mt-1 w-full px-3 py-2 rounded-xl border bg-white text-xs font-semibold";
+    return (
+      <div className="grid sm:grid-cols-3 gap-3 p-4 rounded-2xl border bg-slate-50/70">
+        <label className="block text-xs font-bold">
+          Etiqueta
+          <input type="text" value={mod.eyebrow ?? ""} onChange={(e) => cambiar({ eyebrow: e.target.value })} placeholder="Texto pequeño sobre el título" className={campo} />
+        </label>
+        {conTitulo && (
+          <>
+            <label className="block text-xs font-bold">
+              Título
+              <input type="text" value={mod.titulo ?? ""} onChange={(e) => cambiar({ titulo: e.target.value })} placeholder="Vacío = título por defecto" className={campo} />
+            </label>
+            <label className="block text-xs font-bold">
+              Subtítulo
+              <input type="text" value={mod.subtitulo ?? ""} onChange={(e) => cambiar({ subtitulo: e.target.value })} placeholder="Vacío = subtítulo por defecto" className={campo} />
+            </label>
+          </>
+        )}
+      </div>
+    );
+  }
+
   function actualizarEstudio(parcial: Record<string, unknown>) {
     setConfig((prev) => ({
       ...prev,
@@ -332,6 +361,7 @@ export default function AdminPage() {
       <main className="max-w-5xl px-4 sm:px-8 py-8 space-y-6">
         {tabActiva === "identidad" && (
           <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-6">
+            {editarTextosModulo("identidad", false)}
             <h2 className="text-xl font-bold border-b border-slate-100 pb-3">Identidad, Logo, Favicon & Hero</h2>
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
@@ -375,6 +405,11 @@ export default function AdminPage() {
                   <input type="number" step="any" placeholder="Longitud (ej. -70.66)" value={config.mapaLng ?? ""} onChange={(e) => setConfig({ ...config, mapaLng: e.target.value === "" ? undefined : Number(e.target.value) })} className="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
                 </div>
                 <input type="text" placeholder="Foto del marcador del mapa (URL o /uploads/...)" value={config.mapaFotoUrl || ""} onChange={(e) => setConfig({ ...config, mapaFotoUrl: e.target.value })} className="w-full mt-2 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+                <div className="grid sm:grid-cols-3 gap-2 mt-2">
+                  <input type="text" placeholder="Etiqueta pequeña" value={config.mapaEtiqueta || ""} onChange={(e) => setConfig({ ...config, mapaEtiqueta: e.target.value })} className="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+                  <input type="text" placeholder="Título (vacío = sin título)" value={config.mapaTitulo || ""} onChange={(e) => setConfig({ ...config, mapaTitulo: e.target.value })} className="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+                  <input type="text" placeholder="Subtítulo" value={config.mapaSubtitulo || ""} onChange={(e) => setConfig({ ...config, mapaSubtitulo: e.target.value })} className="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+                </div>
                 <p className="text-[11px] text-slate-500 mt-1">Si dejas latitud y longitud vacías, el mapa busca la dirección automáticamente.</p>
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -536,6 +571,7 @@ export default function AdminPage() {
 
         {tabActiva === "horarios" && (
           <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-5">
+            {editarTextosModulo("horarios")}
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-bold">Horarios</h2>
               <button type="button" onClick={() => setConfig({ ...config, horarios: [...config.horarios, { dia: "Domingo", hora: "11:00 hrs", titulo: "Nueva Reunión", lugar: "Templo", desc: "" }] })} className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
@@ -557,6 +593,7 @@ export default function AdminPage() {
 
         {tabActiva === "palabra" && (
           <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-4">
+            {editarTextosModulo("palabra")}
             <h2 className="text-xl font-bold">Mensaje Destacado</h2>
             <div className="grid sm:grid-cols-2 gap-4">
               <input type="text" value={config.palabraItem.serie} onChange={(e) => setConfig({ ...config, palabraItem: { ...config.palabraItem, serie: e.target.value } })} placeholder="Serie" className="px-3.5 py-2.5 rounded-xl border text-sm" />
@@ -571,6 +608,7 @@ export default function AdminPage() {
 
         {tabActiva === "ministerios" && (
           <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-5">
+            {editarTextosModulo("ministerios")}
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-bold">Ministerios</h2>
               <button type="button" onClick={() => setConfig({ ...config, ministerios: [...config.ministerios, { id: Date.now(), titulo: "Nuevo ministerio", categoria: "", responsable: "", horario: "", resumen: "", detalle: "", imagen: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=900&q=80" }] })} className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
@@ -598,6 +636,7 @@ export default function AdminPage() {
 
         {tabActiva === "noticias" && (
           <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-4">
+            {editarTextosModulo("noticias")}
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-bold">Eventos & Noticias</h2>
               <button type="button" onClick={() => setConfig({ ...config, noticiasEventos: [...config.noticiasEventos, { id: Date.now(), tipo: "Evento" as NoticiaEventoItem["tipo"], diaNumero: "28", mesCorto: "Ene", titulo: "Nuevo Encuentro", lugarHora: "Templo · 19:00 hrs", resumen: "", detalle: "", imagen: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1000&q=80" }] })} className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
@@ -621,8 +660,10 @@ export default function AdminPage() {
 
         {tabActiva === "ofrendas" && (
           <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-4">
+            {editarTextosModulo("contacto")}
             <h2 className="text-xl font-bold">Generosidad, Transferencia & Mercado Pago</h2>
             <input type="text" value={config.ofrendaTitulo} onChange={(e) => setConfig({ ...config, ofrendaTitulo: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+            <input type="text" value={config.ofrendaEtiqueta ?? ""} onChange={(e) => setConfig({ ...config, ofrendaEtiqueta: e.target.value })} placeholder="Etiqueta pequeña (por defecto: Generosidad)" className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
             <textarea rows={2} value={config.ofrendaTexto} onChange={(e) => setConfig({ ...config, ofrendaTexto: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
             <textarea rows={2} value={config.datosCuentaOfrenda} onChange={(e) => setConfig({ ...config, datosCuentaOfrenda: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
             <div className="grid sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
@@ -919,14 +960,7 @@ export default function AdminPage() {
                       </div>
                     </div>
 
-                    {["horarios", "palabra", "ministerios", "contacto"].includes(mod.id) && (
-                      <label className="block text-xs font-bold">
-                        Título de la sección
-                        <input type="text" value={mod.titulo ?? ""} onChange={(e) => patchModulo({ titulo: e.target.value })} placeholder="Déjalo vacío para usar el título por defecto" className="mt-1 w-full px-3 py-2 rounded-xl border bg-white text-xs font-semibold" />
-                      </label>
-                    )}
-
-                    <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                                        <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
                       <select value={mod.fondoModo || "color"} onChange={(e) => patchModulo({ fondoModo: e.target.value as ModoFondoSeccion })} className="px-3 py-2 rounded-xl border bg-white text-xs font-semibold">
                         <option value="color">Fondo: Color</option>
                         <option value="gradiente-animado">Fondo: Colores en movimiento</option>

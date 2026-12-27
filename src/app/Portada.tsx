@@ -205,6 +205,13 @@ export default function Portada({ inicial }: { inicial: string | null }) {
   const meshPara = (id: string) => (seccionesMesh(estudio).includes(id) ? meshCss : undefined);
   const capa = (nivel: string) => (estudio.parallaxHero ? ` parallax-${nivel}` : "");
 
+  // Encabezado de sección: lo editado en el admin tiene prioridad sobre el texto por defecto.
+  const encabezadoModulo = (mod: ModuloPortadaConfig, base: { eyebrow?: string; title?: string; subtitle?: string }, color: string) => {
+    const title = mod.titulo || base.title || "";
+    if (!title) return null;
+    return <EditorialSectionHeader eyebrow={mod.eyebrow || base.eyebrow || ""} title={title} subtitle={mod.subtitulo || base.subtitle || undefined} accentColor={color} />;
+  };
+
   // Vidrio y neumorfismo reemplazan el acabado de las tarjetas.
   const estiloSuperficie = (destacada = false): React.CSSProperties => {
     const base = estiloSuperficieBase(destacada);
@@ -373,7 +380,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
           <>
             <div className="space-y-3">
               <span style={{ color: paleta.acento }} className="text-xs font-semibold tracking-[0.18em] uppercase block text-center">
-                Nuestra Visión & Fe
+                {mod.eyebrow || "Nuestra Visión & Fe"}
               </span>
               <ScrubVerse text={config.scrubCita} colorTexto={sec.oscuro ? "#FFFFFF" : paleta.primario} />
             </div>
@@ -396,7 +403,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
           idx,
           "horarios",
           <>
-            <EditorialSectionHeader eyebrow="Encuéntranos esta semana" title={mod.titulo || "Horarios de Reunión"} subtitle={config.direccion} accentColor={paleta.acento} />
+            {encabezadoModulo(mod, { eyebrow: "Encuéntranos esta semana", title: "Horarios de Reunión", subtitle: config.direccion }, paleta.acento)}
             <div className={`grid grid-cols-1 gap-6 ${estudio.bentoHorarios ? "md:grid-cols-3 bento" : "md:grid-cols-2"}`}>
               {config.horarios.map((h, i) =>
                 anim.hover === "numerada-ictef" ? (
@@ -442,7 +449,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
           idx,
           "palabra",
           <>
-            <EditorialSectionHeader eyebrow="Enseñanza & Reflexión" title={mod.titulo || config.palabraTitulo} subtitle="Escucha y comparte el mensaje central de nuestra comunidad" accentColor={paleta.acento} />
+            {encabezadoModulo(mod, { eyebrow: "Enseñanza & Reflexión", title: config.palabraTitulo, subtitle: "Escucha y comparte el mensaje central de nuestra comunidad" }, paleta.acento)}
             <LiveBroadcastPulseBanner activo={config.enVivoActivo} textoLive={config.enVivoTexto} paleta={paleta} onPlayClick={() => setReproduciendoVideo(true)} />
             <InteractiveEffectCard anim={anim} index={0} paleta={paleta} intensidad={intensidad} style={estiloSuperficie(true)} className={`${claseEsquinas} border overflow-hidden`}>
               <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
@@ -517,7 +524,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
           idx,
           "ministerios",
           <>
-            <EditorialSectionHeader eyebrow="Comunidad en acción" title={mod.titulo || "Ministerios & Servicio"} subtitle="Espacios diseñados para crecer en la fe, servir al prójimo y caminar acompañados" accentColor={paleta.acento} />
+            {encabezadoModulo(mod, { eyebrow: "Comunidad en acción", title: "Ministerios & Servicio", subtitle: "Espacios diseñados para crecer en la fe, servir al prójimo y caminar acompañados" }, paleta.acento)}
             {anim.hover === "acordeon-expandible" ? (
               <div className="space-y-3">
                 {config.ministerios.map((m, i) => {
@@ -599,7 +606,10 @@ export default function Portada({ inicial }: { inicial: string | null }) {
           mod,
           idx,
           "noticias",
-          <EditorialEventsSection items={config.noticiasEventos} estiloEventos={estudio.estiloEventos || "agenda-editorial"} anim={anim} intensidad={intensidad} paleta={paleta} claseEsquinas={claseEsquinas} estiloTarjeta={estiloSuperficie} onSelectEvento={setNoticiaActiva} />
+          <>
+            {encabezadoModulo(mod, {}, paleta.acento)}
+            <EditorialEventsSection items={config.noticiasEventos} estiloEventos={estudio.estiloEventos || "agenda-editorial"} anim={anim} intensidad={intensidad} paleta={paleta} claseEsquinas={claseEsquinas} estiloTarjeta={estiloSuperficie} onSelectEvento={setNoticiaActiva} />
+          </>
         );
 
       default:
@@ -708,7 +718,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
                 <form onSubmit={enviarSolicitud} style={estiloSuperficie(false)} className={`${claseEsquinas} lg:col-span-6 border p-6 sm:p-8 flex flex-col justify-between gap-4`}>
                   <div className="space-y-1">
                     <span style={{ color: paleta.acento }} className="text-xs font-semibold uppercase tracking-[0.18em] block">
-                      Estamos para escucharte
+                      {modCierre.eyebrow || "Estamos para escucharte"}
                     </span>
                     <h2 className="text-2xl sm:text-3xl font-medium">{modCierre.titulo || "Peticiones & Acompañamiento"}</h2>
                   </div>
@@ -744,7 +754,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
                 <div id="ofrendas" style={estiloSuperficie(true)} className={`${claseEsquinas} lg:col-span-6 border p-6 sm:p-8 flex flex-col justify-between gap-5`}>
                   <div className="space-y-3">
                     <span style={{ color: paleta.acento }} className="text-xs font-semibold uppercase tracking-[0.18em] inline-flex items-center gap-1.5">
-                      <Heart className="w-3.5 h-3.5" /> Generosidad
+                      <Heart className="w-3.5 h-3.5" /> {config.ofrendaEtiqueta || "Generosidad"}
                     </span>
                     <h2 className="text-2xl sm:text-3xl font-medium">{config.ofrendaTitulo}</h2>
                     <p style={{ color: colorTextoSuave }} className="text-sm leading-relaxed">
@@ -775,6 +785,11 @@ export default function Portada({ inicial }: { inicial: string | null }) {
 
         <footer className="w-full mt-auto">
           <div id="ubicacion" className="w-full scroll-mt-20">
+            {config.mapaTitulo && (
+              <div className="max-w-6xl mx-auto px-4 sm:px-8 pt-16">
+                <EditorialSectionHeader eyebrow={config.mapaEtiqueta || ""} title={config.mapaTitulo} subtitle={config.mapaSubtitulo || undefined} accentColor={paleta.acento} />
+              </div>
+            )}
             <MapaMarca
               nombreComunidad={config.nombreComunidad}
               direccion={config.direccion}

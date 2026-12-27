@@ -78,8 +78,10 @@ export interface AnimacionModuloConfig {
 export interface ModuloPortadaConfig {
   id: ModuloPortadaId;
   nombre: string;
-  // Título visible de la sección; si está vacío se usa el título por defecto.
+  // Textos visibles de la sección; si están vacíos se usan los textos por defecto.
   titulo?: string;
+  eyebrow?: string;
+  subtitulo?: string;
   activo: boolean;
   fondo?: FondoSeccionTipo;
   transicionBloque?: TransicionBloqueTipo;
@@ -198,6 +200,10 @@ export interface ConfiguracionComunidadData {
   noticiasEventos: NoticiaEventoItem[];
   tiposSolicitud: string[];
   ofrendaTitulo: string;
+  ofrendaEtiqueta?: string;
+  mapaEtiqueta?: string;
+  mapaTitulo?: string;
+  mapaSubtitulo?: string;
   ofrendaTexto: string;
   datosCuentaOfrenda: string;
   estudioVisual: EstudioVisualConfig;
