@@ -122,6 +122,7 @@ export function MapaMarca({
   useEffect(() => {
     if (!contenedor.current || cLat === undefined || cLng === undefined) return;
     let mapa: MapLibreMap | null = null;
+    let observador: ResizeObserver | null = null;
     let cancelado = false;
 
     fetch(ESTILO_BASE)
@@ -137,6 +138,13 @@ export function MapaMarca({
         });
         m.addControl(new NavigationControl({ showCompass: false }), "top-right");
         mapa = m;
+        // Ajusta el lienzo al tamaño real del contenedor (cuando el estilo termina o la pantalla cambia).
+        m.on("load", () => m.resize());
+        if (contenedor.current) {
+          observador = new ResizeObserver(() => m.resize());
+          observador.observe(contenedor.current);
+        }
+        requestAnimationFrame(() => m.resize());
 
         const tarjeta = document.createElement("div");
         tarjeta.innerHTML = `
@@ -170,6 +178,7 @@ export function MapaMarca({
 
     return () => {
       cancelado = true;
+      observador?.disconnect();
       mapa?.remove();
     };
     // Se reconstruye solo cuando cambian coordenadas o colores de la marca.
