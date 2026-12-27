@@ -3,8 +3,14 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { IntensidadAnimacionBloque, TransicionBloqueTipo } from "@/data/comunidadData";
+import FondoEfectos, { type ConfigEfecto, type EfectoFondo } from "@/components/fondos-tech/FondoEfectos";
 
-export type ModoFondoSeccion = "color" | "gradiente-animado" | "foto-estatica" | "video-fondo";
+export type ModoFondoSeccion =
+  | "color"
+  | "gradiente-animado"
+  | "foto-estatica"
+  | "video-fondo"
+  | "efecto-tecnologico";
 
 interface SectionTransitionWrapperProps {
   children: React.ReactNode;
@@ -20,6 +26,8 @@ interface SectionTransitionWrapperProps {
   fondoVideoUrl?: string;
   fondoOverlayOpacidad?: number;
   coloresMovimiento?: [string, string, string];
+  fondoEfecto?: EfectoFondo;
+  configEfecto?: Partial<ConfigEfecto>;
 }
 
 const INTENSIDAD_FACTORES: Record<
@@ -46,6 +54,8 @@ export function SectionTransitionWrapper({
   fondoVideoUrl,
   fondoOverlayOpacidad = 70,
   coloresMovimiento = ["#1e293b", "#8A6A23", "#0f172a"],
+  fondoEfecto = "particulas",
+  configEfecto,
 }: SectionTransitionWrapperProps) {
   const tipoEfectivo =
     tipoIndividual && tipoIndividual !== "heredar-global" ? tipoIndividual : tipoGlobal;
@@ -128,6 +138,10 @@ export function SectionTransitionWrapper({
           }}
           className="absolute inset-0 pointer-events-none"
         />
+      )}
+
+      {fondoModo === "efecto-tecnologico" && (
+        <FondoEfectos efecto={fondoEfecto} config={configEfecto} />
       )}
 
       {fondoModo === "foto-estatica" && fondoImagenUrl && (

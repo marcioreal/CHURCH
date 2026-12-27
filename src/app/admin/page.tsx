@@ -55,6 +55,7 @@ import type { EstiloMarqueeExt } from "@/components/IctefEffects";
 import type { ModoFondoSeccion } from "@/components/SectionTransitionWrapper";
 import { JUEGOS_PORTADA, JUEGOS_TIPOGRAFIA, OPCIONES_FUENTE_ROL } from "@/data/tipografia";
 import type { ExtConfig } from "@/data/tipos-estudio";
+import { CONFIG_EFECTO, CONTROLES_NUMERICOS, EFECTOS_FONDO, type ConfigEfecto, type EfectoFondo } from "@/components/fondos-tech/FondoEfectos";
 
 export default function AdminPage() {
   const esSuper = useRol() === "super";
@@ -875,12 +876,6 @@ export default function AdminPage() {
               <div className="flex items-center gap-2"><Layers className="w-5 h-5 text-amber-600" /><h2 className="text-lg font-bold">4. Secciones, Fondos en Movimiento, Fotos & Videos</h2></div>
               {estudio.modulosPortada.map((mod, idx) => {
                 const anim = mod.animacion || ANIMACION_MODULO_DEFAULT;
-                const modExt = mod as typeof mod & {
-                  fondoModo?: ModoFondoSeccion;
-                  fondoImagenUrl?: string;
-                  fondoVideoUrl?: string;
-                  fondoOverlayOpacidad?: number;
-                };
                 const patchModulo = (patch: Record<string, unknown>) =>
                   actualizarEstudio({
                     modulosPortada: estudio.modulosPortada.map((item) => (item.id === mod.id ? { ...item, ...patch } : item)),
@@ -900,11 +895,12 @@ export default function AdminPage() {
                     </div>
 
                     <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                      <select value={modExt.fondoModo || "color"} onChange={(e) => patchModulo({ fondoModo: e.target.value as ModoFondoSeccion })} className="px-3 py-2 rounded-xl border bg-white text-xs font-semibold">
+                      <select value={mod.fondoModo || "color"} onChange={(e) => patchModulo({ fondoModo: e.target.value as ModoFondoSeccion })} className="px-3 py-2 rounded-xl border bg-white text-xs font-semibold">
                         <option value="color">Fondo: Color</option>
                         <option value="gradiente-animado">Fondo: Colores en movimiento</option>
                         <option value="foto-estatica">Fondo: Foto estática</option>
                         <option value="video-fondo">Fondo: Video</option>
+                        <option value="efecto-tecnologico">Fondo: Tecnológico animado</option>
                       </select>
                       <select value={mod.fondo || "heredar"} onChange={(e) => patchModulo({ fondo: e.target.value as FondoSeccionTipo })} className="px-3 py-2 rounded-xl border bg-white text-xs font-semibold">
                         <option value="heredar">Base</option>
@@ -946,11 +942,50 @@ export default function AdminPage() {
                       <button type="button" onClick={() => patchModulo({ colorTexto: undefined })} className="px-3 py-1.5 rounded-lg border bg-white cursor-pointer">Automático</button>
                     </div>
 
-                    {(modExt.fondoModo === "foto-estatica" || modExt.fondoModo === "video-fondo") && (
+                    {mod.fondoModo === "efecto-tecnologico" && (() => {
+                      const ajustes = { ...CONFIG_EFECTO, ...mod.configEfecto };
+                      const cambiarEfecto = (k: keyof ConfigEfecto, v: ConfigEfecto[keyof ConfigEfecto]) =>
+                        patchModulo({ configEfecto: { ...mod.configEfecto, [k]: v } });
+                      return (
+                        <div className="p-3 rounded-xl border bg-white space-y-3">
+                          <div className="flex flex-wrap items-center gap-3 text-xs font-bold">
+                            <select value={mod.fondoEfecto || "particulas"} onChange={(e) => patchModulo({ fondoEfecto: e.target.value as EfectoFondo })} className="px-3 py-2 rounded-xl border bg-white text-xs font-semibold">
+                              {EFECTOS_FONDO.map((ef) => <option key={ef.valor} value={ef.valor}>{ef.nombre}</option>)}
+                            </select>
+                            <label className="inline-flex items-center gap-2">
+                              Color principal
+                              <input type="color" value={ajustes.color} onChange={(e) => cambiarEfecto("color", e.target.value)} className="h-8 w-12 rounded-lg border cursor-pointer" />
+                            </label>
+                            <label className="inline-flex items-center gap-2">
+                              Acento
+                              <input type="color" value={ajustes.colorSecundario} onChange={(e) => cambiarEfecto("colorSecundario", e.target.value)} className="h-8 w-12 rounded-lg border cursor-pointer" />
+                            </label>
+                            <label className="inline-flex items-center gap-2">
+                              <input type="checkbox" checked={ajustes.mostrarCursor} onChange={(e) => cambiarEfecto("mostrarCursor", e.target.checked)} />
+                              Responder al cursor
+                            </label>
+                            <button type="button" onClick={() => patchModulo({ configEfecto: undefined })} className="px-3 py-1.5 rounded-lg border bg-white cursor-pointer">Restablecer</button>
+                          </div>
+                          {(mod.fondoEfecto || "particulas") === "texto-digital" && (
+                            <input type="text" value={ajustes.texto} onChange={(e) => cambiarEfecto("texto", e.target.value)} placeholder="Texto del fondo" className="w-full px-3 py-2 rounded-xl border bg-white text-xs" />
+                          )}
+                          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                            {CONTROLES_NUMERICOS.map((c) => (
+                              <label key={c.k} className="grid gap-1 text-xs font-bold">
+                                <span className="flex justify-between">{c.label} <output className="opacity-60">{ajustes[c.k].toFixed(2)}</output></span>
+                                <input type="range" min={c.min} max={c.max} step={c.step} value={ajustes[c.k]} onChange={(e) => cambiarEfecto(c.k, Number(e.target.value))} />
+                              </label>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })()}
+
+                    {(mod.fondoModo === "foto-estatica" || mod.fondoModo === "video-fondo") && (
                       <div className="grid sm:grid-cols-12 gap-3 items-center">
-                        {modExt.fondoModo === "foto-estatica" ? (
+                        {mod.fondoModo === "foto-estatica" ? (
                           <>
-                            <input type="text" value={modExt.fondoImagenUrl || ""} onChange={(e) => patchModulo({ fondoImagenUrl: e.target.value })} placeholder="URL de foto o /uploads/..." className="sm:col-span-6 px-3 py-2 rounded-xl border bg-white text-xs" />
+                            <input type="text" value={mod.fondoImagenUrl || ""} onChange={(e) => patchModulo({ fondoImagenUrl: e.target.value })} placeholder="URL de foto o /uploads/..." className="sm:col-span-6 px-3 py-2 rounded-xl border bg-white text-xs" />
                             <label className="sm:col-span-3 px-3 py-2 rounded-xl border bg-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer">
                               <Upload className="w-3.5 h-3.5" /> Subir foto
                               <input type="file" accept="image/*" onChange={(e) => subirMedioSeccion(mod.id, "imagen", e)} className="hidden" />
@@ -958,7 +993,7 @@ export default function AdminPage() {
                           </>
                         ) : (
                           <>
-                            <input type="text" value={modExt.fondoVideoUrl || ""} onChange={(e) => patchModulo({ fondoVideoUrl: e.target.value })} placeholder="URL de video (.mp4/.webm) o /uploads/..." className="sm:col-span-6 px-3 py-2 rounded-xl border bg-white text-xs" />
+                            <input type="text" value={mod.fondoVideoUrl || ""} onChange={(e) => patchModulo({ fondoVideoUrl: e.target.value })} placeholder="URL de video (.mp4/.webm) o /uploads/..." className="sm:col-span-6 px-3 py-2 rounded-xl border bg-white text-xs" />
                             <label className="sm:col-span-3 px-3 py-2 rounded-xl border bg-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer">
                               <Upload className="w-3.5 h-3.5" /> Subir video
                               <input type="file" accept="video/mp4,video/webm" onChange={(e) => subirMedioSeccion(mod.id, "video", e)} className="hidden" />
@@ -966,8 +1001,8 @@ export default function AdminPage() {
                           </>
                         )}
                         <label className="sm:col-span-3 text-xs font-bold flex items-center gap-2">
-                          Velo {modExt.fondoOverlayOpacidad ?? 70}%
-                          <input type="range" min={0} max={95} value={modExt.fondoOverlayOpacidad ?? 70} onChange={(e) => patchModulo({ fondoOverlayOpacidad: Number(e.target.value) })} className="w-full" />
+                          Velo {mod.fondoOverlayOpacidad ?? 70}%
+                          <input type="range" min={0} max={95} value={mod.fondoOverlayOpacidad ?? 70} onChange={(e) => patchModulo({ fondoOverlayOpacidad: Number(e.target.value) })} className="w-full" />
                         </label>
                         {mensajeSeccion[mod.id] && (
                           <p className="sm:col-span-12 text-xs font-semibold text-slate-700 inline-flex items-center gap-2">

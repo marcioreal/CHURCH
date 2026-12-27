@@ -50,7 +50,7 @@ import {
 } from "@/components/IctefEffects";
 import { EditorialNavbar } from "@/components/EditorialNavbar";
 import { EditorialEventsSection } from "@/components/EditorialEventsSection";
-import { SectionTransitionWrapper, type ModoFondoSeccion } from "@/components/SectionTransitionWrapper";
+import { SectionTransitionWrapper } from "@/components/SectionTransitionWrapper";
 import { JUEGOS_PORTADA } from "@/data/tipografia";
 import type { ExtConfig } from "@/data/tipos-estudio";
 import { obtenerEmbedUrl, KineticCounter, WordToken, ScrubVerse, EditorialSectionHeader, DetalleModal } from "@/components/portada/piezas";
@@ -331,12 +331,6 @@ export default function Portada({ inicial }: { inicial: string | null }) {
   };
 
   const envolverModulo = (mod: ModuloPortadaConfig, idx: number, idHtml: string, contenido: React.ReactNode) => {
-    const ext = mod as ModuloPortadaConfig & {
-      fondoModo?: ModoFondoSeccion;
-      fondoImagenUrl?: string;
-      fondoVideoUrl?: string;
-      fondoOverlayOpacidad?: number;
-    };
     const sec = estiloSeccion(mod.fondo);
     return (
       <SectionTransitionWrapper
@@ -348,11 +342,13 @@ export default function Portada({ inicial }: { inicial: string | null }) {
         tipoIndividual={mod.transicionBloque || "heredar-global"}
         intensidadGlobal={estudio.intensidadBloques || "moderada"}
         intensidadIndividual={mod.intensidadBloque || "heredar-global"}
-        fondoModo={ext.fondoModo || "color"}
-        fondoImagenUrl={ext.fondoImagenUrl}
-        fondoVideoUrl={ext.fondoVideoUrl}
-        fondoOverlayOpacidad={ext.fondoOverlayOpacidad ?? 70}
+        fondoModo={mod.fondoModo || "color"}
+        fondoImagenUrl={mod.fondoImagenUrl}
+        fondoVideoUrl={mod.fondoVideoUrl}
+        fondoOverlayOpacidad={mod.fondoOverlayOpacidad ?? 70}
         coloresMovimiento={[paleta.fondoContraste, paleta.secundario, paleta.fondoAlterno]}
+        fondoEfecto={mod.fondoEfecto}
+        configEfecto={mod.configEfecto}
       >
         {mod.colorTexto ? (
           <div data-texto-custom="" style={{ ["--texto-custom" as string]: mod.colorTexto } as React.CSSProperties} className="contents">

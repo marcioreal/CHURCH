@@ -33,6 +33,30 @@ export const CONFIG_EFECTO: ConfigEfecto = {
   mostrarCursor: true,
 };
 
+/** Nombres de cada efecto, para los selectores del panel de administración. */
+export const EFECTOS_FONDO: { valor: EfectoFondo; nombre: string }[] = [
+  { valor: "particulas", nombre: "Partículas conectadas" },
+  { valor: "constelacion", nombre: "Constelación" },
+  { valor: "matriz", nombre: "Lluvia de caracteres" },
+  { valor: "ondas", nombre: "Ondas" },
+  { valor: "orbital", nombre: "Órbitas" },
+  { valor: "texto-digital", nombre: "Texto digital" },
+];
+
+/** Controles numéricos con su rango, para el panel de administración. */
+export const CONTROLES_NUMERICOS: {
+  k: "densidad" | "velocidad" | "interactividad" | "brillo";
+  label: string;
+  min: number;
+  max: number;
+  step: number;
+}[] = [
+  { k: "densidad", label: "Densidad", min: 0.35, max: 2.2, step: 0.05 },
+  { k: "velocidad", label: "Velocidad", min: 0, max: 2, step: 0.05 },
+  { k: "interactividad", label: "Respuesta al cursor", min: 0, max: 1, step: 0.05 },
+  { k: "brillo", label: "Brillo", min: 0, max: 1, step: 0.05 },
+];
+
 type Props = {
   efecto: EfectoFondo;
   config?: Partial<ConfigEfecto>;
