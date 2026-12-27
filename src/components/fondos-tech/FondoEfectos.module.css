@@ -1,0 +1,49 @@
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgb(28 47 74 / 16%), transparent 62%),
+    linear-gradient(135deg, #070d18 0%, #0b1423 52%, #101326 100%);
+}
+.fill { min-height: 100%; }
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .canvas { opacity: .78; }
+}
+
+/* Panel de parámetros. Va en el body (portal) para quedar por encima del contenido. */
+.panelWrap {
+  position: fixed; z-index: 60; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  display: flex; flex-direction: column-reverse; align-items: flex-end; gap: 0.5rem;
+  font: 400 0.9rem system-ui, sans-serif; color: #1d1c1a;
+}
+.boton, .acciones button {
+  padding: 0.55rem 0.9rem; border-radius: 10px; cursor: pointer; font: inherit; font-weight: 500;
+  color: #fbfaf7; background: #1d1c1a; border: 0; box-shadow: 0 4px 14px rgb(0 0 0 / 0.18);
+}
+.acciones button { flex: 1; font-size: 0.85rem; box-shadow: none; }
+.boton:focus-visible, .acciones button:focus-visible { outline: 2px solid #1d1c1a; outline-offset: 3px; }
+.panel {
+  width: min(320px, calc(100vw - 2rem)); max-height: min(70svh, 560px); overflow: auto;
+  padding: 1rem; border-radius: 14px; background: #fbfaf7; color: #1d1c1a;
+  border: 1px solid rgb(0 0 0 / 0.14); box-shadow: 0 10px 30px rgb(0 0 0 / 0.18);
+}
+.campo { display: grid; gap: 0.3rem; margin-bottom: 0.8rem; }
+.campo > span { display: flex; justify-content: space-between; }
+.campo output { opacity: 0.65; font-variant-numeric: tabular-nums; }
+.campo textarea {
+  font: inherit; padding: 0.5rem; border-radius: 8px; resize: vertical;
+  color: inherit; background: #fff; border: 1px solid rgb(0 0 0 / 0.22);
+}
+.campo input[type="range"] { width: 100%; accent-color: #1d1c1a; }
+.campo input[type="color"] { width: 100%; height: 2rem; padding: 0; border: 0; background: none; }
+.check { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.9rem; }
+.acciones { display: flex; gap: 0.5rem; }
