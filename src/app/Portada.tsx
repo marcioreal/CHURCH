@@ -222,7 +222,14 @@ export default function Portada({ inicial }: { inicial: string | null }) {
     if (estudio.superficie === "neumorfismo")
       return { ...base, backgroundColor: paleta.fondoAlterno, borderColor: destacada ? paleta.secundario : "transparent", backdropFilter: undefined,
         boxShadow: paleta.esOscura ? "8px 8px 18px rgba(0,0,0,0.45), -6px -6px 16px rgba(255,255,255,0.07)" : "8px 8px 18px rgba(0,0,0,0.14), -8px -8px 18px rgba(255,255,255,0.9)" };
-    return base;
+    const sombras = {
+      ninguna: undefined,
+      suave: "0 4px 16px rgba(0,0,0,0.08)",
+      media: "0 12px 32px rgba(0,0,0,0.14)",
+      marcada: "0 24px 56px rgba(0,0,0,0.26)",
+    } as const;
+    const sombra = sombras[estudio.sombraTarjetas || "ninguna"];
+    return sombra ? { ...base, boxShadow: sombra } : base;
   };
 
   const estiloSeccion = (fondo?: string) => {

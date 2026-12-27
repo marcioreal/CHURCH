@@ -803,6 +803,15 @@ export default function AdminPage() {
                     <option value="neumorfismo" className="text-slate-900">Relieve (neumorfismo)</option>
                   </select>
                 </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Sombra de tarjetas</label>
+                  <select value={estudio.sombraTarjetas || "ninguna"} onChange={(e) => actualizarEstudio({ sombraTarjetas: e.target.value as "ninguna" | "suave" | "media" | "marcada" })} className="w-full px-3 py-2.5 rounded-xl border text-xs font-semibold bg-transparent">
+                    <option value="ninguna" className="text-slate-900">Sin sombra</option>
+                    <option value="suave" className="text-slate-900">Suave</option>
+                    <option value="media" className="text-slate-900">Media</option>
+                    <option value="marcada" className="text-slate-900">Marcada</option>
+                  </select>
+                </div>
                 <label className="flex items-center gap-2 text-xs font-bold">
                   <input type="checkbox" checked={!!estudio.bentoHorarios} onChange={(e) => actualizarEstudio({ bentoHorarios: e.target.checked })} />
                   Horarios en bento grid
