@@ -10,7 +10,19 @@ export type TipoEfectos = "destellos" | "glow" | "neon" | "aurora" | "cristal-pr
 export type EstiloMarquee = "estatico" | "marquee-infinito";
 export type EstiloHeroTitular = "fijo" | "rotador-letras";
 export type ModuloPortadaId = "identidad" | "horarios" | "palabra" | "ministerios" | "noticias" | "contacto";
-export type TipoFondoHero = "canvas" | "efecto-tecnologico";
+export type TipoFondoHero = "canvas" | "efecto-tecnologico" | "capas-profundidad";
+
+/** Imagen PNG con transparencia que se mueve con parallax 3D en el hero. */
+export interface CapaHero {
+  id: string;
+  imagen: string;
+  /** 0 = fija en el fondo, 100 = la que más se mueve y más "avanza". */
+  profundidad: number;
+  /** Ancho de la capa en % del hero. */
+  ancho: number;
+  posX: number;
+  posY: number;
+}
 export type EstiloNavbarTipo =
   | "editorial-pill"
   | "transparent-morph"
@@ -120,6 +132,9 @@ export interface EstudioVisualConfig {
   efectos: TipoEfectos;
   animacionHero: TipoAnimacionHero;
   fondoHeroTipo?: TipoFondoHero;
+  heroCapas?: CapaHero[];
+  /** Cuánto se mueven las capas con el cursor, 0-100. */
+  heroCapasIntensidad?: number;
   heroEfecto?: EfectoFondo;
   heroConfigEfecto?: Partial<ConfigEfecto>;
   estiloHeroTitular?: EstiloHeroTitular;
@@ -438,7 +453,8 @@ export function hidratarConfiguracion(raw: string | null): ConfiguracionComunida
       estudioVisual: {
         ...ESTUDIO_VISUAL_DEFAULT,
         ...ev,
-        fondoHeroTipo: ev.fondoHeroTipo === "efecto-tecnologico" ? "efecto-tecnologico" : "canvas",
+        fondoHeroTipo: ev.fondoHeroTipo === "efecto-tecnologico" || ev.fondoHeroTipo === "capas-profundidad" ? ev.fondoHeroTipo : "canvas",
+        heroCapas: Array.isArray(ev.heroCapas) ? ev.heroCapas.slice(0, 8) : [],
         heroEfecto: EFECTOS_HERO.includes(ev.heroEfecto as EfectoFondo) ? (ev.heroEfecto as EfectoFondo) : "constelacion",
         intensidadBloques: ev.intensidadBloques || "moderada",
         modulosPortada: modulosGuardados,

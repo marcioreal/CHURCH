@@ -52,6 +52,7 @@ import type { ExtConfig } from "@/data/tipos-estudio";
 import { obtenerEmbedUrl, KineticCounter, WordToken, ScrubVerse, EditorialSectionHeader, DetalleModal } from "@/components/portada/piezas";
 import { HeroCarrusel } from "@/components/portada/HeroCarrusel";
 import CargaCruz from "@/components/portada/CargaCruz";
+import { HeroCapasProfundidad } from "@/components/portada/HeroCapasProfundidad";
 import { MapaMarca } from "@/components/portada/MapaMarca";
 
 const NAV_LINKS_PIE = [
@@ -670,6 +671,10 @@ export default function Portada({ inicial }: { inicial: string | null }) {
             <div className={`absolute inset-0 z-[1] pointer-events-none${capa("frente")}`}>
               <FondoEfectos efecto={normalizarEfecto(estudio.heroEfecto)} config={{ color: paleta.secundario, colorSecundario: paleta.acento, texto: config.heroHighlight.join(" | "), ...(estudio.heroConfigEfecto || {}) }} />
             </div>
+          )}
+
+          {fondoHeroTipo === "capas-profundidad" && (estudio.heroCapas || []).length > 0 && (
+            <HeroCapasProfundidad capas={estudio.heroCapas || []} intensidad={estudio.heroCapasIntensidad ?? 50} />
           )}
 
           {estudio.animacionHero !== "ninguna" && (
