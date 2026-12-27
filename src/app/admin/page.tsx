@@ -919,7 +919,7 @@ export default function AdminPage() {
                       </div>
                     </div>
 
-                    {["horarios", "ministerios", "contacto"].includes(mod.id) && (
+                    {["horarios", "palabra", "ministerios", "contacto"].includes(mod.id) && (
                       <label className="block text-xs font-bold">
                         Título de la sección
                         <input type="text" value={mod.titulo ?? ""} onChange={(e) => patchModulo({ titulo: e.target.value })} placeholder="Déjalo vacío para usar el título por defecto" className="mt-1 w-full px-3 py-2 rounded-xl border bg-white text-xs font-semibold" />

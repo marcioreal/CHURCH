@@ -442,7 +442,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
           idx,
           "palabra",
           <>
-            <EditorialSectionHeader eyebrow="Enseñanza & Reflexión" title={config.palabraTitulo} subtitle="Escucha y comparte el mensaje central de nuestra comunidad" accentColor={paleta.acento} />
+            <EditorialSectionHeader eyebrow="Enseñanza & Reflexión" title={mod.titulo || config.palabraTitulo} subtitle="Escucha y comparte el mensaje central de nuestra comunidad" accentColor={paleta.acento} />
             <LiveBroadcastPulseBanner activo={config.enVivoActivo} textoLive={config.enVivoTexto} paleta={paleta} onPlayClick={() => setReproduciendoVideo(true)} />
             <InteractiveEffectCard anim={anim} index={0} paleta={paleta} intensidad={intensidad} style={estiloSuperficie(true)} className={`${claseEsquinas} border overflow-hidden`}>
               <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
