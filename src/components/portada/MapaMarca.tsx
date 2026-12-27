@@ -92,15 +92,19 @@ export function MapaMarca({
   alto?: string;
 }) {
   const contenedor = useRef<HTMLDivElement>(null);
-  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(
-    typeof lat === "number" && typeof lng === "number" ? { lat, lng } : null
-  );
+  // Las coordenadas guardadas mandan y se usan en cuanto llegan (la configuración
+  // puede cargarse después del primer render). Sin ellas, se busca la dirección.
+  const conCoordenadas = typeof lat === "number" && Number.isFinite(lat) && typeof lng === "number" && Number.isFinite(lng);
+  const [buscada, setBuscada] = useState<{ lat: number; lng: number } | null>(null);
   const [sinUbicacion, setSinUbicacion] = useState(false);
   const [errorMapa, setErrorMapa] = useState(false);
+  const coords = conCoordenadas ? { lat: lat as number, lng: lng as number } : buscada;
+  const cLat = coords?.lat;
+  const cLng = coords?.lng;
 
   // Sin coordenadas guardadas, se buscan a partir de la dirección.
   useEffect(() => {
-    if (coords || !direccion.trim()) return;
+    if (conCoordenadas || !direccion.trim()) return;
     const ctrl = new AbortController();
     fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(direccion)}`, {
       signal: ctrl.signal,
@@ -108,15 +112,15 @@ export function MapaMarca({
     })
       .then((r) => r.json())
       .then((data: { lat: string; lon: string }[]) => {
-        if (data?.[0]) setCoords({ lat: Number(data[0].lat), lng: Number(data[0].lon) });
+        if (data?.[0]) setBuscada({ lat: Number(data[0].lat), lng: Number(data[0].lon) });
         else setSinUbicacion(true);
       })
       .catch(() => setSinUbicacion(true));
     return () => ctrl.abort();
-  }, [coords, direccion]);
+  }, [conCoordenadas, direccion]);
 
   useEffect(() => {
-    if (!contenedor.current || !coords) return;
+    if (!contenedor.current || cLat === undefined || cLng === undefined) return;
     let mapa: MapLibreMap | null = null;
     let cancelado = false;
 
@@ -127,7 +131,7 @@ export function MapaMarca({
         const m = new MapLibreMap({
           container: contenedor.current,
           style: estiloMarca(base, paleta),
-          center: [coords.lng, coords.lat],
+          center: [cLng, cLat],
           zoom: 15,
           attributionControl: { compact: false },
         });
@@ -158,7 +162,7 @@ export function MapaMarca({
         else pin.textContent = nombreComunidad.charAt(0).toUpperCase();
 
         new Marker({ element: pin, anchor: "bottom" })
-          .setLngLat([coords.lng, coords.lat])
+          .setLngLat([cLng, cLat])
           .setPopup(popup)
           .addTo(m);
       })
@@ -170,7 +174,7 @@ export function MapaMarca({
     };
     // Se reconstruye solo cuando cambian coordenadas o colores de la marca.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [coords, paleta.primario, paleta.secundario, paleta.acento, paleta.fondoAlterno, fotoMarcador]);
+  }, [cLat, cLng, paleta.primario, paleta.secundario, paleta.acento, paleta.fondoAlterno, fotoMarcador]);
 
   return (
     <div style={{ height: alto }} className="relative w-full min-h-80">
