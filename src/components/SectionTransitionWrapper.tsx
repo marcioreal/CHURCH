@@ -138,6 +138,8 @@ export function SectionTransitionWrapper({
               backgroundImage: `url("${fondoImagenUrl}")`,
               backgroundSize: "cover",
               backgroundPosition: "center",
+              // Foto estática: queda fija mientras se hace scroll.
+              backgroundAttachment: "fixed",
             }}
             className="absolute inset-0 pointer-events-none"
           />
