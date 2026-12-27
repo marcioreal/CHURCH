@@ -53,7 +53,7 @@ import type { NoticiaEventoItem } from "@/data/comunidadData";
 import { TipoAnimacionHero } from "@/components/HeroCanvasAnimation";
 import type { EstiloMarqueeExt } from "@/components/IctefEffects";
 import type { ModoFondoSeccion } from "@/components/SectionTransitionWrapper";
-import { JUEGOS_TIPOGRAFIA, OPCIONES_FUENTE_ROL } from "@/data/tipografia";
+import { JUEGOS_PORTADA, JUEGOS_TIPOGRAFIA, OPCIONES_FUENTE_ROL } from "@/data/tipografia";
 import type { ExtConfig } from "@/data/tipos-estudio";
 
 export default function AdminPage() {
@@ -231,6 +231,11 @@ export default function AdminPage() {
     ...(esSuper ? [{ id: "superadmin" as const, label: "✦ Estudio Visual" }] : []),
   ];
 
+  // El panel usa las mismas tipografías que la portada.
+  const juegoAdmin = JUEGOS_PORTADA[estudioExt.tipografiaId || "editorial-clasica"] || JUEGOS_PORTADA["editorial-clasica"];
+  const fuenteAdminTitulos = estudioExt.fuenteTitulos?.trim() || juegoAdmin.display;
+  const fuenteAdminCuerpo = estudioExt.fuenteCuerpo?.trim() || juegoAdmin.body;
+
   const salir = async () => {
     await fetch("/api/auth", { method: "DELETE" });
     localStorage.removeItem(STORAGE_KEY_SOLICITUDES);
@@ -238,7 +243,8 @@ export default function AdminPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-900 md:flex">
+    <div className="min-h-screen bg-slate-100 text-slate-900 md:flex" style={{ fontFamily: fuenteAdminCuerpo }}>
+      <link rel="stylesheet" href="/fonts/google/fonts.css" precedence="default" />
       <aside
         style={{ backgroundColor: paleta.fondoContraste, color: "#FFFFFF" }}
         className="md:w-64 md:shrink-0 md:sticky md:top-0 md:h-screen flex flex-col"
@@ -247,7 +253,7 @@ export default function AdminPage() {
           <Link href="/" className="text-[11px] font-bold uppercase tracking-widest opacity-80 hover:opacity-100 inline-flex items-center gap-1.5">
             <ArrowLeft className="w-3.5 h-3.5" /> Ver portada
           </Link>
-          <h1 className="mt-3 text-lg font-semibold leading-tight">Panel de administración</h1>
+          <h1 style={{ fontFamily: fuenteAdminTitulos }} className="mt-3 text-lg font-semibold leading-tight">Panel de administración</h1>
           <p className="text-xs opacity-75 truncate">{config.nombreComunidad}</p>
         </div>
 
@@ -283,7 +289,7 @@ export default function AdminPage() {
             <div className="min-w-0 flex items-center gap-3">
               <div className="min-w-0">
                 <p className="text-[11px] text-slate-500">Editando</p>
-                <h2 className="text-sm sm:text-base font-bold truncate">{tabs.find((t) => t.id === tabActiva)?.label}</h2>
+                <h2 style={{ fontFamily: fuenteAdminTitulos }} className="text-sm sm:text-base font-bold truncate">{tabs.find((t) => t.id === tabActiva)?.label}</h2>
               </div>
               <button type="button" onClick={salir} className="md:hidden text-xs font-bold underline cursor-pointer">Salir</button>
             </div>

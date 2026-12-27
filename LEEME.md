@@ -23,4 +23,3 @@ app/layout.tsx y package.json no necesitan cambios.
    abre las herramientas del navegador (F12) > Aplicación > Almacenamiento local, borra la clave
    del sitio (STORAGE_KEY_CMS) y recarga. O pulsa "Solo texto vivo" entre los botones del hero.
 4. Abajo a la derecha aparece "Efectos del texto".
-Prueba de despliegue automático
