@@ -348,7 +348,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
         fondoOverlayOpacidad={mod.fondoOverlayOpacidad ?? 70}
         coloresMovimiento={[paleta.fondoContraste, paleta.secundario, paleta.fondoAlterno]}
         fondoEfecto={mod.fondoEfecto}
-        configEfecto={mod.configEfecto}
+        configEfecto={{ texto: config.heroHighlight.join(" | "), ...mod.configEfecto }}
       >
         {mod.colorTexto ? (
           <div data-texto-custom="" style={{ ["--texto-custom" as string]: mod.colorTexto } as React.CSSProperties} className="contents">

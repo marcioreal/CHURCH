@@ -97,6 +97,7 @@ export default function FondoEfectos({ efecto, config: configProp, className }: 
     let visible = true;
     let points: Punto[] = [];
     let columns: number[] = [];
+    let offsets: number[] = [];
     const pointer = { x: -1000, y: -1000, active: false };
 
     const cfg = () => configRef.current;
@@ -112,6 +113,7 @@ export default function FondoEfectos({ efecto, config: configProp, className }: 
         phase: random(0, TAU),
       }));
       columns = Array.from({ length: Math.max(1, Math.ceil(width / 18)) }, () => random(-height, 0));
+      offsets = columns.map(() => Math.floor(random(0, 1e6)));
     };
 
     const resize = () => {
@@ -203,20 +205,30 @@ export default function FondoEfectos({ efecto, config: configProp, className }: 
       ctx.globalAlpha = 1;
     };
 
+    // Lluvia de letras: cada columna dibuja un tramo del texto, leído de arriba hacia abajo.
     const drawMatrix = (dt: number) => {
       const c = cfg();
-      ctx.font = "12px ui-monospace, SFMono-Regular, Menlo, monospace";
-      ctx.textBaseline = "top";
-      const chars = "01アイウエオカキクケコ<>/{}[]";
+      const pool = (c.texto || "").replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñÜü]/g, "").toUpperCase() || "01アイウエオカキクケコ<>/{}[]";
       const step = 18;
+      const trail = 10;
+      ctx.font = "13px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.textBaseline = "top";
       const cols = Math.ceil(width / step);
       if (columns.length !== cols) columns = Array.from({ length: cols }, () => random(-height, 0));
+      if (offsets.length !== cols) offsets = columns.map(() => Math.floor(random(0, 1e6)));
       for (let i = 0; i < cols; i++) {
-        ctx.globalAlpha = random(0.16, 0.5) * c.brillo;
+        const x = i * step;
         ctx.fillStyle = i % 7 === 0 ? c.colorSecundario : c.color;
-        ctx.fillText(chars[Math.floor(random(0, chars.length))], i * step, columns[i]);
+        for (let k = 0; k < trail; k++) {
+          // La letra más reciente queda abajo y es la más brillante.
+          ctx.globalAlpha = ((k + 1) / trail) * 0.9 * c.brillo;
+          ctx.fillText(pool[(offsets[i] + k) % pool.length], x, columns[i] + k * 15);
+        }
         if (!reduceMotion) columns[i] += (0.65 + (i % 4) * 0.18) * c.velocidad * dt;
-        if (columns[i] > height + random(20, 180)) columns[i] = random(-220, -20);
+        if (columns[i] > height + random(20, 180)) {
+          columns[i] = random(-220, -20);
+          offsets[i] = (offsets[i] + trail) % pool.length;
+        }
       }
       ctx.globalAlpha = 1;
     };
@@ -292,18 +304,22 @@ export default function FondoEfectos({ efecto, config: configProp, className }: 
 
     const drawDigitalText = () => {
       const c = cfg();
+      // Varias palabras separadas por "|" se alternan cada 3,5 s (como el texto giratorio del hero).
+      const palabras = (c.texto || "").split("|").map((w) => w.trim()).filter(Boolean);
+      const lista = palabras.length ? palabras : ["DIGITAL EXPERIENCE"];
+      const palabra = lista[Math.floor(time / 3500) % lista.length].toUpperCase();
       const fontSize = clamp(Math.min(width * 0.075, height * 0.18), 24, 92);
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.font = `600 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
-      ctx.globalAlpha = 0.075 * c.brillo;
+      ctx.globalAlpha = 0.26 * c.brillo;
       ctx.fillStyle = c.color;
-      ctx.fillText((c.texto || "DIGITAL EXPERIENCE").trim().toUpperCase(), width / 2, height / 2, width * 0.88);
+      ctx.fillText(palabra, width / 2, height / 2, width * 0.88);
 
       const grid = 34;
       ctx.lineWidth = 0.55;
       ctx.strokeStyle = c.color;
-      ctx.globalAlpha = 0.08 * c.brillo;
+      ctx.globalAlpha = 0.14 * c.brillo;
       for (let x = 0; x < width; x += grid) {
         ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
       }
@@ -316,7 +332,7 @@ export default function FondoEfectos({ efecto, config: configProp, className }: 
       grad.addColorStop(0, "transparent");
       grad.addColorStop(0.5, c.color);
       grad.addColorStop(1, "transparent");
-      ctx.globalAlpha = 0.13 * c.brillo;
+      ctx.globalAlpha = 0.22 * c.brillo;
       ctx.fillStyle = grad;
       ctx.fillRect(0, scanY - 28, width, 56);
 

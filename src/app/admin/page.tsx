@@ -943,7 +943,7 @@ export default function AdminPage() {
                     </div>
 
                     {mod.fondoModo === "efecto-tecnologico" && (() => {
-                      const ajustes = { ...CONFIG_EFECTO, ...mod.configEfecto };
+                      const ajustes = { ...CONFIG_EFECTO, texto: config.heroHighlight.join(" | "), ...mod.configEfecto };
                       const cambiarEfecto = (k: keyof ConfigEfecto, v: ConfigEfecto[keyof ConfigEfecto]) =>
                         patchModulo({ configEfecto: { ...mod.configEfecto, [k]: v } });
                       return (
@@ -966,8 +966,8 @@ export default function AdminPage() {
                             </label>
                             <button type="button" onClick={() => patchModulo({ configEfecto: undefined })} className="px-3 py-1.5 rounded-lg border bg-white cursor-pointer">Restablecer</button>
                           </div>
-                          {(mod.fondoEfecto || "particulas") === "texto-digital" && (
-                            <input type="text" value={ajustes.texto} onChange={(e) => cambiarEfecto("texto", e.target.value)} placeholder="Texto del fondo" className="w-full px-3 py-2 rounded-xl border bg-white text-xs" />
+                          {["texto-digital", "matriz"].includes(mod.fondoEfecto || "particulas") && (
+                            <input type="text" value={ajustes.texto} onChange={(e) => cambiarEfecto("texto", e.target.value)} placeholder="Palabras separadas por |" className="w-full px-3 py-2 rounded-xl border bg-white text-xs" />
                           )}
                           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
                             {CONTROLES_NUMERICOS.map((c) => (
