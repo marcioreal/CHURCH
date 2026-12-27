@@ -804,6 +804,22 @@ export default function AdminPage() {
                   </select>
                 </div>
                 <div>
+                  <label className="block text-xs font-bold mb-1">Borde de tarjetas</label>
+                  <select value={estudio.bordeTarjetas || "fino"} onChange={(e) => actualizarEstudio({ bordeTarjetas: e.target.value as "sin" | "fino" | "marcado" })} className="w-full px-3 py-2.5 rounded-xl border text-xs font-semibold bg-transparent">
+                    <option value="sin" className="text-slate-900">Sin borde</option>
+                    <option value="fino" className="text-slate-900">Fino</option>
+                    <option value="marcado" className="text-slate-900">Marcado</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Espaciado entre secciones</label>
+                  <select value={estudio.espaciadoSecciones || "normal"} onChange={(e) => actualizarEstudio({ espaciadoSecciones: e.target.value as "compacto" | "normal" | "amplio" })} className="w-full px-3 py-2.5 rounded-xl border text-xs font-semibold bg-transparent">
+                    <option value="compacto" className="text-slate-900">Compacto</option>
+                    <option value="normal" className="text-slate-900">Normal</option>
+                    <option value="amplio" className="text-slate-900">Amplio</option>
+                  </select>
+                </div>
+                <div>
                   <label className="block text-xs font-bold mb-1">Sombra de tarjetas</label>
                   <select value={estudio.sombraTarjetas || "ninguna"} onChange={(e) => actualizarEstudio({ sombraTarjetas: e.target.value as "ninguna" | "suave" | "media" | "marcada" })} className="w-full px-3 py-2.5 rounded-xl border text-xs font-semibold bg-transparent">
                     <option value="ninguna" className="text-slate-900">Sin sombra</option>

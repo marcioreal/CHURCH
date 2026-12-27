@@ -92,6 +92,8 @@ export interface EstudioVisualConfig {
   transparencia: NivelTransparencia;
   superficie?: "normal" | "vidrio" | "neumorfismo";
   sombraTarjetas?: "ninguna" | "suave" | "media" | "marcada";
+  bordeTarjetas?: "sin" | "fino" | "marcado";
+  espaciadoSecciones?: "compacto" | "normal" | "amplio";
   bentoHorarios?: boolean;
   meshActivo?: boolean;
   meshColores?: string[];

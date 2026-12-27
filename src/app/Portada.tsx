@@ -216,6 +216,12 @@ export default function Portada({ inicial }: { inicial: string | null }) {
 
   // Vidrio y neumorfismo reemplazan el acabado de las tarjetas.
   const estiloSuperficie = (destacada = false): React.CSSProperties => {
+    const base = estiloSuperficieBase(destacada);
+    const grosor = { sin: 0, fino: 1, marcado: 2 } as const;
+    return { ...base, borderWidth: grosor[estudio.bordeTarjetas || "fino"] };
+  };
+
+  const estiloSuperficieBase = (destacada = false): React.CSSProperties => {
     const base = estiloTarjeta(destacada);
     if (estudio.superficie === "vidrio")
       return { ...base, backgroundColor: paleta.esOscura ? "rgba(255,255,255,0.09)" : "rgba(255,255,255,0.45)", borderColor: "rgba(255,255,255,0.35)", backdropFilter: "blur(18px) saturate(160%)", WebkitBackdropFilter: "blur(18px) saturate(160%)" };
@@ -621,6 +627,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
       `}</style>
 
       <main
+        data-espaciado={estudio.espaciadoSecciones || "normal"}
         style={{
           backgroundColor: paleta.fondo,
           color: paleta.primario,
