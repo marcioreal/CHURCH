@@ -56,7 +56,7 @@ export function SectionTransitionWrapper({
   fondoVideoUrl,
   fondoOverlayOpacidad = 70,
   coloresMovimiento = ["#1e293b", "#8A6A23", "#0f172a"],
-  fondoEfecto = "particulas",
+  fondoEfecto = "constelacion",
   configEfecto,
   meshCss,
 }: SectionTransitionWrapperProps) {
