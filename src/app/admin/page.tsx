@@ -367,6 +367,12 @@ export default function AdminPage() {
               <div>
                 <label className="block text-xs font-bold mb-1">Dirección</label>
                 <input type="text" value={config.direccion} onChange={(e) => setConfig({ ...config, direccion: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                <div className="grid grid-cols-2 gap-2 mt-2">
+                  <input type="number" step="any" placeholder="Latitud (ej. -33.45)" value={config.mapaLat ?? ""} onChange={(e) => setConfig({ ...config, mapaLat: e.target.value === "" ? undefined : Number(e.target.value) })} className="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+                  <input type="number" step="any" placeholder="Longitud (ej. -70.66)" value={config.mapaLng ?? ""} onChange={(e) => setConfig({ ...config, mapaLng: e.target.value === "" ? undefined : Number(e.target.value) })} className="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+                </div>
+                <input type="text" placeholder="Foto del marcador del mapa (URL o /uploads/...)" value={config.mapaFotoUrl || ""} onChange={(e) => setConfig({ ...config, mapaFotoUrl: e.target.value })} className="w-full mt-2 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+                <p className="text-[11px] text-slate-500 mt-1">Si dejas latitud y longitud vacías, el mapa busca la dirección automáticamente.</p>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <label className="block text-xs font-bold">
@@ -880,6 +886,7 @@ export default function AdminPage() {
                         <option value="alterno">Alterno</option>
                         <option value="contraste-primario">Contraste</option>
                         <option value="cristal-tintado">Tinte</option>
+                        <option value="mesh-gradiente">Mesh gradient</option>
                       </select>
                       <select value={anim.hover} onChange={(e) => patchModulo({ animacion: { ...anim, hover: e.target.value as EfectoHoverTarjeta } })} className="px-3 py-2 rounded-xl border bg-white text-xs font-semibold">
                         <option value="bento-parallax">Bento Parallax</option>

@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { AnimatePresence, motion, type PanInfo } from "framer-motion";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { animate, motion, useMotionValue, type PanInfo } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-// Fotos de portada que se pasan con el dedo, con flechas y cambio automático.
-// Se pausa al pasar el mouse y respeta "reducir movimiento" (sin cambio automático).
+// Carrusel de fotos con desplazamiento con inercia (momentum): al soltar, la foto
+// sigue el impulso del dedo y se detiene en la siguiente. Respeta "reducir movimiento".
 export function HeroCarrusel({
   imagenes,
   segundos = 6,
@@ -17,31 +17,59 @@ export function HeroCarrusel({
   alt: string;
   estilo?: React.CSSProperties;
 }) {
+  const contenedor = useRef<HTMLDivElement>(null);
+  const [ancho, setAncho] = useState(0);
   const [indice, setIndice] = useState(0);
   const [pausado, setPausado] = useState(false);
+  const x = useMotionValue(0);
   const total = imagenes.length;
-  const actual = Math.min(indice, total - 1);
 
-  const ir = useCallback(
-    (n: number) => setIndice(((n % total) + total) % total),
-    [total]
+  useEffect(() => {
+    const el = contenedor.current;
+    if (!el) return;
+    const medir = () => setAncho(el.offsetWidth);
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const irA = useCallback(
+    (n: number) => {
+      const destino = ((n % total) + total) % total;
+      setIndice(destino);
+      animate(x, -destino * ancho, { type: "spring", stiffness: 240, damping: 32 });
+    },
+    [total, ancho, x]
   );
+
+  // Recoloca la foto actual cuando cambia el ancho de la pantalla.
+  useEffect(() => {
+    x.set(-indice * ancho);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ancho]);
 
   useEffect(() => {
     if (pausado || total < 2) return;
-    const reducir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reducir) return;
-    const t = setInterval(() => setIndice((i) => (i + 1) % total), Math.max(3, segundos) * 1000);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setInterval(() => irA(indice + 1), Math.max(3, segundos) * 1000);
     return () => clearInterval(t);
-  }, [pausado, total, segundos]);
+  }, [pausado, total, segundos, irA, indice]);
 
   const alSoltar = (_: unknown, info: PanInfo) => {
-    if (info.offset.x < -50) ir(actual + 1);
-    else if (info.offset.x > 50) ir(actual - 1);
+    if (!ancho) return;
+    // La velocidad se proyecta en distancia: un gesto rápido avanza varias fotos.
+    const proyeccion = info.offset.x + info.velocity.x * 0.25;
+    const saltos = Math.round(-proyeccion / ancho);
+    const limite = Math.min(total, 3);
+    irA(indice + Math.max(-limite, Math.min(limite, saltos)));
   };
+
+  const actual = Math.min(indice, total - 1);
 
   return (
     <div
+      ref={contenedor}
       role="region"
       aria-roledescription="carrusel"
       aria-label="Fotos de portada"
@@ -49,31 +77,34 @@ export function HeroCarrusel({
       onMouseLeave={() => setPausado(false)}
       className="absolute inset-0 overflow-hidden touch-pan-y"
     >
-      <AnimatePresence initial={false}>
-        <motion.img
-          key={imagenes[actual] + actual}
-          src={imagenes[actual]}
-          alt={alt}
-          draggable={false}
-          fetchPriority="high"
-          decoding="async"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.6 }}
-          drag="x"
-          dragConstraints={{ left: 0, right: 0 }}
-          dragElastic={0.12}
-          onDragEnd={alSoltar}
-          style={estilo}
-          className="absolute inset-0 w-full h-full object-cover cursor-grab active:cursor-grabbing"
-        />
-      </AnimatePresence>
+      <motion.div
+        drag="x"
+        dragMomentum={false}
+        dragElastic={0.08}
+        dragConstraints={{ left: -(total - 1) * ancho, right: 0 }}
+        onDragEnd={alSoltar}
+        style={{ x, width: `${total * 100}%` }}
+        className="absolute inset-y-0 left-0 flex cursor-grab active:cursor-grabbing"
+      >
+        {imagenes.map((src, i) => (
+          <img
+            key={src + i}
+            src={src}
+            alt={i === 0 ? alt : ""}
+            draggable={false}
+            decoding="async"
+            loading={i === 0 ? "eager" : "lazy"}
+            fetchPriority={i === 0 ? "high" : undefined}
+            style={{ ...estilo, width: `${100 / total}%` }}
+            className="h-full shrink-0 object-cover select-none"
+          />
+        ))}
+      </motion.div>
 
       <div className="absolute inset-x-0 bottom-6 z-10 flex items-center justify-center gap-4">
         <button
           type="button"
-          onClick={() => ir(actual - 1)}
+          onClick={() => irA(actual - 1)}
           aria-label="Foto anterior"
           className="p-2 rounded-full bg-black/35 text-white hover:bg-black/55 cursor-pointer"
         >
@@ -84,7 +115,7 @@ export function HeroCarrusel({
             <button
               key={i}
               type="button"
-              onClick={() => ir(i)}
+              onClick={() => irA(i)}
               aria-label={`Ir a la foto ${i + 1}`}
               aria-current={i === actual}
               className={`h-2.5 rounded-full transition-all cursor-pointer ${
@@ -95,7 +126,7 @@ export function HeroCarrusel({
         </div>
         <button
           type="button"
-          onClick={() => ir(actual + 1)}
+          onClick={() => irA(actual + 1)}
           aria-label="Foto siguiente"
           className="p-2 rounded-full bg-black/35 text-white hover:bg-black/55 cursor-pointer"
         >

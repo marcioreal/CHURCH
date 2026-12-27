@@ -39,7 +39,8 @@ export type FondoSeccionTipo =
   | "alterno"
   | "contraste-primario"
   | "cristal-tintado"
-  | "degradado-suave";
+  | "degradado-suave"
+  | "mesh-gradiente";
 export type TipoEntradaTarjeta =
   | "subir"
   | "fade"
