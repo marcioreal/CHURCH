@@ -363,6 +363,19 @@ export default function AdminPage() {
           <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-6">
             {editarTextosModulo("identidad", false)}
             <div className="space-y-3">
+              <h3 className="text-sm font-bold">Cinta de textos</h3>
+              <div className="grid sm:grid-cols-2 gap-2">
+                {config.marqueeItems.map((texto, i) => (
+                  <div key={i} className="flex gap-2">
+                    <input type="text" value={texto} onChange={(e) => setConfig({ ...config, marqueeItems: config.marqueeItems.map((x, n) => (n === i ? e.target.value : x)) })} className="flex-1 px-3 py-2 rounded-xl border text-xs font-semibold" />
+                    <button type="button" onClick={() => setConfig({ ...config, marqueeItems: config.marqueeItems.filter((_, n) => n !== i) })} className="px-3 rounded-xl border text-rose-600 text-xs font-bold cursor-pointer">Quitar</button>
+                  </div>
+                ))}
+              </div>
+              <button type="button" onClick={() => setConfig({ ...config, marqueeItems: [...config.marqueeItems, "Nuevo texto"] })} className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold cursor-pointer">Agregar texto</button>
+            </div>
+
+            <div className="space-y-3">
               <h3 className="text-sm font-bold">Estadísticas</h3>
               <div className="grid sm:grid-cols-3 gap-3">
                 {config.metricas.map((m, i) => {
