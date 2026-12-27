@@ -969,7 +969,14 @@ export default function AdminPage() {
                           Velo {modExt.fondoOverlayOpacidad ?? 70}%
                           <input type="range" min={0} max={95} value={modExt.fondoOverlayOpacidad ?? 70} onChange={(e) => patchModulo({ fondoOverlayOpacidad: Number(e.target.value) })} className="w-full" />
                         </label>
-                        {mensajeSeccion[mod.id] && <p className="sm:col-span-12 text-[11px] font-semibold text-slate-600">{mensajeSeccion[mod.id]}</p>}
+                        {mensajeSeccion[mod.id] && (
+                          <p className="sm:col-span-12 text-xs font-semibold text-slate-700 inline-flex items-center gap-2">
+                            {mensajeSeccion[mod.id] === "Subiendo..." && (
+                              <span className="w-4 h-4 rounded-full border-2 border-slate-600 border-t-transparent animate-spin" aria-hidden="true" />
+                            )}
+                            {mensajeSeccion[mod.id]}
+                          </p>
+                        )}
                       </div>
                     )}
                   </div>
