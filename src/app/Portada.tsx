@@ -12,7 +12,6 @@ import {
   CheckCircle2,
   X,
   Radio,
-  Sparkles,
   Copy,
   Check,
   Send,
@@ -201,10 +200,17 @@ export default function Portada({ inicial }: { inicial: string | null }) {
     backdropFilter: estudio.transparencia === "cristal" || estudio.efectos === "cristal-prisma" ? "blur(16px)" : undefined,
   });
 
-  const [ma = "#6D5DFC", mb = "#E58FB1", mc = "#3CC6C4"] = estudio.meshColores || [];
+  const [ma = paleta.secundario, mb = paleta.acento, mc = paleta.primario] = estudio.meshColores || [];
   const meshCss = `radial-gradient(at 15% 20%, ${ma}99 0, transparent 55%), radial-gradient(at 85% 15%, ${mb}80 0, transparent 50%), radial-gradient(at 70% 90%, ${mc}80 0, transparent 55%)`;
   const meshPara = (id: string) => (seccionesMesh(estudio).includes(id) ? meshCss : undefined);
   const capa = (nivel: string) => (estudio.parallaxHero ? ` parallax-${nivel}` : "");
+
+  // Encabezado de sección: lo editado en el admin tiene prioridad sobre el texto por defecto.
+  const encabezadoModulo = (mod: ModuloPortadaConfig, base: { eyebrow?: string; title?: string; subtitle?: string }, color: string) => {
+    const title = mod.titulo || base.title || "";
+    if (!title) return null;
+    return <EditorialSectionHeader eyebrow={mod.eyebrow || base.eyebrow || ""} title={title} subtitle={mod.subtitulo || base.subtitle || undefined} accentColor={color} />;
+  };
 
   // Vidrio y neumorfismo reemplazan el acabado de las tarjetas.
   const estiloSuperficie = (destacada = false): React.CSSProperties => {
@@ -374,7 +380,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
           <>
             <div className="space-y-3">
               <span style={{ color: paleta.acento }} className="text-xs font-semibold tracking-[0.18em] uppercase block text-center">
-                Nuestra Visión & Fe
+                {mod.eyebrow || "Nuestra Visión & Fe"}
               </span>
               <ScrubVerse text={config.scrubCita} colorTexto={sec.oscuro ? "#FFFFFF" : paleta.primario} />
             </div>
@@ -384,7 +390,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
             >
               {config.metricas.map((m, i) => (
                 <div key={`${m.label}-${i}`} className={i > 0 ? "pt-6 sm:pt-0 sm:pl-7" : ""}>
-                  <KineticCounter target={m.target} suffix={m.suffix} label={m.label} sub={m.sub} colorNumero={paleta.secundario} colorSub="rgba(255,255,255,0.78)" />
+                  <KineticCounter target={m.target} suffix={m.suffix} label={m.label} sub={m.sub} colorNumero="#FFFFFF" colorSub="rgba(255,255,255,0.92)" />
                 </div>
               ))}
             </div>
@@ -397,7 +403,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
           idx,
           "horarios",
           <>
-            <EditorialSectionHeader eyebrow="Encuéntranos esta semana" title={mod.titulo || "Horarios de Reunión"} subtitle={config.direccion} accentColor={paleta.acento} />
+            {encabezadoModulo(mod, { eyebrow: "Encuéntranos esta semana", title: "Horarios de Reunión", subtitle: config.direccion }, paleta.acento)}
             <div className={`grid grid-cols-1 gap-6 ${estudio.bentoHorarios ? "md:grid-cols-3 bento" : "md:grid-cols-2"}`}>
               {config.horarios.map((h, i) =>
                 anim.hover === "numerada-ictef" ? (
@@ -443,7 +449,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
           idx,
           "palabra",
           <>
-            <EditorialSectionHeader eyebrow="Enseñanza & Reflexión" title={config.palabraTitulo} subtitle="Escucha y comparte el mensaje central de nuestra comunidad" accentColor={paleta.acento} />
+            {encabezadoModulo(mod, { eyebrow: "Enseñanza & Reflexión", title: config.palabraTitulo, subtitle: "Escucha y comparte el mensaje central de nuestra comunidad" }, paleta.acento)}
             <LiveBroadcastPulseBanner activo={config.enVivoActivo} textoLive={config.enVivoTexto} paleta={paleta} onPlayClick={() => setReproduciendoVideo(true)} />
             <InteractiveEffectCard anim={anim} index={0} paleta={paleta} intensidad={intensidad} style={estiloSuperficie(true)} className={`${claseEsquinas} border overflow-hidden`}>
               <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
@@ -518,7 +524,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
           idx,
           "ministerios",
           <>
-            <EditorialSectionHeader eyebrow="Comunidad en acción" title={mod.titulo || "Ministerios & Servicio"} subtitle="Espacios diseñados para crecer en la fe, servir al prójimo y caminar acompañados" accentColor={paleta.acento} />
+            {encabezadoModulo(mod, { eyebrow: "Comunidad en acción", title: "Ministerios & Servicio", subtitle: "Espacios diseñados para crecer en la fe, servir al prójimo y caminar acompañados" }, paleta.acento)}
             {anim.hover === "acordeon-expandible" ? (
               <div className="space-y-3">
                 {config.ministerios.map((m, i) => {
@@ -600,7 +606,10 @@ export default function Portada({ inicial }: { inicial: string | null }) {
           mod,
           idx,
           "noticias",
-          <EditorialEventsSection items={config.noticiasEventos} estiloEventos={estudio.estiloEventos || "agenda-editorial"} anim={anim} intensidad={intensidad} paleta={paleta} claseEsquinas={claseEsquinas} estiloTarjeta={estiloSuperficie} onSelectEvento={setNoticiaActiva} />
+          <>
+            {encabezadoModulo(mod, {}, paleta.acento)}
+            <EditorialEventsSection items={config.noticiasEventos} estiloEventos={estudio.estiloEventos || "agenda-editorial"} anim={anim} intensidad={intensidad} paleta={paleta} claseEsquinas={claseEsquinas} estiloTarjeta={estiloSuperficie} onSelectEvento={setNoticiaActiva} />
+          </>
         );
 
       default:
@@ -668,8 +677,8 @@ export default function Portada({ inicial }: { inicial: string | null }) {
           )}
 
           <div className={`relative z-10 max-w-[68rem] mx-auto w-full ${claseHeroTexto} space-y-6`} style={{ color: colorHero }}>
-            <span style={{ color: paleta.secundario }} className="text-xs font-semibold uppercase tracking-[0.22em] inline-flex items-center gap-2">
-              <Sparkles className="w-3.5 h-3.5" /> {config.subnombre}
+            <span style={{ color: paleta.secundario }} className="text-sm font-medium">
+              {config.subnombre}
             </span>
             <h1 style={{ fontFamily: fuenteDisplay }} className="text-4xl sm:text-6xl lg:text-7xl font-medium tracking-tight leading-[1.06]">
               {config.heroTitulo}{" "}
@@ -709,7 +718,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
                 <form onSubmit={enviarSolicitud} style={estiloSuperficie(false)} className={`${claseEsquinas} lg:col-span-6 border p-6 sm:p-8 flex flex-col justify-between gap-4`}>
                   <div className="space-y-1">
                     <span style={{ color: paleta.acento }} className="text-xs font-semibold uppercase tracking-[0.18em] block">
-                      Estamos para escucharte
+                      {modCierre.eyebrow || "Estamos para escucharte"}
                     </span>
                     <h2 className="text-2xl sm:text-3xl font-medium">{modCierre.titulo || "Peticiones & Acompañamiento"}</h2>
                   </div>
@@ -745,7 +754,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
                 <div id="ofrendas" style={estiloSuperficie(true)} className={`${claseEsquinas} lg:col-span-6 border p-6 sm:p-8 flex flex-col justify-between gap-5`}>
                   <div className="space-y-3">
                     <span style={{ color: paleta.acento }} className="text-xs font-semibold uppercase tracking-[0.18em] inline-flex items-center gap-1.5">
-                      <Heart className="w-3.5 h-3.5" /> Generosidad
+                      <Heart className="w-3.5 h-3.5" /> {config.ofrendaEtiqueta || "Generosidad"}
                     </span>
                     <h2 className="text-2xl sm:text-3xl font-medium">{config.ofrendaTitulo}</h2>
                     <p style={{ color: colorTextoSuave }} className="text-sm leading-relaxed">
@@ -753,7 +762,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
                     </p>
                   </div>
                   <div className="space-y-3">
-                    <div className={`${claseEsquinas} border border-current/15 p-4 text-xs whitespace-pre-line font-mono`}>
+                    <div className="border-t border-current/15 pt-3 text-xs whitespace-pre-line font-mono">
                       {config.datosCuentaOfrenda}
                     </div>
                     <div className="flex flex-wrap gap-2.5">
@@ -776,6 +785,11 @@ export default function Portada({ inicial }: { inicial: string | null }) {
 
         <footer className="w-full mt-auto">
           <div id="ubicacion" className="w-full scroll-mt-20">
+            {config.mapaTitulo && (
+              <div className="max-w-6xl mx-auto px-4 sm:px-8 pt-16">
+                <EditorialSectionHeader eyebrow={config.mapaEtiqueta || ""} title={config.mapaTitulo} subtitle={config.mapaSubtitulo || undefined} accentColor={paleta.acento} />
+              </div>
+            )}
             <MapaMarca
               nombreComunidad={config.nombreComunidad}
               direccion={config.direccion}
@@ -792,12 +806,12 @@ export default function Portada({ inicial }: { inicial: string | null }) {
             <div className="max-w-6xl mx-auto grid gap-10 md:grid-cols-4 text-sm">
               <div className="md:col-span-2 space-y-2">
                 <p className="text-lg font-semibold">{config.nombreComunidad}</p>
-                <p className="opacity-85">{config.subnombre}</p>
-                <p className="opacity-85">{config.direccion}</p>
+                <p className="opacity-100">{config.subnombre}</p>
+                <p className="opacity-100">{config.direccion}</p>
               </div>
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-widest mb-3 opacity-90">Horarios</h3>
-                <ul className="space-y-2 opacity-90">
+                <h3 className="text-xs font-bold uppercase tracking-widest mb-3 opacity-100">Horarios</h3>
+                <ul className="space-y-2 opacity-100">
                   {config.horarios.map((h, i) => (
                     <li key={i}>
                       <span className="font-semibold">{h.dia}</span> · {h.hora}
@@ -806,7 +820,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
                 </ul>
               </div>
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-widest mb-3 opacity-90">Enlaces</h3>
+                <h3 className="text-xs font-bold uppercase tracking-widest mb-3 opacity-100">Enlaces</h3>
                 <ul className="space-y-2">
                   {NAV_LINKS_PIE.map((l) => (
                     <li key={l.href}>
@@ -827,7 +841,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
               </div>
             </div>
 
-            <div className="max-w-6xl mx-auto mt-10 pt-6 border-t border-white/20 flex flex-col sm:flex-row justify-between gap-3 text-xs opacity-85">
+            <div className="max-w-6xl mx-auto mt-10 pt-6 border-t border-white/20 flex flex-col sm:flex-row justify-between gap-3 text-xs opacity-100">
               <span>© {new Date().getFullYear()} {config.nombreComunidad}</span>
               <span>
                 Mapa ©{" "}

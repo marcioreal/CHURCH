@@ -145,7 +145,7 @@ export function NumberedScheduleCard({
     <div style={estiloTarjeta} className={`${claseEsquinas} border p-6 space-y-3`}>
       <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider">
         <span style={{ color: paleta.secundario }}>
-          0{index + 1} · {dia}
+          {dia}
         </span>
         <span style={{ color: paleta.acento }}>{hora}</span>
       </div>
