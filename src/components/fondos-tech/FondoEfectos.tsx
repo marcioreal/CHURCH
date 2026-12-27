@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useRef } from "react";
 import styles from "./FondoEfectos.module.css";
 
 export type EfectoFondo =
@@ -34,156 +33,52 @@ export const CONFIG_EFECTO: ConfigEfecto = {
   mostrarCursor: true,
 };
 
-type ControlNumerico = {
-  k: "densidad" | "velocidad" | "interactividad" | "brillo";
-  label: string;
-  min: number;
-  max: number;
-  step: number;
-};
-
-const CONTROLES: ControlNumerico[] = [
-  { k: "densidad", label: "Densidad", min: 0.35, max: 2.2, step: 0.05 },
-  { k: "velocidad", label: "Velocidad", min: 0, max: 2, step: 0.05 },
-  { k: "interactividad", label: "Respuesta al cursor", min: 0, max: 1, step: 0.05 },
-  { k: "brillo", label: "Brillo", min: 0, max: 1, step: 0.05 },
-];
-
-const HEX = /^#[0-9a-f]{6}$/i;
-/** El selector de color solo acepta #rrggbb; otros formatos muestran el valor de respaldo. */
-const hexOrDefault = (v: string, respaldo: string) => (HEX.test(v) ? v : respaldo);
-
 type Props = {
   efecto: EfectoFondo;
   config?: Partial<ConfigEfecto>;
   className?: string;
-  /** En true, el efecto ocupa todo el contenedor padre con position: relative. */
-  relleno?: boolean;
-  /** Desactiva la interacción con el puntero. */
-  estatico?: boolean;
-  /** Muestra el botón "Parámetros del fondo" con los controles editables. */
-  editable?: boolean;
-  /** Con editable, guarda los cambios del panel en localStorage bajo esta clave. */
-  storageKey?: string;
-  /** Se llama (tras 600 ms sin cambios) cuando el panel modifica la configuración. */
-  onCambio?: (valor: { config: ConfigEfecto }) => void;
 };
 
-type Punto = {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  r: number;
-  phase: number;
-};
+type Punto = { x: number; y: number; vx: number; vy: number; r: number; phase: number };
 
 const TAU = Math.PI * 2;
-const clamp = (v: number, min: number, max: number) =>
-  Math.max(min, Math.min(max, v));
+const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
+const random = (min: number, max: number) => min + Math.random() * (max - min);
 
-function random(min: number, max: number) {
-  return min + Math.random() * (max - min);
-}
-
-export default function FondoEfectos({
-  efecto,
-  config: configProp,
-  className,
-  relleno = false,
-  estatico = false,
-  editable = false,
-  storageKey,
-  onCambio,
-}: Props) {
+export default function FondoEfectos({ efecto, config: configProp, className }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const [ajustes, setAjustes] = useState<Partial<ConfigEfecto>>({});
-  const [cargado, setCargado] = useState(false);
-  const [abierto, setAbierto] = useState(false);
-  const [enVista, setEnVista] = useState(false);
-
-  // Orden de prioridad: valores por defecto < props de la sección < cambios del panel.
-  const config: ConfigEfecto = { ...CONFIG_EFECTO, ...configProp, ...ajustes };
+  // Las props se leen en cada cuadro desde esta referencia: cambiar un parámetro no reinicia la animación.
+  const config: ConfigEfecto = { ...CONFIG_EFECTO, ...configProp };
   const configRef = useRef(config);
   configRef.current = config;
 
-  const onCambioRef = useRef(onCambio);
-  onCambioRef.current = onCambio;
-  const ultimoEmitido = useRef("");
-
-  // Recupera los cambios guardados (solo en modo editable con storageKey).
-  useEffect(() => {
-    if (editable && storageKey) {
-      try {
-        const raw = localStorage.getItem(storageKey);
-        if (raw) setAjustes(JSON.parse(raw));
-      } catch {}
-    }
-    setCargado(true);
-  }, [editable, storageKey]);
-
-  // Guarda y avisa los cambios del panel, esperando 600 ms sin nuevos cambios.
-  useEffect(() => {
-    if (!cargado) return;
-    const json = JSON.stringify(ajustes);
-    if (ultimoEmitido.current === "") {
-      ultimoEmitido.current = json;
-      return;
-    }
-    if (json === ultimoEmitido.current) return;
-    if (editable && storageKey) {
-      try { localStorage.setItem(storageKey, json); } catch {}
-    }
-    const id = window.setTimeout(() => {
-      ultimoEmitido.current = json;
-      onCambioRef.current?.({ config: configRef.current });
-    }, 600);
-    return () => window.clearTimeout(id);
-  }, [ajustes, cargado, editable, storageKey]);
-
-  // El panel solo aparece mientras la sección está a la vista.
-  useEffect(() => {
-    const host = hostRef.current;
-    if (!host) return;
-    const io = new IntersectionObserver(([en]) => setEnVista(en.isIntersecting));
-    io.observe(host);
-    return () => io.disconnect();
-  }, []);
-
-  // Motor del efecto. Se reconstruye al cambiar el tipo, el modo estático o la
-  // densidad, porque esos valores determinan cuántos puntos se generan.
-  // El resto de parámetros se leen en cada cuadro desde configRef.
+  // La densidad decide cuántos puntos se generan, así que el motor se reconstruye al cambiarla.
   const densidad = config.densidad;
+
   useEffect(() => {
     const canvas = canvasRef.current;
     const host = hostRef.current;
     const ctx = canvas?.getContext("2d", { alpha: true });
     if (!canvas || !host || !ctx) return;
 
-    const reduceMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let width = 0;
     let height = 0;
-    let dpr = 1;
     let raf = 0;
     let last = 0;
+    let time = 0;
     let visible = true;
     let points: Punto[] = [];
     let columns: number[] = [];
-    let pointer = { x: -1000, y: -1000, active: false };
-    let time = 0;
+    const pointer = { x: -1000, y: -1000, active: false };
 
     const cfg = () => configRef.current;
-    const density = () => clamp(cfg().densidad, 0.35, 2.2);
 
     const makePoints = () => {
-      const count = Math.round(
-        clamp((width * height) / 11500 * density(), 28, 190)
-      );
+      const count = Math.round(clamp((width * height) / 11500 * clamp(cfg().densidad, 0.35, 2.2), 28, 190));
       points = Array.from({ length: count }, () => ({
         x: random(0, width),
         y: random(0, height),
@@ -192,15 +87,14 @@ export default function FondoEfectos({
         r: random(0.7, 2.1),
         phase: random(0, TAU),
       }));
-      const colCount = Math.max(1, Math.ceil(width / 18));
-      columns = Array.from({ length: colCount }, () => random(-height, 0));
+      columns = Array.from({ length: Math.max(1, Math.ceil(width / 18)) }, () => random(-height, 0));
     };
 
     const resize = () => {
       const rect = host.getBoundingClientRect();
       width = Math.max(1, rect.width);
       height = Math.max(1, rect.height);
-      dpr = Math.min(window.devicePixelRatio || 1, 1.7);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.7);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       canvas.style.width = `${width}px`;
@@ -210,14 +104,40 @@ export default function FondoEfectos({
       if (reduceMotion) draw(0);
     };
 
-    const clear = () => {
-      ctx.clearRect(0, 0, width, height);
+    // Dibuja las líneas entre puntos cercanos. Lo usan partículas y constelación.
+    const dibujarConexiones = (reach: number, opacidad: number, grosor: number) => {
+      const c = cfg();
+      ctx.lineWidth = grosor;
+      ctx.strokeStyle = c.color;
+      for (let i = 0; i < points.length; i++) {
+        for (let j = i + 1; j < points.length; j++) {
+          const a = points[i], b = points[j];
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < reach) {
+            ctx.globalAlpha = (1 - d / reach) * opacidad * c.brillo;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+        }
+      }
+    };
+
+    // Empuja un punto alejándolo del cursor, con fuerza proporcional a la cercanía.
+    const empujarDesdeCursor = (p: Punto, radio: number, fuerza: number, dt: number) => {
+      const dx = p.x - pointer.x, dy = p.y - pointer.y;
+      const d = Math.hypot(dx, dy) || 1;
+      if (d < radio) {
+        const f = (1 - d / radio) * fuerza;
+        p.x += (dx / d) * f * dt;
+        p.y += (dy / d) * f * dt;
+      }
     };
 
     const drawParticles = (dt: number) => {
       const c = cfg();
       const speed = c.velocidad * (reduceMotion ? 0 : 1);
-      const reach = 125;
       for (const p of points) {
         p.x += p.vx * speed * dt;
         p.y += p.vy * speed * dt;
@@ -225,60 +145,29 @@ export default function FondoEfectos({
         if (p.x > width + 8) p.x = -8;
         if (p.y < -8) p.y = height + 8;
         if (p.y > height + 8) p.y = -8;
+        if (pointer.active) empujarDesdeCursor(p, 145, c.interactividad * 0.75, dt);
 
-        if (pointer.active && !estatico) {
-          const dx = p.x - pointer.x;
-          const dy = p.y - pointer.y;
-          const d = Math.hypot(dx, dy) || 1;
-          if (d < 145) {
-            const force = (1 - d / 145) * c.interactividad * 0.75;
-            p.x += (dx / d) * force * dt;
-            p.y += (dy / d) * force * dt;
-          }
-        }
-
-        const pulse = 0.72 + Math.sin(time * 0.0012 + p.phase) * 0.2;
-        ctx.globalAlpha = pulse * c.brillo;
+        ctx.globalAlpha = (0.72 + Math.sin(time * 0.0012 + p.phase) * 0.2) * c.brillo;
         ctx.fillStyle = c.color;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, TAU);
         ctx.fill();
       }
-
-      ctx.lineWidth = 0.7;
-      for (let i = 0; i < points.length; i++) {
-        for (let j = i + 1; j < points.length; j++) {
-          const a = points[i], b = points[j];
-          const d = Math.hypot(a.x - b.x, a.y - b.y);
-          if (d < reach) {
-            ctx.globalAlpha = (1 - d / reach) * 0.23 * c.brillo;
-            ctx.strokeStyle = c.color;
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(b.x, b.y);
-            ctx.stroke();
-          }
-        }
-      }
+      dibujarConexiones(125, 0.23, 0.7);
       ctx.globalAlpha = 1;
     };
 
     const drawConstellation = (dt: number) => {
       const c = cfg();
       const speed = reduceMotion ? 0 : c.velocidad;
-      const reach = 175;
       points.forEach((p, i) => {
         p.x += p.vx * speed * dt * 0.7;
         p.y += p.vy * speed * dt * 0.7;
         if (p.x < 0 || p.x > width) p.vx *= -1;
         if (p.y < 0 || p.y > height) p.vy *= -1;
-        if (pointer.active && !estatico) {
-          const dx = pointer.x - p.x, dy = pointer.y - p.y;
-          const d = Math.hypot(dx, dy);
-          if (d < 190) {
-            p.x += dx * 0.0007 * c.interactividad * dt;
-            p.y += dy * 0.0007 * c.interactividad * dt;
-          }
+        if (pointer.active && Math.hypot(pointer.x - p.x, pointer.y - p.y) < 190) {
+          p.x += (pointer.x - p.x) * 0.0007 * c.interactividad * dt;
+          p.y += (pointer.y - p.y) * 0.0007 * c.interactividad * dt;
         }
         ctx.globalAlpha = (0.35 + Math.sin(time * 0.001 + p.phase) * 0.18) * c.brillo;
         ctx.fillStyle = i % 5 === 0 ? c.colorSecundario : c.color;
@@ -286,43 +175,22 @@ export default function FondoEfectos({
         ctx.arc(p.x, p.y, p.r + 0.25, 0, TAU);
         ctx.fill();
       });
-
-      for (let i = 0; i < points.length; i++) {
-        for (let j = i + 1; j < points.length; j++) {
-          const a = points[i], b = points[j];
-          const d = Math.hypot(a.x - b.x, a.y - b.y);
-          if (d < reach) {
-            ctx.globalAlpha = (1 - d / reach) * 0.38 * c.brillo;
-            ctx.strokeStyle = c.color;
-            ctx.lineWidth = 0.65;
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(b.x, b.y);
-            ctx.stroke();
-          }
-        }
-      }
+      dibujarConexiones(175, 0.38, 0.65);
       ctx.globalAlpha = 1;
     };
 
     const drawMatrix = (dt: number) => {
       const c = cfg();
-      const fontSize = 12;
-      ctx.font = `${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+      ctx.font = "12px ui-monospace, SFMono-Regular, Menlo, monospace";
       ctx.textBaseline = "top";
       const chars = "01アイウエオカキクケコ<>/{}[]";
       const step = 18;
       const cols = Math.ceil(width / step);
-      if (columns.length !== cols) {
-        columns = Array.from({ length: cols }, () => random(-height, 0));
-      }
+      if (columns.length !== cols) columns = Array.from({ length: cols }, () => random(-height, 0));
       for (let i = 0; i < cols; i++) {
-        const x = i * step;
-        const y = columns[i];
-        const ch = chars[Math.floor(random(0, chars.length))];
         ctx.globalAlpha = random(0.16, 0.5) * c.brillo;
         ctx.fillStyle = i % 7 === 0 ? c.colorSecundario : c.color;
-        ctx.fillText(ch, x, y);
+        ctx.fillText(chars[Math.floor(random(0, chars.length))], i * step, columns[i]);
         if (!reduceMotion) columns[i] += (0.65 + (i % 4) * 0.18) * c.velocidad * dt;
         if (columns[i] > height + random(20, 180)) columns[i] = random(-220, -20);
       }
@@ -347,10 +215,8 @@ export default function FondoEfectos({
         ctx.lineWidth = row % 3 === 0 ? 1.1 : 0.7;
         ctx.stroke();
       }
-      ctx.globalAlpha = 1;
 
-      // Destello suave que sigue al cursor. Se usa globalAlpha en vez de añadir
-      // alfa hexadecimal al color: así funcionan también rgb(), nombres CSS o #rgb.
+      // Destello suave que sigue al cursor. globalAlpha en vez de alfa hex: funciona con cualquier color CSS.
       const gx = pointer.active ? pointer.x : width * 0.5;
       const gy = pointer.active ? pointer.y : height * 0.5;
       const gradient = ctx.createRadialGradient(gx, gy, 0, gx, gy, Math.max(width, height) * 0.45);
@@ -364,28 +230,28 @@ export default function FondoEfectos({
 
     const drawOrbital = () => {
       const c = cfg();
-      const cx = width * 0.5;
-      const cy = height * 0.5;
       const radius = Math.min(width, height) * 0.27;
       const count = 5;
       ctx.save();
-      ctx.translate(cx, cy);
+      ctx.translate(width * 0.5, height * 0.5);
       for (let i = 0; i < count; i++) {
+        const rx = radius * (0.7 + i * 0.12);
+        const ry = radius * (0.22 + i * 0.035);
         const angle = (i / count) * Math.PI + time * 0.00016 * c.velocidad * (i % 2 ? -1 : 1);
+        const color = i % 2 ? c.colorSecundario : c.color;
         ctx.save();
         ctx.rotate(angle);
         ctx.beginPath();
-        ctx.ellipse(0, 0, radius * (0.7 + i * 0.12), radius * (0.22 + i * 0.035), 0, 0, TAU);
-        ctx.strokeStyle = i % 2 ? c.colorSecundario : c.color;
+        ctx.ellipse(0, 0, rx, ry, 0, 0, TAU);
+        ctx.strokeStyle = color;
         ctx.globalAlpha = 0.16 * c.brillo;
         ctx.lineWidth = 0.8;
         ctx.stroke();
-        const px = Math.cos(time * 0.0007 * c.velocidad + i * 1.3) * radius * (0.7 + i * 0.12);
-        const py = Math.sin(time * 0.0007 * c.velocidad + i * 1.3) * radius * (0.22 + i * 0.035);
+        const t = time * 0.0007 * c.velocidad + i * 1.3;
         ctx.globalAlpha = 0.85 * c.brillo;
-        ctx.fillStyle = i % 2 ? c.colorSecundario : c.color;
+        ctx.fillStyle = color;
         ctx.beginPath();
-        ctx.arc(px, py, 2.2 + (i % 2), 0, TAU);
+        ctx.arc(Math.cos(t) * rx, Math.sin(t) * ry, 2.2 + (i % 2), 0, TAU);
         ctx.fill();
         ctx.restore();
       }
@@ -402,25 +268,22 @@ export default function FondoEfectos({
 
     const drawDigitalText = () => {
       const c = cfg();
-      const words = (c.texto || "DIGITAL EXPERIENCE").trim();
       const fontSize = clamp(Math.min(width * 0.075, height * 0.18), 24, 92);
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.font = `600 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
       ctx.globalAlpha = 0.075 * c.brillo;
       ctx.fillStyle = c.color;
-      ctx.fillText(words.toUpperCase(), width / 2, height / 2, width * 0.88);
-      ctx.globalAlpha = 1;
+      ctx.fillText((c.texto || "DIGITAL EXPERIENCE").trim().toUpperCase(), width / 2, height / 2, width * 0.88);
 
       const grid = 34;
       ctx.lineWidth = 0.55;
+      ctx.strokeStyle = c.color;
+      ctx.globalAlpha = 0.08 * c.brillo;
       for (let x = 0; x < width; x += grid) {
-        ctx.globalAlpha = 0.08 * c.brillo;
-        ctx.strokeStyle = c.color;
         ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
       }
       for (let y = 0; y < height; y += grid) {
-        ctx.globalAlpha = 0.08 * c.brillo;
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
       }
 
@@ -442,7 +305,7 @@ export default function FondoEfectos({
     };
 
     const draw = (dt: number) => {
-      clear();
+      ctx.clearRect(0, 0, width, height);
       switch (efecto) {
         case "particulas": drawParticles(dt); break;
         case "constelacion": drawConstellation(dt); break;
@@ -460,7 +323,6 @@ export default function FondoEfectos({
       time = now;
       draw(dt);
     };
-
     const start = () => {
       if (!raf && visible && !reduceMotion) {
         last = 0;
@@ -472,15 +334,13 @@ export default function FondoEfectos({
       raf = 0;
     };
 
-    // Se escucha en window: la capa del efecto tiene pointer-events: none,
-    // así que no recibiría ningún evento del puntero.
+    // Se escucha en window: la capa tiene pointer-events: none y no recibiría el puntero.
     const onPointer = (event: PointerEvent) => {
       const rect = host.getBoundingClientRect();
       const dentro =
         event.clientX >= rect.left && event.clientX <= rect.right &&
         event.clientY >= rect.top && event.clientY <= rect.bottom;
-      const enPanel = (event.target as Element | null)?.closest?.("[data-panel]");
-      if (!dentro || enPanel || estatico || !cfg().mostrarCursor || event.pointerType === "touch") {
+      if (!dentro || !cfg().mostrarCursor || event.pointerType === "touch") {
         pointer.active = false;
         return;
       }
@@ -512,101 +372,13 @@ export default function FondoEfectos({
       document.documentElement.removeEventListener("pointerleave", onLeave);
       window.removeEventListener("blur", onLeave);
     };
-    // "densidad" no se usa dentro: está en la lista para reconstruir los puntos al cambiarla.
+    // "densidad" no se usa dentro del efecto: está para reconstruir los puntos al cambiarla.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [efecto, estatico, densidad]);
-
-  const cambiar = <K extends keyof ConfigEfecto>(k: K, v: ConfigEfecto[K]) =>
-    setAjustes((a) => ({ ...a, [k]: v }));
-
-  const restablecer = () => setAjustes({});
+  }, [efecto, densidad]);
 
   return (
-    <>
-      <div
-        ref={hostRef}
-        className={`${styles.layer} ${relleno ? styles.fill : ""} ${className ?? ""}`}
-        aria-hidden="true"
-      >
-        <canvas ref={canvasRef} className={styles.canvas} />
-      </div>
-
-      {editable && cargado && enVista && createPortal(
-        <div className={styles.panelWrap} data-panel>
-          <button
-            type="button"
-            className={styles.boton}
-            aria-expanded={abierto}
-            onClick={() => setAbierto((v) => !v)}
-          >
-            Parámetros del fondo <span aria-hidden="true">{abierto ? "▴" : "▾"}</span>
-          </button>
-          {abierto && (
-            <div className={styles.panel}>
-              {efecto === "texto-digital" && (
-                <label className={styles.campo}>
-                  <span>Texto</span>
-                  <textarea
-                    rows={3}
-                    value={config.texto}
-                    onChange={(e) => cambiar("texto", e.target.value)}
-                  />
-                </label>
-              )}
-              {CONTROLES.map((c) => (
-                <label key={c.k} className={styles.campo}>
-                  <span>
-                    {c.label}
-                    <output>{config[c.k].toFixed(2)}</output>
-                  </span>
-                  <input
-                    type="range"
-                    min={c.min}
-                    max={c.max}
-                    step={c.step}
-                    value={config[c.k]}
-                    onChange={(e) => cambiar(c.k, Number(e.target.value))}
-                  />
-                </label>
-              ))}
-              <label className={styles.campo}>
-                <span>Color principal</span>
-                <input
-                  type="color"
-                  value={hexOrDefault(config.color, CONFIG_EFECTO.color)}
-                  onChange={(e) => cambiar("color", e.target.value)}
-                />
-              </label>
-              <label className={styles.campo}>
-                <span>Color de acento</span>
-                <input
-                  type="color"
-                  value={hexOrDefault(config.colorSecundario, CONFIG_EFECTO.colorSecundario)}
-                  onChange={(e) => cambiar("colorSecundario", e.target.value)}
-                />
-              </label>
-              <label className={styles.check}>
-                <input
-                  type="checkbox"
-                  checked={config.mostrarCursor}
-                  onChange={(e) => cambiar("mostrarCursor", e.target.checked)}
-                />
-                Responder al cursor
-              </label>
-              <div className={styles.acciones}>
-                <button type="button" onClick={restablecer}>Restablecer</button>
-                <button
-                  type="button"
-                  onClick={() => navigator.clipboard?.writeText(JSON.stringify(config, null, 2))}
-                >
-                  Copiar configuración
-                </button>
-              </div>
-            </div>
-          )}
-        </div>,
-        document.body
-      )}
-    </>
+    <div ref={hostRef} className={`${styles.capa} ${className ?? ""}`} aria-hidden="true">
+      <canvas ref={canvasRef} className={styles.canvas} />
+    </div>
   );
 }
