@@ -136,6 +136,11 @@ export function MapaMarca({
           style: estiloMarca(base, paleta),
           center: [cLng, cLat],
           zoom: 15,
+          // Sin zoom con la rueda ni inclinación: el zoom sigue con los botones y con el gesto de pellizco.
+          scrollZoom: false,
+          dragRotate: false,
+          pitchWithRotate: false,
+          touchPitch: false,
           attributionControl: { compact: false },
         });
         m.addControl(new NavigationControl({ showCompass: false }), "top-right");
