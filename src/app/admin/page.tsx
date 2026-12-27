@@ -48,6 +48,7 @@ import {
   obtenerPaletaActiva,
   obtenerPlantillaBase,
   TipoFondoHero,
+  CapaHero,
 } from "@/data/comunidadData";
 import type { NoticiaEventoItem } from "@/data/comunidadData";
 import { TipoAnimacionHero } from "@/components/HeroCanvasAnimation";
@@ -106,6 +107,100 @@ export default function AdminPage() {
     estiloMarquee?: EstiloMarqueeExt;
   };
   const paleta = obtenerPaletaActiva(estudio.paletaId);
+
+  // Lee una imagen y la reduce a 1600px conservando la transparencia (PNG).
+  function leerPngReducido(archivo: File): Promise<string> {
+    return new Promise((resolver, rechazar) => {
+      const lector = new FileReader();
+      lector.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const escala = Math.min(1, 1600 / img.width);
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * escala);
+          canvas.height = Math.round(img.height * escala);
+          canvas.getContext("2d")?.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolver(canvas.toDataURL("image/png"));
+        };
+        img.onerror = () => rechazar(new Error("imagen no válida"));
+        img.src = String(lector.result);
+      };
+      lector.readAsDataURL(archivo);
+    });
+  }
+
+  function agregarCapaHero(e: React.ChangeEvent<HTMLInputElement>) {
+    const archivo = e.target.files?.[0];
+    e.target.value = "";
+    if (!archivo) return;
+    const actuales = estudio.heroCapas || [];
+    if (actuales.length >= 8) {
+      setMensajeHero("Puedes tener hasta 8 capas.");
+      return;
+    }
+    const guardar = (url: string) => {
+      actualizarEstudio({ heroCapas: [...actuales, { id: crypto.randomUUID(), imagen: url, profundidad: 40, ancho: 40, posX: 50, posY: 50 }] });
+      setMensajeHero("Capa agregada. Recuerda guardar los cambios.");
+    };
+    setMensajeHero("Subiendo capa...");
+    // En local se guarda como archivo; en producción (o si falla) queda dentro de la configuración.
+    const datos = new FormData();
+    datos.append("archivo", archivo);
+    fetch("/api/subir", { method: "POST", body: datos })
+      .then((r) => r.json())
+      .then((res) => (res.ok ? guardar(res.url) : leerPngReducido(archivo).then(guardar)))
+      .catch(() => leerPngReducido(archivo).then(guardar).catch(() => setMensajeHero("No se pudo leer la imagen.")));
+  }
+
+  function editorCapasHero() {
+    const capas = estudio.heroCapas || [];
+    const cambiarCapa = (id: string, patch: Partial<CapaHero>) =>
+      actualizarEstudio({ heroCapas: capas.map((c) => (c.id === id ? { ...c, ...patch } : c)) });
+    const moverCapa = (i: number, dir: -1 | 1) => {
+      const j = i + dir;
+      if (j < 0 || j >= capas.length) return;
+      const copia = [...capas];
+      [copia[i], copia[j]] = [copia[j], copia[i]];
+      actualizarEstudio({ heroCapas: copia });
+    };
+    const quitarCapa = (id: string) => actualizarEstudio({ heroCapas: capas.filter((c) => c.id !== id) });
+    const rango = (etiqueta: string, valor: number, onChange: (v: number) => void, min = 0, max = 100) => (
+      <label className="block text-[11px] font-bold">
+        {etiqueta}: {Math.round(valor)}
+        <input type="range" min={min} max={max} value={valor} onChange={(e) => onChange(Number(e.target.value))} className="w-full" />
+      </label>
+    );
+    return (
+      <div className="space-y-3 p-4 rounded-2xl border bg-slate-50/70">
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <p className="text-xs font-bold">Capas con profundidad ({capas.length}/8). Usa PNG con fondo transparente; de 2 a 4 capas se ven mejor.</p>
+          <label className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1.5">
+            <Upload className="w-3.5 h-3.5" /> Agregar capa PNG
+            <input type="file" accept="image/png,image/webp" onChange={agregarCapaHero} className="hidden" />
+          </label>
+        </div>
+        {rango("Intensidad del movimiento", estudio.heroCapasIntensidad ?? 50, (v) => actualizarEstudio({ heroCapasIntensidad: v }))}
+        {capas.map((c, i) => (
+          <div key={c.id} className="grid sm:grid-cols-[88px_1fr] gap-3 p-3 rounded-xl border bg-white">
+            <img src={c.imagen} alt="" className="w-[88px] h-[88px] object-contain rounded-lg" />
+            <div className="space-y-2">
+              <div className="grid sm:grid-cols-2 gap-x-4 gap-y-1">
+                {rango("Profundidad", c.profundidad, (v) => cambiarCapa(c.id, { profundidad: v }))}
+                {rango("Ancho (%)", c.ancho, (v) => cambiarCapa(c.id, { ancho: v }), 5, 100)}
+                {rango("Posición horizontal", c.posX, (v) => cambiarCapa(c.id, { posX: v }))}
+                {rango("Posición vertical", c.posY, (v) => cambiarCapa(c.id, { posY: v }))}
+              </div>
+              <div className="flex gap-2">
+                <button type="button" onClick={() => moverCapa(i, -1)} disabled={i === 0} className="px-3 py-1.5 rounded-lg border text-xs font-bold cursor-pointer disabled:opacity-40">Subir capa</button>
+                <button type="button" onClick={() => moverCapa(i, 1)} disabled={i === capas.length - 1} className="px-3 py-1.5 rounded-lg border text-xs font-bold cursor-pointer disabled:opacity-40">Bajar capa</button>
+                <button type="button" onClick={() => quitarCapa(c.id)} className="px-3 py-1.5 rounded-lg border text-rose-600 text-xs font-bold cursor-pointer">Quitar</button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
 
   function subirFotoHero(e: React.ChangeEvent<HTMLInputElement>) {
     const archivo = e.target.files?.[0];
@@ -429,6 +524,15 @@ export default function AdminPage() {
                 <input type="text" value={config.heroHighlight.join(", ")} onChange={(e) => setConfig({ ...config, heroHighlight: e.target.value.split(",").map((w) => w.trim()).filter(Boolean) })} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
               </div>
               <div>
+                <label className="block text-xs font-bold mb-1">Color de las palabras rotatorias</label>
+                <div className="flex items-center gap-2">
+                  <input type="color" value={config.heroPalabraColor || paleta.secundario} onChange={(e) => setConfig({ ...config, heroPalabraColor: e.target.value })} className="h-10 w-14 rounded-lg border border-slate-300 cursor-pointer" aria-label="Color de las palabras rotatorias" />
+                  <button type="button" onClick={() => setConfig({ ...config, heroPalabraColor: "#FFFFFF" })} className="px-3 py-2 rounded-lg border text-xs font-bold">Blanco</button>
+                  <button type="button" onClick={() => setConfig({ ...config, heroPalabraColor: "#0F172A" })} className="px-3 py-2 rounded-lg border text-xs font-bold">Oscuro</button>
+                  <button type="button" onClick={() => setConfig({ ...config, heroPalabraColor: "" })} className="px-3 py-2 rounded-lg border text-xs font-bold">{config.heroPalabraColor ? "Paleta" : "Paleta ✓"}</button>
+                </div>
+              </div>
+              <div>
                 <label className="block text-xs font-bold mb-1">Dirección</label>
                 <input type="text" value={config.direccion} onChange={(e) => setConfig({ ...config, direccion: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
                 <div className="grid grid-cols-2 gap-2 mt-2">
@@ -505,6 +609,7 @@ export default function AdminPage() {
                     [
                       ["canvas", "Foto o video"],
                       ["efecto-tecnologico", "Fondo de nodos animado"],
+                      ["capas-profundidad", "Capas PNG con profundidad 3D"],
                     ] as const
                   ).map(([id, titulo]) => (
                     <label key={id} className={`cursor-pointer rounded-xl border p-3 text-xs font-bold flex items-center gap-2 ${(estudio.fondoHeroTipo || "canvas") === id ? "border-slate-900 bg-slate-50" : "border-slate-300"}`}>
@@ -513,6 +618,7 @@ export default function AdminPage() {
                     </label>
                   ))}
                 </div>
+                {estudio.fondoHeroTipo === "capas-profundidad" && editorCapasHero()}
                 {estudio.fondoHeroTipo === "efecto-tecnologico" && (
                   <ControlesEfecto efecto={normalizarEfecto(estudio.heroEfecto)} configuracion={estudio.heroConfigEfecto} base={{ color: paleta.secundario, colorSecundario: paleta.acento }} textoPorDefecto={config.heroHighlight.join(" | ")} onEfecto={(v) => actualizarEstudio({ heroEfecto: v })} onConfig={(v) => actualizarEstudio({ heroConfigEfecto: v })} />
                 )}

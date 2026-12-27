@@ -52,6 +52,7 @@ import type { ExtConfig } from "@/data/tipos-estudio";
 import { obtenerEmbedUrl, KineticCounter, WordToken, ScrubVerse, EditorialSectionHeader, DetalleModal } from "@/components/portada/piezas";
 import { HeroCarrusel } from "@/components/portada/HeroCarrusel";
 import CargaCruz from "@/components/portada/CargaCruz";
+import { HeroCapasProfundidad } from "@/components/portada/HeroCapasProfundidad";
 import { MapaMarca } from "@/components/portada/MapaMarca";
 
 const NAV_LINKS_PIE = [
@@ -672,6 +673,10 @@ export default function Portada({ inicial }: { inicial: string | null }) {
             </div>
           )}
 
+          {fondoHeroTipo === "capas-profundidad" && (estudio.heroCapas || []).length > 0 && (
+            <HeroCapasProfundidad capas={estudio.heroCapas || []} intensidad={estudio.heroCapasIntensidad ?? 50} />
+          )}
+
           {estudio.animacionHero !== "ninguna" && (
             <div className="absolute inset-0 z-[1] pointer-events-none">
               <HeroCanvasAnimation tipo={estudio.animacionHero} colorPrincipal={paleta.secundario || "#D4AF37"} />
@@ -684,7 +689,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
             </span>
             <h1 style={{ fontFamily: fuenteDisplay }} className="text-4xl sm:text-6xl lg:text-7xl font-medium tracking-tight leading-[1.06]">
               {config.heroTitulo}{" "}
-              {config.heroHighlight.length > 0 && <StaggerWordRotator palabras={config.heroHighlight} colorAcento={paleta.secundario} />}
+              {config.heroHighlight.length > 0 && <StaggerWordRotator palabras={config.heroHighlight} colorAcento={config.heroPalabraColor?.trim() || paleta.secundario} />}
             </h1>
             <p className={`text-base sm:text-xl max-w-2xl ${claseHeroBajada} opacity-90 leading-relaxed`}>{config.heroBajada}</p>
             <div className={`flex flex-wrap items-center ${claseHeroBotones} gap-3 pt-2`}>
