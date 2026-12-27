@@ -55,7 +55,8 @@ import type { EstiloMarqueeExt } from "@/components/IctefEffects";
 import type { ModoFondoSeccion } from "@/components/SectionTransitionWrapper";
 import { JUEGOS_PORTADA, JUEGOS_TIPOGRAFIA, OPCIONES_FUENTE_ROL } from "@/data/tipografia";
 import type { ExtConfig } from "@/data/tipos-estudio";
-import { CONFIG_EFECTO, CONTROLES_NUMERICOS, EFECTOS_FONDO, normalizarEfecto, type ConfigEfecto, type EfectoFondo } from "@/components/fondos-tech/FondoEfectos";
+import { normalizarEfecto, type EfectoFondo } from "@/components/fondos-tech/FondoEfectos";
+import { ControlesEfecto } from "@/components/fondos-tech/ControlesEfecto";
 import { seccionesMesh } from "@/data/comunidadData";
 
 export default function AdminPage() {
@@ -437,8 +438,7 @@ export default function AdminPage() {
                   {(
                     [
                       ["canvas", "Foto o video"],
-                      ["imagen-texto-vivo", "Foto o video + texto vivo"],
-                      ["texto-vivo", "Solo texto vivo"],
+                      ["efecto-tecnologico", "Fondo de nodos animado"],
                     ] as const
                   ).map(([id, titulo]) => (
                     <label key={id} className={`cursor-pointer rounded-xl border p-3 text-xs font-bold flex items-center gap-2 ${(estudio.fondoHeroTipo || "canvas") === id ? "border-slate-900 bg-slate-50" : "border-slate-300"}`}>
@@ -447,6 +447,9 @@ export default function AdminPage() {
                     </label>
                   ))}
                 </div>
+                {estudio.fondoHeroTipo === "efecto-tecnologico" && (
+                  <ControlesEfecto efecto={normalizarEfecto(estudio.heroEfecto)} configuracion={estudio.heroConfigEfecto} base={{ color: paleta.secundario, colorSecundario: paleta.acento }} textoPorDefecto={config.heroHighlight.join(" | ")} onEfecto={(v) => actualizarEstudio({ heroEfecto: v })} onConfig={(v) => actualizarEstudio({ heroConfigEfecto: v })} />
+                )}
                 <div className="grid sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-bold mb-1">Tipo de medio</label>
@@ -971,44 +974,9 @@ export default function AdminPage() {
                       <button type="button" onClick={() => patchModulo({ colorTexto: undefined })} className="px-3 py-1.5 rounded-lg border bg-white cursor-pointer">Automático</button>
                     </div>
 
-                    {mod.fondoModo === "efecto-tecnologico" && (() => {
-                      const ajustes = { ...CONFIG_EFECTO, texto: config.heroHighlight.join(" | "), ...mod.configEfecto };
-                      const cambiarEfecto = (k: keyof ConfigEfecto, v: ConfigEfecto[keyof ConfigEfecto]) =>
-                        patchModulo({ configEfecto: { ...mod.configEfecto, [k]: v } });
-                      return (
-                        <div className="p-3 rounded-xl border bg-white space-y-3">
-                          <div className="flex flex-wrap items-center gap-3 text-xs font-bold">
-                            <select value={normalizarEfecto(mod.fondoEfecto)} onChange={(e) => patchModulo({ fondoEfecto: e.target.value as EfectoFondo })} className="px-3 py-2 rounded-xl border bg-white text-xs font-semibold">
-                              {EFECTOS_FONDO.map((ef) => <option key={ef.valor} value={ef.valor}>{ef.nombre}</option>)}
-                            </select>
-                            <label className="inline-flex items-center gap-2">
-                              Color principal
-                              <input type="color" value={ajustes.color} onChange={(e) => cambiarEfecto("color", e.target.value)} className="h-8 w-12 rounded-lg border cursor-pointer" />
-                            </label>
-                            <label className="inline-flex items-center gap-2">
-                              Acento
-                              <input type="color" value={ajustes.colorSecundario} onChange={(e) => cambiarEfecto("colorSecundario", e.target.value)} className="h-8 w-12 rounded-lg border cursor-pointer" />
-                            </label>
-                            <label className="inline-flex items-center gap-2">
-                              <input type="checkbox" checked={ajustes.mostrarCursor} onChange={(e) => cambiarEfecto("mostrarCursor", e.target.checked)} />
-                              Responder al cursor
-                            </label>
-                            <button type="button" onClick={() => patchModulo({ configEfecto: undefined })} className="px-3 py-1.5 rounded-lg border bg-white cursor-pointer">Restablecer</button>
-                          </div>
-                          {normalizarEfecto(mod.fondoEfecto) === "constelacion-palabras" && (
-                            <input type="text" value={ajustes.texto} onChange={(e) => cambiarEfecto("texto", e.target.value)} placeholder="Palabras separadas por |" className="w-full px-3 py-2 rounded-xl border bg-white text-xs" />
-                          )}
-                          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                            {CONTROLES_NUMERICOS.map((c) => (
-                              <label key={c.k} className="grid gap-1 text-xs font-bold">
-                                <span className="flex justify-between">{c.label} <output className="opacity-60">{ajustes[c.k].toFixed(2)}</output></span>
-                                <input type="range" min={c.min} max={c.max} step={c.step} value={ajustes[c.k]} onChange={(e) => cambiarEfecto(c.k, Number(e.target.value))} />
-                              </label>
-                            ))}
-                          </div>
-                        </div>
-                      );
-                    })()}
+                    {mod.fondoModo === "efecto-tecnologico" && (
+                      <ControlesEfecto efecto={normalizarEfecto(mod.fondoEfecto)} configuracion={mod.configEfecto} textoPorDefecto={config.heroHighlight.join(" | ")} onEfecto={(v) => patchModulo({ fondoEfecto: v })} onConfig={(v) => patchModulo({ configEfecto: v })} />
+                    )}
 
                     {(mod.fondoModo === "foto-estatica" || mod.fondoModo === "video-fondo") && (
                       <div className="grid sm:grid-cols-12 gap-3 items-center">

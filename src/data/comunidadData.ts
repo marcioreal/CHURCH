@@ -1,5 +1,4 @@
 import { TipoAnimacionHero } from "@/components/HeroCanvasAnimation";
-import type { ConfigTextoVivo } from "@/components/fondo-texto-vivo/FondoTextoVivo";
 import type { ModoFondoSeccion } from "@/components/SectionTransitionWrapper";
 import type { ConfigEfecto, EfectoFondo } from "@/components/fondos-tech/FondoEfectos";
 
@@ -11,7 +10,7 @@ export type TipoEfectos = "destellos" | "glow" | "neon" | "aurora" | "cristal-pr
 export type EstiloMarquee = "estatico" | "marquee-infinito";
 export type EstiloHeroTitular = "fijo" | "rotador-letras";
 export type ModuloPortadaId = "identidad" | "horarios" | "palabra" | "ministerios" | "noticias" | "contacto";
-export type TipoFondoHero = "canvas" | "texto-vivo" | "imagen-texto-vivo";
+export type TipoFondoHero = "canvas" | "efecto-tecnologico";
 export type EstiloNavbarTipo =
   | "editorial-pill"
   | "transparent-morph"
@@ -119,9 +118,8 @@ export interface EstudioVisualConfig {
   efectos: TipoEfectos;
   animacionHero: TipoAnimacionHero;
   fondoHeroTipo?: TipoFondoHero;
-  textoFondoVivo?: string;
-  configFondoVivo?: Partial<ConfigTextoVivo>;
-  mostrarPanelFondoVivo?: boolean;
+  heroEfecto?: EfectoFondo;
+  heroConfigEfecto?: Partial<ConfigEfecto>;
   estiloHeroTitular?: EstiloHeroTitular;
   estiloMarquee?: EstiloMarquee;
   estiloNavbar?: EstiloNavbarTipo;
@@ -254,6 +252,9 @@ export const ANIMACION_MODULO_DEFAULT: AnimacionModuloConfig = {
   hover: "elevar",
 };
 
+// Efectos de nodos válidos para el hero (el módulo de efectos es "use client", así que no se importa aquí).
+const EFECTOS_HERO: EfectoFondo[] = ["constelacion", "constelacion-orbita", "constelacion-lluvia", "constelacion-ondas", "constelacion-palabras"];
+
 export const ESTUDIO_VISUAL_DEFAULT: EstudioVisualConfig = {
   paletaId: "autumn-luxe",
   esquinas: "suaves",
@@ -261,22 +262,7 @@ export const ESTUDIO_VISUAL_DEFAULT: EstudioVisualConfig = {
   efectos: "ninguno",
   animacionHero: "cruz-particulas",
   fondoHeroTipo: "canvas",
-  textoFondoVivo:
-    "En el principio era el Verbo, y el Verbo era con Dios, y el Verbo era Dios. Este era en el principio con Dios. Todas las cosas por él fueron hechas, y sin él nada de lo que es hecho, fué hecho. En él estaba la vida, y la vida era la luz de los hombres. Y la luz en las tinieblas resplandece; mas las tinieblas no la comprendieron.",
-  configFondoVivo: {
-    radio: 0.28,
-    intensidad: 0.05,
-    suavidad: 0.84,
-    liberacion: 0.025,
-    palabrasPorGrupo: 4,
-    giro: 1,
-    movimiento: 30,
-    dispersion: 0.32,
-    variacionTamano: 1,
-    desenfoque: 0,
-    mostrarAnillo: true,
-  },
-  mostrarPanelFondoVivo: true,
+  heroEfecto: "constelacion",
   estiloHeroTitular: "rotador-letras",
   estiloMarquee: "marquee-infinito",
   estiloNavbar: "editorial-pill",
@@ -445,22 +431,8 @@ export function hidratarConfiguracion(raw: string | null): ConfiguracionComunida
       estudioVisual: {
         ...ESTUDIO_VISUAL_DEFAULT,
         ...ev,
-        fondoHeroTipo:
-          ev.fondoHeroTipo === "texto-vivo" || ev.fondoHeroTipo === "imagen-texto-vivo"
-            ? ev.fondoHeroTipo
-            : "canvas",
-        textoFondoVivo:
-          typeof ev.textoFondoVivo === "string"
-            ? ev.textoFondoVivo
-            : ESTUDIO_VISUAL_DEFAULT.textoFondoVivo,
-        configFondoVivo: {
-          ...ESTUDIO_VISUAL_DEFAULT.configFondoVivo,
-          ...(ev.configFondoVivo || {}),
-        },
-        mostrarPanelFondoVivo:
-          typeof ev.mostrarPanelFondoVivo === "boolean"
-            ? ev.mostrarPanelFondoVivo
-            : true,
+        fondoHeroTipo: ev.fondoHeroTipo === "efecto-tecnologico" ? "efecto-tecnologico" : "canvas",
+        heroEfecto: EFECTOS_HERO.includes(ev.heroEfecto as EfectoFondo) ? (ev.heroEfecto as EfectoFondo) : "constelacion",
         intensidadBloques: ev.intensidadBloques || "moderada",
         modulosPortada: modulosGuardados,
       },

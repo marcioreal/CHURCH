@@ -1,8 +1,0 @@
-.seccion {
-  position: relative; overflow: hidden; min-height: min(100svh, 760px);
-  background: var(--fondo-bg, #f0ede6); color: var(--fondo-tinta, #1d1c1a);
-}
-.media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-/* Capa suave para que el texto encima se lea sobre fotos y videos. */
-.velo { position: absolute; inset: 0; background: color-mix(in srgb, var(--fondo-bg, #f0ede6) 55%, transparent); }
-.contenido { position: relative; z-index: 1; min-height: inherit; display: flex; flex-direction: column; justify-content: center; }

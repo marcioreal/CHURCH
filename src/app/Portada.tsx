@@ -34,11 +34,7 @@ import {
   estiloMedioHero,
 } from "@/data/comunidadData";
 import HeroCanvasAnimation from "@/components/HeroCanvasAnimation";
-import FondoTextoVivo, {
-  CONFIG_INICIAL as CONFIG_TEXTO_VIVO_INICIAL,
-  TEXTO_INICIAL as TEXTO_VIVO_INICIAL,
-  type ConfigTextoVivo,
-} from "@/components/fondo-texto-vivo/FondoTextoVivo";
+import FondoEfectos, { normalizarEfecto } from "@/components/fondos-tech/FondoEfectos";
 import { InteractiveEffectCard } from "@/components/InteractiveEffectCard";
 import { BentoParallaxTile } from "@/components/BentoParallaxTile";
 import {
@@ -160,9 +156,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
     .filter(Boolean)
     .join("\n");
 
-  const fondoHeroTipo: TipoFondoHero = estudio.fondoHeroTipo || "texto-vivo";
-  const textoFondoVivo = estudio.textoFondoVivo || TEXTO_VIVO_INICIAL;
-  const configFondoVivo: ConfigTextoVivo = { ...CONFIG_TEXTO_VIVO_INICIAL, ...(estudio.configFondoVivo || {}) };
+  const fondoHeroTipo: TipoFondoHero = estudio.fondoHeroTipo || "canvas";
 
   const claseEsquinas =
     estudio.esquinas === "cuadradas"
@@ -644,7 +638,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
         />
 
         <header style={{ minHeight: `${alturaHeroVh}vh` }} className={`relative flex ${claseHeroV} overflow-hidden px-4 sm:px-8 py-20`}>
-          {fondoHeroTipo !== "texto-vivo" && (
+          {(
             <div className={`absolute inset-0 z-0 overflow-hidden${capa("fondo")}`}>
               {config.heroTipoMedio === "video" && config.heroImagen ? (
                 <video src={config.heroImagen} autoPlay muted loop playsInline style={estiloMedioHero(config)} className="w-full h-full object-cover" />
@@ -661,9 +655,9 @@ export default function Portada({ inicial }: { inicial: string | null }) {
 
           {meshPara("hero") && <div aria-hidden="true" style={{ backgroundImage: meshPara("hero") }} className={`absolute inset-0 z-0 pointer-events-none${capa("medio")}`} />}
 
-          {(fondoHeroTipo === "texto-vivo" || fondoHeroTipo === "imagen-texto-vivo") && (
-            <div className={`absolute inset-0 z-0 opacity-75 pointer-events-none${capa("frente")}`}>
-              <FondoTextoVivo texto={textoFondoVivo} config={configFondoVivo} />
+          {fondoHeroTipo === "efecto-tecnologico" && (
+            <div className={`absolute inset-0 z-[1] pointer-events-none${capa("frente")}`}>
+              <FondoEfectos efecto={normalizarEfecto(estudio.heroEfecto)} config={{ color: paleta.secundario, colorSecundario: paleta.acento, texto: config.heroHighlight.join(" | "), ...(estudio.heroConfigEfecto || {}) }} />
             </div>
           )}
 

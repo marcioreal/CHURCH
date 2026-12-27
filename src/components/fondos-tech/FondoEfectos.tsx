@@ -98,9 +98,14 @@ type Nodo = {
   base: number;
   tx: number;
   ty: number;
+  // Desplazamiento que provoca el cursor; se suma a la posición de cada variante.
+  ox: number;
+  oy: number;
 };
 
 const TAU = Math.PI * 2;
+// Distancia (px) a la que el cursor atrae a los nodos.
+const RADIO_CURSOR = 230;
 const CAMBIO_PALABRA_MS = 3500;
 const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
 const random = (min: number, max: number) => min + Math.random() * (max - min);
@@ -156,6 +161,8 @@ export default function FondoEfectos({ efecto, config: configProp, className }: 
         base: random(0.12, 0.88) * height,
         tx: 0,
         ty: 0,
+        ox: 0,
+        oy: 0,
       }));
       claveActiva = "";
     };
@@ -256,10 +263,20 @@ export default function FondoEfectos({ efecto, config: configProp, className }: 
             if (p.y < 0 || p.y > height) p.vy *= -1;
           }
         }
-        if (pointer.active && Math.hypot(pointer.x - p.x, pointer.y - p.y) < 190) {
-          p.x += (pointer.x - p.x) * 0.0007 * c.interactividad * dt;
-          p.y += (pointer.y - p.y) * 0.0007 * c.interactividad * dt;
+        // El cursor atrae el nodo como desplazamiento aparte: así funciona en todas las variantes.
+        const suave = Math.min(1, 0.12 * dt);
+        const x = p.x + p.ox, y = p.y + p.oy;
+        let gx = 0, gy = 0;
+        if (pointer.active) {
+          const d = Math.hypot(pointer.x - x, pointer.y - y);
+          if (d < RADIO_CURSOR) {
+            const fuerza = (1 - d / RADIO_CURSOR) * 0.8 * c.interactividad;
+            gx = (pointer.x - x) * fuerza;
+            gy = (pointer.y - y) * fuerza;
+          }
         }
+        p.ox += (gx - p.ox) * suave;
+        p.oy += (gy - p.oy) * suave;
       }
     };
 
@@ -271,12 +288,13 @@ export default function FondoEfectos({ efecto, config: configProp, className }: 
       for (let i = 0; i < nodos.length; i++) {
         for (let j = i + 1; j < nodos.length; j++) {
           const a = nodos[i], b = nodos[j];
-          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          const ax = a.x + a.ox, ay = a.y + a.oy, bx = b.x + b.ox, by = b.y + b.oy;
+          const d = Math.hypot(ax - bx, ay - by);
           if (d < reach) {
             ctx.globalAlpha = (1 - d / reach) * 0.38 * c.brillo;
             ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(b.x, b.y);
+            ctx.moveTo(ax, ay);
+            ctx.lineTo(bx, by);
             ctx.stroke();
           }
         }
@@ -292,7 +310,7 @@ export default function FondoEfectos({ efecto, config: configProp, className }: 
         ctx.globalAlpha = (0.35 + Math.sin(time * 0.001 + p.phase) * 0.18) * c.brillo;
         ctx.fillStyle = i % 5 === 0 ? c.colorSecundario : c.color;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r + 0.25, 0, TAU);
+        ctx.arc(p.x + p.ox, p.y + p.oy, p.r + 0.25, 0, TAU);
         ctx.fill();
       });
       // En la variante de palabras solo se dibujan los puntos: las líneas taparían las letras.
