@@ -104,6 +104,8 @@ type Nodo = {
 };
 
 const TAU = Math.PI * 2;
+// Distancia (px) a la que el cursor atrae a los nodos.
+const RADIO_CURSOR = 230;
 const CAMBIO_PALABRA_MS = 3500;
 const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
 const random = (min: number, max: number) => min + Math.random() * (max - min);
@@ -267,8 +269,8 @@ export default function FondoEfectos({ efecto, config: configProp, className }: 
         let gx = 0, gy = 0;
         if (pointer.active) {
           const d = Math.hypot(pointer.x - x, pointer.y - y);
-          if (d < 190) {
-            const fuerza = (1 - d / 190) * 0.8 * c.interactividad;
+          if (d < RADIO_CURSOR) {
+            const fuerza = (1 - d / RADIO_CURSOR) * 0.8 * c.interactividad;
             gx = (pointer.x - x) * fuerza;
             gy = (pointer.y - y) * fuerza;
           }
