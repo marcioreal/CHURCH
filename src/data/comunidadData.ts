@@ -79,6 +79,8 @@ export interface AnimacionModuloConfig {
 export interface ModuloPortadaConfig {
   id: ModuloPortadaId;
   nombre: string;
+  // Título visible de la sección; si está vacío se usa el título por defecto.
+  titulo?: string;
   activo: boolean;
   fondo?: FondoSeccionTipo;
   transicionBloque?: TransicionBloqueTipo;

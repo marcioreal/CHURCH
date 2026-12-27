@@ -916,6 +916,13 @@ export default function AdminPage() {
                       </div>
                     </div>
 
+                    {["horarios", "ministerios", "contacto"].includes(mod.id) && (
+                      <label className="block text-xs font-bold">
+                        Título de la sección
+                        <input type="text" value={mod.titulo ?? ""} onChange={(e) => patchModulo({ titulo: e.target.value })} placeholder="Déjalo vacío para usar el título por defecto" className="mt-1 w-full px-3 py-2 rounded-xl border bg-white text-xs font-semibold" />
+                      </label>
+                    )}
+
                     <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
                       <select value={mod.fondoModo || "color"} onChange={(e) => patchModulo({ fondoModo: e.target.value as ModoFondoSeccion })} className="px-3 py-2 rounded-xl border bg-white text-xs font-semibold">
                         <option value="color">Fondo: Color</option>

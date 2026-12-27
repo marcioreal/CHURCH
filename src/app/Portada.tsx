@@ -403,7 +403,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
           idx,
           "horarios",
           <>
-            <EditorialSectionHeader eyebrow="Encuéntranos esta semana" title="Horarios de Reunión" subtitle={config.direccion} accentColor={paleta.acento} />
+            <EditorialSectionHeader eyebrow="Encuéntranos esta semana" title={mod.titulo || "Horarios de Reunión"} subtitle={config.direccion} accentColor={paleta.acento} />
             <div className={`grid grid-cols-1 gap-6 ${estudio.bentoHorarios ? "md:grid-cols-3 bento" : "md:grid-cols-2"}`}>
               {config.horarios.map((h, i) =>
                 anim.hover === "numerada-ictef" ? (
@@ -524,7 +524,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
           idx,
           "ministerios",
           <>
-            <EditorialSectionHeader eyebrow="Comunidad en acción" title="Ministerios & Servicio" subtitle="Espacios diseñados para crecer en la fe, servir al prójimo y caminar acompañados" accentColor={paleta.acento} />
+            <EditorialSectionHeader eyebrow="Comunidad en acción" title={mod.titulo || "Ministerios & Servicio"} subtitle="Espacios diseñados para crecer en la fe, servir al prójimo y caminar acompañados" accentColor={paleta.acento} />
             {anim.hover === "acordeon-expandible" ? (
               <div className="space-y-3">
                 {config.ministerios.map((m, i) => {
@@ -717,7 +717,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
                     <span style={{ color: paleta.acento }} className="text-xs font-semibold uppercase tracking-[0.18em] block">
                       Estamos para escucharte
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-medium">Peticiones & Acompañamiento</h2>
+                    <h2 className="text-2xl sm:text-3xl font-medium">{modCierre.titulo || "Peticiones & Acompañamiento"}</h2>
                   </div>
                   <div className="space-y-3">
                     <div className="grid sm:grid-cols-2 gap-3">
