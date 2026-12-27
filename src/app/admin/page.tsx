@@ -362,6 +362,24 @@ export default function AdminPage() {
         {tabActiva === "identidad" && (
           <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-6">
             {editarTextosModulo("identidad", false)}
+            <div className="space-y-3">
+              <h3 className="text-sm font-bold">Estadísticas</h3>
+              <div className="grid sm:grid-cols-3 gap-3">
+                {config.metricas.map((m, i) => {
+                  const cambiarMetrica = (patch: Partial<typeof m>) =>
+                    setConfig({ ...config, metricas: config.metricas.map((x, n) => (n === i ? { ...x, ...patch } : x)) });
+                  const campo = "w-full px-3 py-2 rounded-xl border bg-white text-xs font-semibold";
+                  return (
+                    <div key={i} className="p-4 rounded-2xl border bg-slate-50/70 space-y-2">
+                      <input type="number" value={m.target} onChange={(e) => cambiarMetrica({ target: Number(e.target.value) })} placeholder="Número" className={campo} />
+                      <input type="text" value={m.suffix} onChange={(e) => cambiarMetrica({ suffix: e.target.value })} placeholder="Sufijo (+, %)" className={campo} />
+                      <input type="text" value={m.label} onChange={(e) => cambiarMetrica({ label: e.target.value })} placeholder="Etiqueta" className={campo} />
+                      <input type="text" value={m.sub} onChange={(e) => cambiarMetrica({ sub: e.target.value })} placeholder="Descripción" className={campo} />
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
             <h2 className="text-xl font-bold border-b border-slate-100 pb-3">Identidad, Logo, Favicon & Hero</h2>
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
