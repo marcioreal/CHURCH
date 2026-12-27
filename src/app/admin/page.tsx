@@ -178,10 +178,26 @@ export default function AdminPage() {
       actualizarEstudio({ modulosPortada: estudio.modulosPortada.map((m) => (m.id === id ? { ...m, ...patch } : m)) });
     const campo = "mt-1 w-full px-3 py-2 rounded-xl border bg-white text-xs font-semibold";
     return (
-      <div className="grid sm:grid-cols-3 gap-3 p-4 rounded-2xl border bg-slate-50/70">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 p-4 rounded-2xl border bg-slate-50/70">
         <label className="block text-xs font-bold">
           Etiqueta
           <input type="text" value={mod.eyebrow ?? ""} onChange={(e) => cambiar({ eyebrow: e.target.value })} placeholder="Texto pequeño sobre el título" className={campo} />
+        </label>
+        <div className="block text-xs font-bold">
+          Color del título
+          <div className="mt-1 flex items-center gap-2">
+            <input type="color" value={mod.tituloColor || "#111111"} onChange={(e) => cambiar({ tituloColor: e.target.value })} className="h-9 w-12 rounded-lg border bg-white cursor-pointer" aria-label="Color del título" />
+            <button type="button" onClick={() => cambiar({ tituloColor: undefined })} className="px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer">{mod.tituloColor ? "Automático" : "Automático ✓"}</button>
+          </div>
+        </div>
+        <label className="block text-xs font-bold">
+          Tamaño del título
+          <select value={mod.tituloTamano ?? "md"} onChange={(e) => cambiar({ tituloTamano: e.target.value })} className={campo}>
+            <option value="sm">Pequeño</option>
+            <option value="md">Normal</option>
+            <option value="lg">Grande</option>
+            <option value="xl">Muy grande</option>
+          </select>
         </label>
         {conTitulo && (
           <>

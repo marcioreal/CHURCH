@@ -49,9 +49,10 @@ import { SectionTransitionWrapper } from "@/components/SectionTransitionWrapper"
 import { seccionesMesh } from "@/data/comunidadData";
 import { JUEGOS_PORTADA } from "@/data/tipografia";
 import type { ExtConfig } from "@/data/tipos-estudio";
-import { obtenerEmbedUrl, KineticCounter, WordToken, ScrubVerse, EditorialSectionHeader, DetalleModal } from "@/components/portada/piezas";
+import { obtenerEmbedUrl, KineticCounter, WordToken, ScrubVerse, EditorialSectionHeader, clasesTamanoTitulo, DetalleModal } from "@/components/portada/piezas";
 import { HeroCarrusel } from "@/components/portada/HeroCarrusel";
 import CargaCruz from "@/components/portada/CargaCruz";
+import { colorLegible } from "@/lib/contraste";
 import { MapaMarca } from "@/components/portada/MapaMarca";
 
 const NAV_LINKS_PIE = [
@@ -207,10 +208,18 @@ export default function Portada({ inicial }: { inicial: string | null }) {
   const capa = (nivel: string) => (estudio.parallaxHero ? ` parallax-${nivel}` : "");
 
   // Encabezado de sección: lo editado en el admin tiene prioridad sobre el texto por defecto.
+  // Color del título: el elegido en el admin, o el que se lee sobre el fondo real de la sección.
+  const colorTituloSeccion = (mod: ModuloPortadaConfig) => {
+    if (mod.tituloColor) return mod.tituloColor;
+    const fondoSeccion = mod.colorFondo || (mod.fondo === "alterno" ? paleta.fondoAlterno : mod.fondo === "contraste-primario" ? paleta.fondoContraste : paleta.fondo);
+    const colorBase = mod.colorTexto || (paleta.esOscura ? "#FFFFFF" : paleta.primario);
+    return colorLegible(fondoSeccion, colorBase);
+  };
+
   const encabezadoModulo = (mod: ModuloPortadaConfig, base: { eyebrow?: string; title?: string; subtitle?: string }, color: string) => {
     const title = mod.titulo || base.title || "";
     if (!title) return null;
-    return <EditorialSectionHeader eyebrow={mod.eyebrow || base.eyebrow || ""} title={title} subtitle={mod.subtitulo || base.subtitle || undefined} accentColor={color} />;
+    return <EditorialSectionHeader eyebrow={mod.eyebrow || base.eyebrow || ""} title={title} subtitle={mod.subtitulo || base.subtitle || undefined} accentColor={color} colorTitulo={colorTituloSeccion(mod)} tamano={mod.tituloTamano} />;
   };
 
   // Vidrio y neumorfismo reemplazan el acabado de las tarjetas.
@@ -722,7 +731,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
                     <span style={{ color: paleta.acento }} className="text-xs font-semibold uppercase tracking-[0.18em] block">
                       {modCierre.eyebrow || "Estamos para escucharte"}
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-medium">{modCierre.titulo || "Peticiones & Acompañamiento"}</h2>
+                    <h2 style={{ color: colorTituloSeccion(modCierre) }} className={`${clasesTamanoTitulo[modCierre.tituloTamano ?? "md"]} font-medium tracking-tight`}>{modCierre.titulo || "Peticiones & Acompañamiento"}</h2>
                   </div>
                   <div className="space-y-3">
                     <div className="grid sm:grid-cols-2 gap-3">
@@ -758,7 +767,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
                     <span style={{ color: paleta.acento }} className="text-xs font-semibold uppercase tracking-[0.18em] inline-flex items-center gap-1.5">
                       <Heart className="w-3.5 h-3.5" /> {config.ofrendaEtiqueta || "Generosidad"}
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-medium">{config.ofrendaTitulo}</h2>
+                    <h2 style={{ color: colorTituloSeccion(modCierre) }} className={`${clasesTamanoTitulo[modCierre.tituloTamano ?? "md"]} font-medium tracking-tight`}>{config.ofrendaTitulo}</h2>
                     <p style={{ color: colorTextoSuave }} className="text-sm leading-relaxed">
                       {config.ofrendaTexto}
                     </p>
