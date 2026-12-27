@@ -56,6 +56,7 @@ import type { ModoFondoSeccion } from "@/components/SectionTransitionWrapper";
 import { JUEGOS_PORTADA, JUEGOS_TIPOGRAFIA, OPCIONES_FUENTE_ROL } from "@/data/tipografia";
 import type { ExtConfig } from "@/data/tipos-estudio";
 import { CONFIG_EFECTO, CONTROLES_NUMERICOS, EFECTOS_FONDO, type ConfigEfecto, type EfectoFondo } from "@/components/fondos-tech/FondoEfectos";
+import { seccionesMesh } from "@/data/comunidadData";
 
 export default function AdminPage() {
   const esSuper = useRol() === "super";
@@ -837,11 +838,32 @@ export default function AdminPage() {
                   <input type="checkbox" checked={!!estudio.parallaxHero} onChange={(e) => actualizarEstudio({ parallaxHero: e.target.checked })} />
                   Parallax en la portada
                 </label>
-                <label className="flex items-center gap-2 text-xs font-bold">
-                  <input type="checkbox" checked={!!estudio.meshActivo} onChange={(e) => actualizarEstudio({ meshActivo: e.target.checked })} />
-                  Gradient mesh (portada y peticiones)
-                </label>
-                {estudio.meshActivo && (
+                <div className="space-y-2">
+                  <span className="text-xs font-bold">Gradient mesh en:</span>
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      { id: "hero", nombre: "Hero" },
+                      ...estudio.modulosPortada
+                        .filter((m) => !["contacto", "ofrendas"].includes(m.id))
+                        .map((m) => ({ id: m.id, nombre: m.nombre })),
+                      { id: "cierre", nombre: "Peticiones y Ofrendas" },
+                    ].map((d) => {
+                      const activos = seccionesMesh(estudio);
+                      const marcado = activos.includes(d.id);
+                      return (
+                        <label key={d.id} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border bg-white text-xs font-bold cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={marcado}
+                            onChange={() => actualizarEstudio({ meshSecciones: marcado ? activos.filter((x) => x !== d.id) : [...activos, d.id] })}
+                          />
+                          {d.nombre}
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+                {seccionesMesh(estudio).length > 0 && (
                   <div className="flex gap-2">
                     {["#6D5DFC", "#E58FB1", "#3CC6C4"].map((def, i) => {
                       const colores = estudio.meshColores || ["#6D5DFC", "#E58FB1", "#3CC6C4"];

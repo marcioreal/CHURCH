@@ -95,6 +95,11 @@ export interface ModuloPortadaConfig {
   configEfecto?: Partial<ConfigEfecto>;
 }
 
+/** Secciones que muestran el gradient mesh. Sin lista guardada, respeta el interruptor antiguo. */
+export function seccionesMesh(estudio: { meshActivo?: boolean; meshSecciones?: string[] }): string[] {
+  return estudio.meshSecciones ?? (estudio.meshActivo ? ["hero", "cierre"] : []);
+}
+
 export interface EstudioVisualConfig {
   paletaId: string;
   esquinas: EstiloEsquinas;
@@ -106,6 +111,8 @@ export interface EstudioVisualConfig {
   bentoHorarios?: boolean;
   meshActivo?: boolean;
   meshColores?: string[];
+  /** Secciones con gradient mesh: "hero", "cierre" o el id de un módulo. */
+  meshSecciones?: string[];
   parallaxHero?: boolean;
   efectos: TipoEfectos;
   animacionHero: TipoAnimacionHero;
