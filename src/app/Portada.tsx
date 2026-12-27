@@ -51,6 +51,7 @@ import { JUEGOS_PORTADA } from "@/data/tipografia";
 import type { ExtConfig } from "@/data/tipos-estudio";
 import { obtenerEmbedUrl, KineticCounter, WordToken, ScrubVerse, EditorialSectionHeader, DetalleModal } from "@/components/portada/piezas";
 import { HeroCarrusel } from "@/components/portada/HeroCarrusel";
+import CargaCruz from "@/components/portada/CargaCruz";
 import { MapaMarca } from "@/components/portada/MapaMarca";
 
 const NAV_LINKS_PIE = [
@@ -619,6 +620,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
 
   return (
     <>
+      <CargaCruz colorFondo={paleta.fondo} colorTrazo={paleta.primario} />
       <link rel="stylesheet" href={fuentesHref} />
       {fontFaceCss && <style>{fontFaceCss}</style>}
       <style>{`
