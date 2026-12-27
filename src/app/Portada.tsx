@@ -216,13 +216,26 @@ export default function Portada({ inicial }: { inicial: string | null }) {
 
   // Vidrio y neumorfismo reemplazan el acabado de las tarjetas.
   const estiloSuperficie = (destacada = false): React.CSSProperties => {
+    const base = estiloSuperficieBase(destacada);
+    const grosor = { sin: 0, fino: 1, marcado: 2 } as const;
+    return { ...base, borderWidth: grosor[estudio.bordeTarjetas || "fino"] };
+  };
+
+  const estiloSuperficieBase = (destacada = false): React.CSSProperties => {
     const base = estiloTarjeta(destacada);
     if (estudio.superficie === "vidrio")
       return { ...base, backgroundColor: paleta.esOscura ? "rgba(255,255,255,0.09)" : "rgba(255,255,255,0.45)", borderColor: "rgba(255,255,255,0.35)", backdropFilter: "blur(18px) saturate(160%)", WebkitBackdropFilter: "blur(18px) saturate(160%)" };
     if (estudio.superficie === "neumorfismo")
       return { ...base, backgroundColor: paleta.fondoAlterno, borderColor: destacada ? paleta.secundario : "transparent", backdropFilter: undefined,
         boxShadow: paleta.esOscura ? "8px 8px 18px rgba(0,0,0,0.45), -6px -6px 16px rgba(255,255,255,0.07)" : "8px 8px 18px rgba(0,0,0,0.14), -8px -8px 18px rgba(255,255,255,0.9)" };
-    return base;
+    const sombras = {
+      ninguna: undefined,
+      suave: "0 4px 16px rgba(0,0,0,0.08)",
+      media: "0 12px 32px rgba(0,0,0,0.14)",
+      marcada: "0 24px 56px rgba(0,0,0,0.26)",
+    } as const;
+    const sombra = sombras[estudio.sombraTarjetas || "ninguna"];
+    return sombra ? { ...base, boxShadow: sombra } : base;
   };
 
   const estiloSeccion = (fondo?: string) => {
@@ -614,6 +627,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
       `}</style>
 
       <main
+        data-espaciado={estudio.espaciadoSecciones || "normal"}
         style={{
           backgroundColor: paleta.fondo,
           color: paleta.primario,

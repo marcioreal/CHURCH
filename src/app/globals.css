@@ -113,3 +113,7 @@ h1, h2, h3 {
 @media (prefers-reduced-motion: reduce) {
   .marca-pin { animation: none; }
 }
+
+/* Espaciado entre secciones (panel de estudio). */
+[data-espaciado="compacto"] section > div.relative.z-10 { padding-top: 2.5rem; padding-bottom: 2.5rem; }
+[data-espaciado="amplio"] section > div.relative.z-10 { padding-top: 6rem; padding-bottom: 6rem; }

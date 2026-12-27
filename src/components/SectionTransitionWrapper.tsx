@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { IntensidadAnimacionBloque, TransicionBloqueTipo } from "@/data/comunidadData";
 
@@ -55,6 +55,21 @@ export function SectionTransitionWrapper({
       : intensidadGlobal;
   const factor = INTENSIDAD_FACTORES[intensidadEfectiva] || INTENSIDAD_FACTORES.moderada;
   const isStack = tipoEfectivo === "sticky-stack";
+
+  // Estado de la foto de fondo: se muestra un indicador mientras carga.
+  const [estadoFoto, setEstadoFoto] = useState<"cargando" | "lista" | "error">("cargando");
+  useEffect(() => {
+    if (fondoModo !== "foto-estatica" || !fondoImagenUrl) return;
+    let vigente = true;
+    setEstadoFoto("cargando");
+    const img = new Image();
+    img.onload = () => vigente && setEstadoFoto("lista");
+    img.onerror = () => vigente && setEstadoFoto("error");
+    img.src = fondoImagenUrl;
+    return () => {
+      vigente = false;
+    };
+  }, [fondoModo, fondoImagenUrl]);
 
   const motionCfg = (() => {
     switch (tipoEfectivo) {
@@ -123,6 +138,7 @@ export function SectionTransitionWrapper({
               backgroundImage: `url("${fondoImagenUrl}")`,
               backgroundSize: "cover",
               backgroundPosition: "center",
+              // Foto estática: queda fija mientras se hace scroll.
               backgroundAttachment: "fixed",
             }}
             className="absolute inset-0 pointer-events-none"
@@ -135,6 +151,22 @@ export function SectionTransitionWrapper({
             }}
             className="absolute inset-0 pointer-events-none"
           />
+          {estadoFoto !== "lista" && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="absolute inset-0 flex items-center justify-center gap-3 text-sm font-semibold pointer-events-none"
+            >
+              {estadoFoto === "cargando" ? (
+                <>
+                  <span className="w-5 h-5 rounded-full border-2 border-current border-t-transparent animate-spin" aria-hidden="true" />
+                  Cargando foto…
+                </>
+              ) : (
+                "No se pudo cargar la foto. Revisa la dirección en el panel."
+              )}
+            </div>
+          )}
         </>
       )}
 

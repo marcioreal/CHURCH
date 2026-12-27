@@ -803,6 +803,31 @@ export default function AdminPage() {
                     <option value="neumorfismo" className="text-slate-900">Relieve (neumorfismo)</option>
                   </select>
                 </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Borde de tarjetas</label>
+                  <select value={estudio.bordeTarjetas || "fino"} onChange={(e) => actualizarEstudio({ bordeTarjetas: e.target.value as "sin" | "fino" | "marcado" })} className="w-full px-3 py-2.5 rounded-xl border text-xs font-semibold bg-transparent">
+                    <option value="sin" className="text-slate-900">Sin borde</option>
+                    <option value="fino" className="text-slate-900">Fino</option>
+                    <option value="marcado" className="text-slate-900">Marcado</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Espaciado entre secciones</label>
+                  <select value={estudio.espaciadoSecciones || "normal"} onChange={(e) => actualizarEstudio({ espaciadoSecciones: e.target.value as "compacto" | "normal" | "amplio" })} className="w-full px-3 py-2.5 rounded-xl border text-xs font-semibold bg-transparent">
+                    <option value="compacto" className="text-slate-900">Compacto</option>
+                    <option value="normal" className="text-slate-900">Normal</option>
+                    <option value="amplio" className="text-slate-900">Amplio</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Sombra de tarjetas</label>
+                  <select value={estudio.sombraTarjetas || "ninguna"} onChange={(e) => actualizarEstudio({ sombraTarjetas: e.target.value as "ninguna" | "suave" | "media" | "marcada" })} className="w-full px-3 py-2.5 rounded-xl border text-xs font-semibold bg-transparent">
+                    <option value="ninguna" className="text-slate-900">Sin sombra</option>
+                    <option value="suave" className="text-slate-900">Suave</option>
+                    <option value="media" className="text-slate-900">Media</option>
+                    <option value="marcada" className="text-slate-900">Marcada</option>
+                  </select>
+                </div>
                 <label className="flex items-center gap-2 text-xs font-bold">
                   <input type="checkbox" checked={!!estudio.bentoHorarios} onChange={(e) => actualizarEstudio({ bentoHorarios: e.target.checked })} />
                   Horarios en bento grid
@@ -944,7 +969,14 @@ export default function AdminPage() {
                           Velo {modExt.fondoOverlayOpacidad ?? 70}%
                           <input type="range" min={0} max={95} value={modExt.fondoOverlayOpacidad ?? 70} onChange={(e) => patchModulo({ fondoOverlayOpacidad: Number(e.target.value) })} className="w-full" />
                         </label>
-                        {mensajeSeccion[mod.id] && <p className="sm:col-span-12 text-[11px] font-semibold text-slate-600">{mensajeSeccion[mod.id]}</p>}
+                        {mensajeSeccion[mod.id] && (
+                          <p className="sm:col-span-12 text-xs font-semibold text-slate-700 inline-flex items-center gap-2">
+                            {mensajeSeccion[mod.id] === "Subiendo..." && (
+                              <span className="w-4 h-4 rounded-full border-2 border-slate-600 border-t-transparent animate-spin" aria-hidden="true" />
+                            )}
+                            {mensajeSeccion[mod.id]}
+                          </p>
+                        )}
                       </div>
                     )}
                   </div>
