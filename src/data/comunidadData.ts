@@ -81,6 +81,8 @@ export interface ModuloPortadaConfig {
   transicionBloque?: TransicionBloqueTipo;
   intensidadBloque?: IntensidadAnimacionBloque;
   animacion?: AnimacionModuloConfig;
+  colorFondo?: string;
+  colorTexto?: string;
 }
 
 export interface EstudioVisualConfig {

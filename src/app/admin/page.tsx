@@ -53,7 +53,7 @@ import type { NoticiaEventoItem } from "@/data/comunidadData";
 import { TipoAnimacionHero } from "@/components/HeroCanvasAnimation";
 import type { EstiloMarqueeExt } from "@/components/IctefEffects";
 import type { ModoFondoSeccion } from "@/components/SectionTransitionWrapper";
-import { JUEGOS_TIPOGRAFIA, OPCIONES_FUENTE_ROL } from "@/data/tipografia";
+import { JUEGOS_PORTADA, JUEGOS_TIPOGRAFIA, OPCIONES_FUENTE_ROL } from "@/data/tipografia";
 import type { ExtConfig } from "@/data/tipos-estudio";
 
 export default function AdminPage() {
@@ -231,83 +231,102 @@ export default function AdminPage() {
     ...(esSuper ? [{ id: "superadmin" as const, label: "✦ Estudio Visual" }] : []),
   ];
 
-  return (
-    <div className="min-h-screen bg-slate-100 text-slate-900">
-      <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <Link href="/" className="px-3.5 py-2 rounded-full border border-slate-300 text-xs font-bold inline-flex items-center gap-1.5 hover:bg-slate-50">
-              <ArrowLeft className="w-3.5 h-3.5" /> Ver Portada
-            </Link>
-            <button
-              type="button"
-              onClick={async () => {
-                await fetch("/api/auth", { method: "DELETE" });
-                localStorage.removeItem(STORAGE_KEY_SOLICITUDES);
-                window.location.href = "/";
-              }}
-              className="text-xs font-bold underline cursor-pointer"
-            >
-              Salir
-            </button>
-            <div>
-              <h1 className="text-sm sm:text-base font-bold leading-none">Panel de Administración</h1>
-              <span className="text-[11px] text-slate-500">{config.nombreComunidad}</span>
-            </div>
-          </div>
+  // El panel usa las mismas tipografías que la portada.
+  const juegoAdmin = JUEGOS_PORTADA[estudioExt.tipografiaId || "editorial-clasica"] || JUEGOS_PORTADA["editorial-clasica"];
+  const fuenteAdminTitulos = estudioExt.fuenteTitulos?.trim() || juegoAdmin.display;
+  const fuenteAdminCuerpo = estudioExt.fuenteCuerpo?.trim() || juegoAdmin.body;
 
-          <div className="flex items-center gap-2.5">
-            {esSuper && (
+  const salir = async () => {
+    await fetch("/api/auth", { method: "DELETE" });
+    localStorage.removeItem(STORAGE_KEY_SOLICITUDES);
+    window.location.href = "/";
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-100 text-slate-900 md:flex" style={{ fontFamily: fuenteAdminCuerpo }}>
+      <link rel="stylesheet" href="/fonts/google/fonts.css" precedence="default" />
+      <aside
+        style={{ backgroundColor: paleta.fondoContraste, color: "#FFFFFF" }}
+        className="md:w-64 md:shrink-0 md:sticky md:top-0 md:h-screen flex flex-col"
+      >
+        <div className="px-5 pt-5 pb-4 border-b border-white/15">
+          <Link href="/" className="text-[11px] font-bold uppercase tracking-widest opacity-80 hover:opacity-100 inline-flex items-center gap-1.5">
+            <ArrowLeft className="w-3.5 h-3.5" /> Ver portada
+          </Link>
+          <h1 style={{ fontFamily: fuenteAdminTitulos }} className="mt-3 text-lg font-semibold leading-tight">Panel de administración</h1>
+          <p className="text-xs opacity-75 truncate">{config.nombreComunidad}</p>
+        </div>
+
+        <nav aria-label="Secciones del panel" className="flex md:flex-col gap-1 p-3 overflow-x-auto md:overflow-y-auto md:flex-1">
+          {tabs.map((t) => {
+            const activa = tabActiva === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setTabActiva(t.id)}
+                aria-current={activa ? "page" : undefined}
+                className={`whitespace-nowrap text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
+                  activa ? "bg-white text-slate-900 shadow-sm" : "text-white/85 hover:bg-white/10"
+                }`}
+              >
+                {t.label}
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="hidden md:block p-4 border-t border-white/15">
+          <button type="button" onClick={salir} className="text-xs font-bold underline opacity-90 hover:opacity-100 cursor-pointer">
+            Salir
+          </button>
+        </div>
+      </aside>
+
+      <div className="flex-1 min-w-0">
+        <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
+          <div className="px-4 sm:px-8 h-16 flex items-center justify-between gap-3">
+            <div className="min-w-0 flex items-center gap-3">
+              <div className="min-w-0">
+                <p className="text-[11px] text-slate-500">Editando</p>
+                <h2 style={{ fontFamily: fuenteAdminTitulos }} className="text-sm sm:text-base font-bold truncate">{tabs.find((t) => t.id === tabActiva)?.label}</h2>
+              </div>
+              <button type="button" onClick={salir} className="md:hidden text-xs font-bold underline cursor-pointer">Salir</button>
+            </div>
+
+            <div className="flex items-center gap-2.5 shrink-0">
+              {esSuper && (
+                <button
+                  type="button"
+                  onClick={() => setConfig(obtenerPlantillaBase(config.tradicion))}
+                  className="hidden sm:inline-flex px-3.5 py-2 rounded-full border border-slate-300 text-xs font-bold items-center gap-1.5 hover:bg-slate-50 cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" /> Restaurar plantilla
+                </button>
+              )}
               <button
                 type="button"
-                onClick={() => setConfig(obtenerPlantillaBase(config.tradicion))}
-                className="px-3.5 py-2 rounded-full border border-slate-300 text-xs font-bold inline-flex items-center gap-1.5 hover:bg-slate-50 cursor-pointer"
+                onClick={guardarCambios}
+                disabled={guardando}
+                style={{ backgroundColor: paleta.primario, color: "#FFFFFF" }}
+                className="px-5 py-2 rounded-full text-xs font-bold inline-flex items-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-60"
               >
-                <RotateCcw className="w-3.5 h-3.5" /> Restaurar plantilla
+                <Save className="w-3.5 h-3.5" />
+                {guardando ? "Guardando..." : "Guardar cambios"}
               </button>
-            )}
-            <button
-              type="button"
-              onClick={guardarCambios}
-              disabled={guardando}
-              style={{ backgroundColor: paleta.primario, color: "#FFFFFF" }}
-              className="px-5 py-2 rounded-full text-xs font-bold inline-flex items-center gap-1.5 shadow-sm cursor-pointer"
-            >
-              <Save className="w-3.5 h-3.5" />
-              {guardando ? "Guardando..." : "Guardar cambios"}
-            </button>
+            </div>
           </div>
-        </div>
+        </header>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-2.5 flex items-center gap-2 overflow-x-auto border-t border-slate-100">
-          {tabs.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setTabActiva(t.id)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer ${
-                tabActiva === t.id
-                  ? t.id === "superadmin"
-                    ? "bg-amber-500 text-slate-950"
-                    : "bg-slate-900 text-white"
-                  : "bg-slate-200/70 text-slate-700 hover:bg-slate-200"
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-      </header>
-
-      {guardadoOk && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-4">
-          <div className="p-3.5 rounded-2xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 shrink-0" /> Cambios guardados y sincronizados.
+        {guardadoOk && (
+          <div className="px-4 sm:px-8 pt-4">
+            <div className="p-3.5 rounded-2xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0" /> Cambios guardados y sincronizados.
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-8 py-8 space-y-6">
+      <main className="max-w-5xl px-4 sm:px-8 py-8 space-y-6">
         {tabActiva === "identidad" && (
           <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-6">
             <h2 className="text-xl font-bold border-b border-slate-100 pb-3">Identidad, Logo, Favicon & Hero</h2>
@@ -378,6 +397,22 @@ export default function AdminPage() {
                   onChange={(e) => setConfig({ ...config, heroAlturaVh: Number(e.target.value) })}
                   className="w-full"
                 />
+              </div>
+              <div className="sm:col-span-2 space-y-2">
+                <label className="flex items-center gap-2 text-xs font-bold">
+                  <input type="checkbox" checked={Boolean(config.heroCarrusel)} onChange={(e) => setConfig({ ...config, heroCarrusel: e.target.checked })} />
+                  Hero con varias fotos que se deslizan
+                </label>
+                <label className="block text-xs font-bold mb-1">Fotos del carrusel (una URL por línea)</label>
+                <textarea
+                  rows={3}
+                  value={(config.heroImagenes || []).join("\n")}
+                  onChange={(e) => setConfig({ ...config, heroImagenes: e.target.value.split("\n") })}
+                  placeholder={"/uploads/foto1.jpg\nhttps://.../foto2.jpg"}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                />
+                <label className="block text-xs font-bold">Cambio automático cada {config.heroCarruselSegundos ?? 6} s</label>
+                <input type="range" min={3} max={15} step={1} value={config.heroCarruselSegundos ?? 6} onChange={(e) => setConfig({ ...config, heroCarruselSegundos: Number(e.target.value) })} className="w-full" />
               </div>
               <div className="sm:col-span-2">
                 <label className="block text-xs font-bold mb-1">Descripción Hero</label>
@@ -866,6 +901,19 @@ export default function AdminPage() {
                       </select>
                     </div>
 
+                    <div className="flex flex-wrap items-center gap-4 text-xs font-bold">
+                      <label className="inline-flex items-center gap-2">
+                        Color de fondo
+                        <input type="color" value={mod.colorFondo || "#ffffff"} onChange={(e) => patchModulo({ colorFondo: e.target.value })} className="h-8 w-12 rounded-lg border cursor-pointer" />
+                      </label>
+                      <button type="button" onClick={() => patchModulo({ colorFondo: undefined })} className="px-3 py-1.5 rounded-lg border bg-white cursor-pointer">Automático</button>
+                      <label className="inline-flex items-center gap-2">
+                        Color de texto
+                        <input type="color" value={mod.colorTexto || "#0f172a"} onChange={(e) => patchModulo({ colorTexto: e.target.value })} className="h-8 w-12 rounded-lg border cursor-pointer" />
+                      </label>
+                      <button type="button" onClick={() => patchModulo({ colorTexto: undefined })} className="px-3 py-1.5 rounded-lg border bg-white cursor-pointer">Automático</button>
+                    </div>
+
                     {(modExt.fondoModo === "foto-estatica" || modExt.fondoModo === "video-fondo") && (
                       <div className="grid sm:grid-cols-12 gap-3 items-center">
                         {modExt.fondoModo === "foto-estatica" ? (
@@ -899,6 +947,7 @@ export default function AdminPage() {
           </div>
         )}
       </main>
+      </div>
     </div>
   );
 }

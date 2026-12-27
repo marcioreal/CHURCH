@@ -3,6 +3,13 @@
 import { useEffect } from "react";
 import Lenis from "lenis";
 
+// Instancia de Lenis expuesta para que los enlaces internos usen su scrollTo.
+declare global {
+  interface Window {
+    lenisScroll?: Lenis;
+  }
+}
+
 // Scroll suave con Lenis. Si el visitante tiene activado "reducir movimiento",
 // no se activa y el scroll queda nativo.
 export default function SmoothScroll() {
@@ -19,6 +26,7 @@ export default function SmoothScroll() {
     const start = () => {
       if (lenis) return;
       lenis = new Lenis({ duration: 1.2 });
+      window.lenisScroll = lenis;
       frame = requestAnimationFrame(loop);
     };
 
@@ -26,6 +34,7 @@ export default function SmoothScroll() {
       cancelAnimationFrame(frame);
       lenis?.destroy();
       lenis = null;
+      window.lenisScroll = undefined;
     };
 
     const sync = () => (media.matches ? stop() : start());

@@ -98,7 +98,7 @@ export function SectionTransitionWrapper({
       className={`relative w-full transition-colors duration-300 overflow-x-clip ${
         isStack
           ? "border-t-2 border-current/15 shadow-[0_-20px_40px_-12px_rgba(0,0,0,0.2)] rounded-t-[2rem] -mt-4"
-          : "border-b border-current/[0.06]"
+          : ""
       }`}
     >
       {fondoModo === "gradiente-animado" && (
