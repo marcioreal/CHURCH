@@ -14,6 +14,7 @@ export type ModoFondoSeccion =
 
 interface SectionTransitionWrapperProps {
   children: React.ReactNode;
+  diagramacion?: "clasica" | "editorial";
   tipoGlobal?: TransicionBloqueTipo;
   tipoIndividual?: TransicionBloqueTipo;
   intensidadGlobal?: Exclude<IntensidadAnimacionBloque, "heredar-global">;
@@ -44,6 +45,7 @@ const INTENSIDAD_FACTORES: Record<
 
 export function SectionTransitionWrapper({
   children,
+  diagramacion = "clasica",
   tipoGlobal = "editorial-rise",
   tipoIndividual = "heredar-global",
   intensidadGlobal = "moderada",
@@ -117,7 +119,9 @@ export function SectionTransitionWrapper({
     }
   })();
 
-  const innerClass = "relative z-10 max-w-6xl mx-auto px-4 sm:px-8 py-10 sm:py-12 lg:py-14 space-y-8";
+  const innerClass = diagramacion === "editorial"
+    ? "relative z-10 max-w-6xl mx-auto px-5 sm:px-8 py-12 sm:py-20 lg:py-[104px] space-y-8"
+    : "relative z-10 max-w-6xl mx-auto px-4 sm:px-8 py-10 sm:py-12 lg:py-14 space-y-8";
 
   return (
     <section

@@ -992,6 +992,13 @@ export default function AdminPage() {
                   </select>
                 </div>
                 <div>
+                  <label className="block text-xs font-bold mb-1">Diagramación de secciones</label>
+                  <select value={estudio.diagramacion || "clasica"} onChange={(e) => actualizarEstudio({ diagramacion: e.target.value })} className="w-full px-3 py-2.5 rounded-xl border text-xs font-semibold">
+                    <option value="clasica">Clásica (actual)</option>
+                    <option value="editorial">Editorial (más aire y márgenes)</option>
+                  </select>
+                </div>
+                <div>
                   <label className="block text-xs font-bold mb-1">Esquinas</label>
                   <select value={estudio.esquinas} onChange={(e) => actualizarEstudio({ esquinas: e.target.value as EstiloEsquinas })} className="w-full px-3 py-2.5 rounded-xl border text-xs font-semibold">
                     <option value="suaves">Suaves</option>

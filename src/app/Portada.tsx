@@ -163,7 +163,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
     estudio.esquinas === "cuadradas"
       ? "rounded-none"
       : estudio.esquinas === "suaves"
-      ? "rounded-md"
+      ? estudio.diagramacion === "editorial" ? "rounded-lg" : "rounded-md"
       : estudio.esquinas === "squircle"
       ? "rounded-3xl"
       : "rounded-xl";
@@ -337,6 +337,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
     return (
       <SectionTransitionWrapper
         key={`${mod.id}-${idx}`}
+        diagramacion={estudio.diagramacion}
         idHtml={idHtml}
         style={estiloPersonalizado(sec.style, mod)}
         index={idx}
