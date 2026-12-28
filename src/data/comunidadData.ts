@@ -23,6 +23,8 @@ export type EfectoCapasHero =
   | "despliegue-3d"
   | "elastico"
   | "scroll"
+  | "velocidades-scroll"
+  | "escena-profundidad"
   | "flotar";
 
 export const EFECTOS_CAPAS_HERO: { id: EfectoCapasHero; nombre: string; descripcion: string }[] = [
@@ -35,6 +37,8 @@ export const EFECTOS_CAPAS_HERO: { id: EfectoCapasHero; nombre: string; descripc
   { id: "despliegue-3d", nombre: "Despliegue 3D", descripcion: "Giran en sentidos alternados, como un abanico." },
   { id: "elastico", nombre: "Elástico", descripcion: "Como la profundidad 3D, pero con rebote al moverse." },
   { id: "scroll", nombre: "Parallax al bajar", descripcion: "Las capas se desplazan al hacer scroll, sin necesidad del cursor." },
+  { id: "velocidades-scroll", nombre: "Velocidades al bajar", descripcion: "Cada capa se desplaza a una velocidad distinta al hacer scroll: las cercanas suben más rápido." },
+  { id: "escena-profundidad", nombre: "Escena de profundidad", descripcion: "Al bajar, las capas se separan a distinta velocidad y las cercanas crecen, como si avanzaras por la escena." },
   { id: "flotar", nombre: "Flotar", descripcion: "Movimiento continuo y suave, sin necesidad del cursor." },
 ];
 
