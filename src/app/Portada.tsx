@@ -676,7 +676,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
           )}
 
           {fondoHeroTipo === "capas-profundidad" && (estudio.heroCapas || []).length > 0 && (
-            <HeroCapasProfundidad capas={estudio.heroCapas || []} intensidad={estudio.heroCapasIntensidad ?? 50} />
+            <HeroCapasProfundidad capas={estudio.heroCapas || []} intensidad={estudio.heroCapasIntensidad ?? 50} efecto={estudio.heroCapasEfecto || "profundidad"} />
           )}
 
           {estudio.animacionHero !== "ninguna" && (

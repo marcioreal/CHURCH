@@ -49,6 +49,7 @@ import {
   obtenerPlantillaBase,
   TipoFondoHero,
   CapaHero,
+  EFECTOS_CAPAS_HERO,
 } from "@/data/comunidadData";
 import type { NoticiaEventoItem } from "@/data/comunidadData";
 import { TipoAnimacionHero } from "@/components/HeroCanvasAnimation";
@@ -181,6 +182,17 @@ export default function AdminPage() {
             <Upload className="w-3.5 h-3.5" /> Agregar capa PNG
             <input type="file" accept="image/png,image/webp" onChange={agregarCapaHero} className="hidden" />
           </label>
+        </div>
+        <div className="grid sm:grid-cols-2 gap-3 items-end">
+          <label className="block text-xs font-bold">
+            Efecto de movimiento
+            <select value={estudio.heroCapasEfecto || "profundidad"} onChange={(e) => actualizarEstudio({ heroCapasEfecto: e.target.value })} className="mt-1 w-full px-3 py-2 rounded-xl border bg-white text-xs font-semibold">
+              {EFECTOS_CAPAS_HERO.map((ef) => (
+                <option key={ef.id} value={ef.id}>{ef.nombre}</option>
+              ))}
+            </select>
+          </label>
+          <p className="text-[11px] text-slate-600">{EFECTOS_CAPAS_HERO.find((ef) => ef.id === (estudio.heroCapasEfecto || "profundidad"))?.descripcion}</p>
         </div>
         {rango("Intensidad del movimiento", estudio.heroCapasIntensidad ?? 50, (v) => actualizarEstudio({ heroCapasIntensidad: v }))}
         {capas.map((c, i) => (
