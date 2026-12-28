@@ -32,8 +32,9 @@ import {
   obtenerPlantillaBase,
   estiloMedioHero,
 } from "@/data/comunidadData";
-import HeroCanvasAnimation from "@/components/HeroCanvasAnimation";
-import FondoEfectos, { normalizarEfecto } from "@/components/fondos-tech/FondoEfectos";
+const HeroCanvasAnimation = dynamic(() => import("@/components/HeroCanvasAnimation"), { ssr: false });
+import { normalizarEfecto } from "@/components/fondos-tech/FondoEfectos";
+const FondoEfectos = dynamic(() => import("@/components/fondos-tech/FondoEfectos"), { ssr: false });
 import { InteractiveEffectCard } from "@/components/InteractiveEffectCard";
 import { BentoParallaxTile } from "@/components/BentoParallaxTile";
 import {
@@ -53,7 +54,9 @@ import { obtenerEmbedUrl, KineticCounter, WordToken, ScrubVerse, EditorialSectio
 import { HeroCarrusel } from "@/components/portada/HeroCarrusel";
 import CargaCruz from "@/components/portada/CargaCruz";
 import { HeroCapasProfundidad } from "@/components/portada/HeroCapasProfundidad";
-import { MapaMarca } from "@/components/portada/MapaMarca";
+import dynamic from "next/dynamic";
+// El mapa (MapLibre, varios cientos de KB) y las animaciones del hero solo se cargan cuando se muestran.
+const MapaMarca = dynamic(() => import("@/components/portada/MapaMarca").then((m) => m.MapaMarca), { ssr: false, loading: () => <div aria-hidden="true" className="w-full h-[420px] rounded-2xl bg-current/5" /> });
 
 const NAV_LINKS_PIE = [
   { href: "#horarios", label: "Horarios" },
