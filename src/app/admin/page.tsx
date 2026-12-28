@@ -178,6 +178,11 @@ export default function AdminPage() {
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <p className="text-xs font-bold">Capas con profundidad ({capas.length}/8). Usa PNG con fondo transparente; de 2 a 4 capas se ven mejor.</p>
           {pesoMb > 3 && <p className="text-xs font-bold text-rose-600 w-full">Las capas pesan {pesoMb.toFixed(1)} MB y el sitio publicado acepta unos 4,5 MB en total. Usa menos capas o imágenes más livianas, o el guardado puede fallar.</p>}
+          {capas.length > 0 && (
+            <button type="button" onClick={() => { if (window.confirm("¿Quitar todas las capas del hero?")) actualizarEstudio({ heroCapas: [] }); }} className="px-4 py-2 rounded-full border border-rose-300 text-rose-600 text-xs font-bold cursor-pointer">
+              Quitar todas las capas
+            </button>
+          )}
           <label className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1.5">
             <Upload className="w-3.5 h-3.5" /> Agregar capa PNG
             <input type="file" accept="image/png,image/webp" onChange={agregarCapaHero} className="hidden" />
