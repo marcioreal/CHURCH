@@ -164,6 +164,8 @@ export interface EstudioVisualConfig {
   /** Cuánto se mueven las capas con el cursor, 0-100. */
   heroCapasIntensidad?: number;
   heroCapasEfecto?: EfectoCapasHero;
+  /** Ritmo de las secciones: "clasica" (actual, por defecto) o "editorial" (relleno y márgenes del encargo editorial). */
+  diagramacion?: "clasica" | "editorial";
   heroEfecto?: EfectoFondo;
   heroConfigEfecto?: Partial<ConfigEfecto>;
   estiloHeroTitular?: EstiloHeroTitular;
@@ -489,6 +491,7 @@ export function hidratarConfiguracion(raw: string | null): ConfiguracionComunida
         ...ev,
         fondoHeroTipo: ev.fondoHeroTipo === "efecto-tecnologico" || ev.fondoHeroTipo === "capas-profundidad" ? ev.fondoHeroTipo : "canvas",
         heroCapas: Array.isArray(ev.heroCapas) ? ev.heroCapas.slice(0, 8) : [],
+        diagramacion: ev.diagramacion === "editorial" ? "editorial" : "clasica",
         heroCapasEfecto: EFECTOS_CAPAS_HERO.some((e) => e.id === ev.heroCapasEfecto) ? ev.heroCapasEfecto : "profundidad",
         heroEfecto: EFECTOS_HERO.includes(ev.heroEfecto as EfectoFondo) ? (ev.heroEfecto as EfectoFondo) : "constelacion",
         intensidadBloques: ev.intensidadBloques || "moderada",
