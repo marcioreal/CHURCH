@@ -109,13 +109,13 @@ export default function AdminPage() {
   const paleta = obtenerPaletaActiva(estudio.paletaId);
 
   // Lee una imagen y la reduce a 1600px conservando la transparencia (PNG).
-  function leerPngReducido(archivo: File): Promise<string> {
+  function leerPngReducido(archivo: File, maxAncho = 1280): Promise<string> {
     return new Promise((resolver, rechazar) => {
       const lector = new FileReader();
       lector.onload = () => {
         const img = new Image();
         img.onload = () => {
-          const escala = Math.min(1, 1600 / img.width);
+          const escala = Math.min(1, maxAncho / img.width);
           const canvas = document.createElement("canvas");
           canvas.width = Math.round(img.width * escala);
           canvas.height = Math.round(img.height * escala);
@@ -139,7 +139,7 @@ export default function AdminPage() {
       return;
     }
     const guardar = (url: string) => {
-      actualizarEstudio({ heroCapas: [...actuales, { id: crypto.randomUUID(), imagen: url, profundidad: 40, ancho: 40, posX: 50, posY: 50 }] });
+      actualizarEstudio({ heroCapas: [...actuales, { id: crypto.randomUUID(), imagen: url, profundidad: 40, ancho: 100, posX: 50, posY: 50, ajuste: "cubrir" }] });
       setMensajeHero("Capa agregada. Recuerda guardar los cambios.");
     };
     setMensajeHero("Subiendo capa...");
@@ -164,6 +164,8 @@ export default function AdminPage() {
       actualizarEstudio({ heroCapas: copia });
     };
     const quitarCapa = (id: string) => actualizarEstudio({ heroCapas: capas.filter((c) => c.id !== id) });
+    // La configuración viaja en una sola petición; en producción el límite ronda los 4,5 MB.
+    const pesoMb = JSON.stringify(capas).length / 1048576;
     const rango = (etiqueta: string, valor: number, onChange: (v: number) => void, min = 0, max = 100) => (
       <label className="block text-[11px] font-bold">
         {etiqueta}: {Math.round(valor)}
@@ -174,6 +176,7 @@ export default function AdminPage() {
       <div className="space-y-3 p-4 rounded-2xl border bg-slate-50/70">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <p className="text-xs font-bold">Capas con profundidad ({capas.length}/8). Usa PNG con fondo transparente; de 2 a 4 capas se ven mejor.</p>
+          {pesoMb > 3 && <p className="text-xs font-bold text-rose-600 w-full">Las capas pesan {pesoMb.toFixed(1)} MB y el sitio publicado acepta unos 4,5 MB en total. Usa menos capas o imágenes más livianas, o el guardado puede fallar.</p>}
           <label className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1.5">
             <Upload className="w-3.5 h-3.5" /> Agregar capa PNG
             <input type="file" accept="image/png,image/webp" onChange={agregarCapaHero} className="hidden" />
@@ -185,6 +188,13 @@ export default function AdminPage() {
             <img src={c.imagen} alt="" className="w-[88px] h-[88px] object-contain rounded-lg" />
             <div className="space-y-2">
               <div className="grid sm:grid-cols-2 gap-x-4 gap-y-1">
+                <label className="block text-[11px] font-bold sm:col-span-2">
+                  Ajuste
+                  <select value={c.ajuste ?? "contener"} onChange={(e) => cambiarCapa(c.id, { ajuste: e.target.value as "contener" | "cubrir" })} className="ml-2 px-2 py-1 rounded-lg border text-xs">
+                    <option value="cubrir">Cubrir todo el hero</option>
+                    <option value="contener">Tamaño propio (ancho y posición)</option>
+                  </select>
+                </label>
                 {rango("Profundidad", c.profundidad, (v) => cambiarCapa(c.id, { profundidad: v }))}
                 {rango("Ancho (%)", c.ancho, (v) => cambiarCapa(c.id, { ancho: v }), 5, 100)}
                 {rango("Posición horizontal", c.posX, (v) => cambiarCapa(c.id, { posX: v }))}
