@@ -12,6 +12,32 @@ export type EstiloHeroTitular = "fijo" | "rotador-letras";
 export type ModuloPortadaId = "identidad" | "horarios" | "palabra" | "ministerios" | "noticias" | "contacto";
 export type TipoFondoHero = "canvas" | "efecto-tecnologico" | "capas-profundidad";
 
+/** Movimiento de las capas del hero. */
+export type EfectoCapasHero =
+  | "profundidad"
+  | "direccion-horizontal"
+  | "direccion-vertical"
+  | "alternar"
+  | "zoom"
+  | "flip-3d"
+  | "despliegue-3d"
+  | "elastico"
+  | "scroll"
+  | "flotar";
+
+export const EFECTOS_CAPAS_HERO: { id: EfectoCapasHero; nombre: string; descripcion: string }[] = [
+  { id: "profundidad", nombre: "Profundidad 3D", descripcion: "Las capas se mueven con el cursor a distinta profundidad y el conjunto se inclina." },
+  { id: "direccion-horizontal", nombre: "Dirección horizontal", descripcion: "Solo se mueven de lado a lado, siguiendo el cursor." },
+  { id: "direccion-vertical", nombre: "Dirección vertical", descripcion: "Solo suben y bajan, siguiendo el cursor." },
+  { id: "alternar", nombre: "Alternar", descripcion: "Las capas pares e impares se mueven en sentidos opuestos." },
+  { id: "zoom", nombre: "Zoom", descripcion: "Las capas crecen cuando el cursor se acerca al centro." },
+  { id: "flip-3d", nombre: "Giro 3D", descripcion: "Las capas giran en 3D según la posición del cursor." },
+  { id: "despliegue-3d", nombre: "Despliegue 3D", descripcion: "Giran en sentidos alternados, como un abanico." },
+  { id: "elastico", nombre: "Elástico", descripcion: "Como la profundidad 3D, pero con rebote al moverse." },
+  { id: "scroll", nombre: "Parallax al bajar", descripcion: "Las capas se desplazan al hacer scroll, sin necesidad del cursor." },
+  { id: "flotar", nombre: "Flotar", descripcion: "Movimiento continuo y suave, sin necesidad del cursor." },
+];
+
 /** Imagen PNG con transparencia que se mueve con parallax 3D en el hero. */
 export interface CapaHero {
   id: string;
@@ -137,6 +163,7 @@ export interface EstudioVisualConfig {
   heroCapas?: CapaHero[];
   /** Cuánto se mueven las capas con el cursor, 0-100. */
   heroCapasIntensidad?: number;
+  heroCapasEfecto?: EfectoCapasHero;
   heroEfecto?: EfectoFondo;
   heroConfigEfecto?: Partial<ConfigEfecto>;
   estiloHeroTitular?: EstiloHeroTitular;
@@ -459,6 +486,7 @@ export function hidratarConfiguracion(raw: string | null): ConfiguracionComunida
         ...ev,
         fondoHeroTipo: ev.fondoHeroTipo === "efecto-tecnologico" || ev.fondoHeroTipo === "capas-profundidad" ? ev.fondoHeroTipo : "canvas",
         heroCapas: Array.isArray(ev.heroCapas) ? ev.heroCapas.slice(0, 8) : [],
+        heroCapasEfecto: EFECTOS_CAPAS_HERO.some((e) => e.id === ev.heroCapasEfecto) ? ev.heroCapasEfecto : "profundidad",
         heroEfecto: EFECTOS_HERO.includes(ev.heroEfecto as EfectoFondo) ? (ev.heroEfecto as EfectoFondo) : "constelacion",
         intensidadBloques: ev.intensidadBloques || "moderada",
         modulosPortada: modulosGuardados,
