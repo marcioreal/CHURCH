@@ -22,6 +22,8 @@ export interface CapaHero {
   ancho: number;
   posX: number;
   posY: number;
+  /** "cubrir" ocupa todo el hero; "contener" usa el ancho y alto propios de la imagen. */
+  ajuste?: "contener" | "cubrir";
 }
 export type EstiloNavbarTipo =
   | "editorial-pill"

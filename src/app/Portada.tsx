@@ -658,7 +658,9 @@ export default function Portada({ inicial }: { inicial: string | null }) {
                 config.heroCarrusel && fotosHero.length > 1 ? (
                   <HeroCarrusel imagenes={fotosHero} segundos={config.heroCarruselSegundos ?? 6} alt={config.nombreComunidad} estilo={estiloMedioHero(config)} />
                 ) : (
-                  <img src={config.heroImagen || heroBgFallback} alt={config.nombreComunidad} fetchPriority="high" decoding="async" style={estiloMedioHero(config)} className="w-full h-full object-cover" />
+                  config.heroImagen ? (
+                    <img src={config.heroImagen} alt={config.nombreComunidad} fetchPriority="high" decoding="async" style={estiloMedioHero(config)} className="w-full h-full object-cover" />
+                  ) : null
                 )
               )}
               <div className="absolute inset-0 pointer-events-none" style={{ backgroundColor: paleta.fondoContraste, opacity: (config.heroOverlayOpacidad ?? 75) / 100 }} />

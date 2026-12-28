@@ -42,6 +42,16 @@ function CapaProfundidad({ capa, sx, sy, k, reducir }: { capa: CapaHero; sx: Mot
   const amplitud = reducir ? 0 : f * k * 90;
   const x = useTransform(sx, [-1, 1], [-amplitud, amplitud]);
   const y = useTransform(sy, [-1, 1], [-amplitud * 0.6, amplitud * 0.6]);
+  const cubrir = capa.ajuste === "cubrir";
+  // Al cubrir, la imagen se agranda un poco para que el movimiento no deje bordes vacíos.
+  const estiloImagen = { x, y, translateZ: f * k * 160, scale: cubrir ? 1.12 : 1, transformStyle: "preserve-3d" as const };
+  if (cubrir) {
+    return (
+      <div aria-hidden="true" className="absolute inset-0 overflow-hidden pointer-events-none">
+        <motion.img src={capa.imagen} alt="" draggable={false} decoding="async" style={estiloImagen} className="block w-full h-full object-cover select-none" />
+      </div>
+    );
+  }
   return (
     <div
       aria-hidden="true"
@@ -53,7 +63,7 @@ function CapaProfundidad({ capa, sx, sy, k, reducir }: { capa: CapaHero; sx: Mot
         alt=""
         draggable={false}
         decoding="async"
-        style={{ x, y, translateZ: f * k * 160, transformStyle: "preserve-3d" }}
+        style={estiloImagen}
         className="block w-full h-auto select-none drop-shadow-[0_18px_30px_rgba(0,0,0,0.25)]"
       />
     </div>
