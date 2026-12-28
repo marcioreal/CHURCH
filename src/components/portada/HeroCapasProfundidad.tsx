@@ -17,7 +17,7 @@ export function HeroCapasProfundidad({ capas, intensidad = 50, efecto = "profund
   const muelle = efecto === "elastico" ? { stiffness: 90, damping: 7, mass: 0.7 } : { stiffness: 120, damping: 20, mass: 0.6 };
   const sx = useSpring(mx, muelle);
   const sy = useSpring(my, muelle);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const fase = useMotionValue(0);
   useEffect(() => {
     if (reducir) return;
@@ -97,6 +97,11 @@ function CapaProfundidad({
   const flotY = useTransform(seno, (v) => v * f * k * 45);
   const flotX = useTransform(coseno, (v) => v * f * k * 18);
   const alScroll = useTransform(progreso, [0, 1], [reducir ? 0 : f * k * 260, reducir ? 0 : -f * k * 260]);
+  // Velocidad propia de cada capa: las más cercanas (profundidad alta) recorren más distancia.
+  const velocidad = 0.2 + f * 1.2;
+  const alScrollVelocidad = useTransform(progreso, [0, 1], [reducir ? 0 : velocidad * k * 420, reducir ? 0 : -velocidad * k * 420]);
+  const alScrollEscena = useTransform(progreso, [0, 1], [reducir ? 0 : f * k * 220, reducir ? 0 : -f * k * 320]);
+  const escalaEscena = useTransform(progreso, [0, 1], [base, base * (1 + f * k * 0.3)]);
 
   let movimiento: MotionStyle;
   switch (efecto) {
@@ -120,6 +125,12 @@ function CapaProfundidad({
       break;
     case "scroll":
       movimiento = { y: alScroll };
+      break;
+    case "velocidades-scroll":
+      movimiento = { y: alScrollVelocidad };
+      break;
+    case "escena-profundidad":
+      movimiento = { y: alScrollEscena, scale: escalaEscena };
       break;
     case "flotar":
       movimiento = { x: flotX, y: flotY };
