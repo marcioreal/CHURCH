@@ -211,7 +211,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
   const encabezadoModulo = (mod: ModuloPortadaConfig, base: { eyebrow?: string; title?: string; subtitle?: string }, color: string) => {
     const title = mod.titulo || base.title || "";
     if (!title) return null;
-    return <EditorialSectionHeader eyebrow={mod.eyebrow || base.eyebrow || ""} title={title} subtitle={mod.subtitulo || base.subtitle || undefined} accentColor={color} />;
+    return <EditorialSectionHeader eyebrow={mod.eyebrow || base.eyebrow || ""} title={title} subtitle={mod.subtitulo || base.subtitle || undefined} accentColor={paleta.acentoTexto ?? color} />;
   };
 
   // Vidrio y neumorfismo reemplazan el acabado de las tarjetas.
@@ -381,7 +381,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
           "identidad",
           <>
             <div className="space-y-3">
-              <span style={{ color: paleta.acento }} className="text-xs font-semibold tracking-[0.18em] uppercase block text-center">
+              <span style={{ color: paleta.acentoTexto ?? paleta.acento }} className="text-xs font-semibold tracking-[0.18em] uppercase block text-center">
                 {mod.eyebrow || "Nuestra Visión & Fe"}
               </span>
               <ScrubVerse text={config.scrubCita} colorTexto={sec.oscuro ? "#FFFFFF" : paleta.primario} />
@@ -417,7 +417,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
                         <span style={{ backgroundColor: paleta.secundario, color: paleta.esOscura ? "#090D16" : "#FFFFFF" }} className={`${claseEsquinas} px-3.5 py-1 text-xs font-semibold uppercase tracking-wider`}>
                           {h.dia}
                         </span>
-                        <span style={{ color: paleta.acento }} className="text-sm font-semibold flex items-center gap-1.5 tabular-nums">
+                        <span style={{ color: paleta.acentoTexto ?? paleta.acento }} className="text-sm font-semibold flex items-center gap-1.5 tabular-nums">
                           <Clock className="w-4 h-4" />
                           {h.hora}
                         </span>
@@ -487,7 +487,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
                       <span style={{ backgroundColor: `${paleta.secundario}20`, color: paleta.secundario }} className={`${claseEsquinas} px-2.5 py-1`}>
                         {config.palabraItem.serie}
                       </span>
-                      <span style={{ color: paleta.acento }}>{config.palabraItem.cita}</span>
+                      <span style={{ color: paleta.acentoTexto ?? paleta.acento }}>{config.palabraItem.cita}</span>
                     </div>
                     <h3 className="text-2xl sm:text-3xl font-medium leading-snug">{config.palabraItem.titulo}</h3>
                     <p style={{ color: colorTextoSuave }} className="text-sm sm:text-base leading-relaxed">
@@ -535,7 +535,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
                     <div key={m.id} style={estiloSuperficie(abierto)} className={`${claseEsquinas} border overflow-hidden transition-all`}>
                       <button type="button" aria-expanded={abierto} onClick={() => setAcordeonAbierto(abierto ? null : m.id)} className="w-full p-5 sm:p-6 flex items-center justify-between gap-4 text-left cursor-pointer">
                         <div className="flex items-center gap-4">
-                          <span style={{ color: paleta.acento }} className="text-sm font-bold tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                          <span style={{ color: paleta.acentoTexto ?? paleta.acento }} className="text-sm font-bold tabular-nums">{String(i + 1).padStart(2, "0")}</span>
                           <div>
                             <h3 className="text-lg font-medium">{m.titulo}</h3>
                             <span style={{ color: colorTextoSuave }} className="text-xs">
@@ -663,7 +663,9 @@ export default function Portada({ inicial }: { inicial: string | null }) {
                   ) : null
                 )
               )}
-              <div className="absolute inset-0 pointer-events-none" style={{ backgroundColor: paleta.fondoContraste, opacity: (config.heroOverlayOpacidad ?? 75) / 100 }} />
+              {(config.heroImagen || (config.heroCarrusel && fotosHero.length > 1)) && (
+                <div className="absolute inset-0 pointer-events-none" style={{ backgroundColor: paleta.fondoContraste, opacity: (config.heroOverlayOpacidad ?? 75) / 100 }} />
+              )}
             </div>
           )}
 
@@ -726,7 +728,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
               {(modContacto?.activo ?? true) && (
                 <form onSubmit={enviarSolicitud} style={estiloSuperficie(false)} className={`${claseEsquinas} lg:col-span-6 border p-6 sm:p-8 flex flex-col justify-between gap-4`}>
                   <div className="space-y-1">
-                    <span style={{ color: paleta.acento }} className="text-xs font-semibold uppercase tracking-[0.18em] block">
+                    <span style={{ color: paleta.acentoTexto ?? paleta.acento }} className="text-xs font-semibold uppercase tracking-[0.18em] block">
                       {modCierre.eyebrow || "Estamos para escucharte"}
                     </span>
                     <h2 className="text-2xl sm:text-3xl font-medium">{modCierre.titulo || "Peticiones & Acompañamiento"}</h2>
@@ -762,7 +764,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
               {(modOfrendas?.activo ?? true) && (
                 <div id="ofrendas" style={estiloSuperficie(true)} className={`${claseEsquinas} lg:col-span-6 border p-6 sm:p-8 flex flex-col justify-between gap-5`}>
                   <div className="space-y-3">
-                    <span style={{ color: paleta.acento }} className="text-xs font-semibold uppercase tracking-[0.18em] inline-flex items-center gap-1.5">
+                    <span style={{ color: paleta.acentoTexto ?? paleta.acento }} className="text-xs font-semibold uppercase tracking-[0.18em] inline-flex items-center gap-1.5">
                       <Heart className="w-3.5 h-3.5" /> {config.ofrendaEtiqueta || "Generosidad"}
                     </span>
                     <h2 className="text-2xl sm:text-3xl font-medium">{config.ofrendaTitulo}</h2>
