@@ -276,6 +276,8 @@ export interface PaletaConfig {
   fondo: string;
   fondoAlterno: string;
   fondoContraste: string;
+  /** Color del acento cuando se usa como texto pequeño (debe cumplir contraste); vacío = acento. */
+  acentoTexto?: string;
   muestras: [string, string, string, string];
 }
 
@@ -297,6 +299,7 @@ export const PALETAS_PANTONE: PaletaConfig[] = [
   { id: "culture", nombre: "Culture (Rojo Vino, Hueso & Fucsia)", categoria: "Editorial & Iglesia", esOscura: false, primario: "#5D001E", secundario: "#EE4C7C", acento: "#9A1750", fondo: "#E3E2DF", fondoAlterno: "#E3AFBC", fondoContraste: "#5D001E", muestras: ["#E3E2DF", "#E3AFBC", "#5D001E", "#EE4C7C"] },
   { id: "zumtobel", nombre: "Zumtobel (Gris Rosado & Verde Lima)", categoria: "Editorial & Iglesia", esOscura: false, primario: "#111111", secundario: "#A8435C", acento: "#AFD275", fondo: "#C2CAD0", fondoAlterno: "#C2B9B0", fondoContraste: "#7E685A", muestras: ["#C2CAD0", "#C2B9B0", "#7E685A", "#A8435C"] },
   { id: "fay", nombre: "Fay (Beige, Azul Acero & Gris)", categoria: "Editorial & Iglesia", esOscura: false, primario: "#111111", secundario: "#5D5C61", acento: "#379683", fondo: "#B1A296", fondoAlterno: "#7395AE", fondoContraste: "#557A95", muestras: ["#B1A296", "#7395AE", "#557A95", "#5D5C61"] },
+  { id: "editorial-calida", nombre: "Editorial cálida (Marfil, Verde profundo & Ocre)", categoria: "Editorial & Iglesia", esOscura: false, primario: "#24332F", secundario: "#173F3B", acento: "#B99A58", acentoTexto: "#7A5E2C", fondo: "#F7F5EF", fondoAlterno: "#DFE8DF", fondoContraste: "#173F3B", muestras: ["#F7F5EF", "#DFE8DF", "#173F3B", "#B99A58"] },
 ];
 
 export const ANIMACION_MODULO_DEFAULT: AnimacionModuloConfig = {

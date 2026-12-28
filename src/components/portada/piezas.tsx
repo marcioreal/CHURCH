@@ -182,7 +182,7 @@ export function DetalleModal({
               </button>
             </div>
             <div className="p-6 space-y-3">
-              <span style={{ color: paleta.acento }} className="text-xs font-semibold uppercase block">
+              <span style={{ color: paleta.acentoTexto ?? paleta.acento }} className="text-xs font-semibold uppercase block">
                 {eyebrow}
               </span>
               <h3 className="text-2xl font-medium">{titulo}</h3>

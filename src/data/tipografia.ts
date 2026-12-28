@@ -20,6 +20,7 @@ export const JUEGOS_TIPOGRAFIA: JuegoTipografia[] = [
   { id: "periodismo-digital", nombre: "Periodismo Digital", display: '"Oswald", system-ui, sans-serif', body: '"PT Serif", Georgia, serif', button: '"Oswald", system-ui, sans-serif' },
   { id: "literaria-contemporanea", nombre: "Literaria Contemporánea", display: '"Fraunces", Georgia, serif', body: '"Work Sans", system-ui, sans-serif', button: '"Work Sans", system-ui, sans-serif' },
   { id: "tecnica-editorial", nombre: "Técnica Editorial", display: '"IBM Plex Serif", Georgia, serif', body: '"IBM Plex Sans", system-ui, sans-serif', button: '"IBM Plex Mono", monospace' },
+  { id: "elegancia-cercana", nombre: "Elegancia cercana", display: '"EB Garamond", Georgia, serif', body: '"Inter", system-ui, sans-serif', button: '"Inter", system-ui, sans-serif' },
   { id: "alteix-local", nombre: "Alteix Sans (/public/fonts)", display: '"Alteix Sans Demo", system-ui, sans-serif', body: '"Inter", system-ui, sans-serif', button: '"Alteix Sans Demo", system-ui, sans-serif' },
   { id: "local-public-fonts", nombre: "Fuente Local Personalizada", display: '"FuenteLocalDisplay", Georgia, serif', body: '"FuenteLocalBody", Georgia, serif', button: '"FuenteLocalDisplay", Georgia, serif' },
 ];

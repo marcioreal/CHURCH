@@ -15,6 +15,7 @@ export interface PaletaBase {
   primario: string;
   secundario: string;
   acento: string;
+  acentoTexto?: string;
   fondoContraste: string;
   esOscura: boolean;
 }
@@ -147,7 +148,7 @@ export function NumberedScheduleCard({
         <span style={{ color: paleta.secundario }}>
           {dia}
         </span>
-        <span style={{ color: paleta.acento }}>{hora}</span>
+        <span style={{ color: paleta.acentoTexto ?? paleta.acento }}>{hora}</span>
       </div>
       <h3 className="text-xl font-medium">{titulo}</h3>
       <p className="text-sm opacity-80 leading-relaxed">{desc}</p>

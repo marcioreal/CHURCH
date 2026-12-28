@@ -106,7 +106,7 @@ export function EditorialEventsSection({
 
               <div className="flex-1 min-w-0 space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2.5 text-xs font-semibold">
-                  <span style={{ color: paleta.acento }} className="uppercase tracking-wider">
+                  <span style={{ color: paleta.acentoTexto ?? paleta.acento }} className="uppercase tracking-wider">
                     {ev.tipo}
                   </span>
                   <span className="opacity-40">•</span>
@@ -161,7 +161,7 @@ export function EditorialEventsSection({
 
             <div className="p-6 sm:p-7 space-y-3 flex-1 flex flex-col justify-between">
               <div className="space-y-2">
-                <span style={{ color: paleta.acento }} className="text-xs font-semibold uppercase tracking-wider">
+                <span style={{ color: paleta.acentoTexto ?? paleta.acento }} className="text-xs font-semibold uppercase tracking-wider">
                   {principal.tipo} · {principal.lugarHora}
                 </span>
                 <h3 className="text-2xl font-medium leading-snug">{principal.titulo}</h3>
@@ -193,7 +193,7 @@ export function EditorialEventsSection({
             >
               <FechaBadge ev={ev} paleta={paleta} claseEsquinas={claseEsquinas} size="sm" />
               <div className="min-w-0 flex-1 space-y-1">
-                <span style={{ color: paleta.acento }} className="text-[11px] font-semibold uppercase tracking-wider block">
+                <span style={{ color: paleta.acentoTexto ?? paleta.acento }} className="text-[11px] font-semibold uppercase tracking-wider block">
                   {ev.tipo} · {ev.lugarHora}
                 </span>
                 <h4 className="font-semibold text-base leading-snug truncate">{ev.titulo}</h4>
@@ -234,7 +234,7 @@ export function EditorialEventsSection({
             </div>
             <div className="p-5 space-y-2">
               <span
-                style={{ color: paleta.acento }}
+                style={{ color: paleta.acentoTexto ?? paleta.acento }}
                 className="text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5"
               >
                 <Calendar className="w-3.5 h-3.5" />
