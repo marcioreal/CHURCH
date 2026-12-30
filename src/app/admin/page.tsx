@@ -75,6 +75,11 @@ export default function AdminPage() {
   const [mensajeHero, setMensajeHero] = useState("");
   const [mensajeSeccion, setMensajeSeccion] = useState<Record<string, string>>({});
   const [solicitudes, setSolicitudes] = useState<SolicitudPastoralItem[]>([]);
+  const [errorGuardar, setErrorGuardar] = useState("");
+  const [avisoCarga, setAvisoCarga] = useState("");
+  // Copia de la última versión publicada: sirve para saber si hay cambios sin guardar.
+  const [publicado, setPublicado] = useState("");
+  const sinGuardar = publicado !== "" && JSON.stringify(config) !== publicado;
 
   useEffect(() => {
     const saved = localStorage.getItem(STORAGE_KEY_CMS);
@@ -90,6 +95,7 @@ export default function AdminPage() {
         if (data?.config && typeof data.config === "object") {
           const remota = hidratarConfiguracion(JSON.stringify(data.config));
           setConfig(remota);
+          setPublicado(JSON.stringify(remota));
           localStorage.setItem(STORAGE_KEY_CMS, JSON.stringify(remota));
         }
         if (Array.isArray(data?.solicitudes)) {
@@ -97,7 +103,7 @@ export default function AdminPage() {
           localStorage.setItem(STORAGE_KEY_SOLICITUDES, JSON.stringify(data.solicitudes));
         }
       })
-      .catch(() => {});
+      .catch(() => setAvisoCarga("No pudimos cargar la versión publicada. Lo que ves puede ser una copia de este navegador."));
   }, []);
 
   const estudio = config.estudioVisual || ESTUDIO_VISUAL_DEFAULT;
@@ -408,24 +414,43 @@ export default function AdminPage() {
 
   async function guardarCambios() {
     setGuardando(true);
+    setErrorGuardar("");
     try {
-      localStorage.setItem(STORAGE_KEY_CMS, JSON.stringify(config));
-      window.dispatchEvent(new StorageEvent("storage", { key: STORAGE_KEY_CMS }));
       const res = await fetch("/api/config", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ config }),
       });
       if (!res.ok) {
-        window.alert("No se guardó. Recarga la página e inicia sesión otra vez.");
+        setErrorGuardar(
+          res.status === 401
+            ? "Tu sesión venció. Vuelve a entrar; tus cambios siguen en pantalla."
+            : "No se pudo guardar. Tus cambios siguen en pantalla; intenta de nuevo en unos segundos."
+        );
         return;
       }
+      // Solo se copia en este navegador después de que el servidor confirmó el guardado.
+      localStorage.setItem(STORAGE_KEY_CMS, JSON.stringify(config));
+      window.dispatchEvent(new StorageEvent("storage", { key: STORAGE_KEY_CMS }));
+      setPublicado(JSON.stringify(config));
       setGuardadoOk(true);
       setTimeout(() => setGuardadoOk(false), 3200);
+    } catch {
+      setErrorGuardar("Sin conexión: no se guardó. Tus cambios siguen en pantalla.");
     } finally {
       setGuardando(false);
     }
   }
+
+  // Avisa antes de cerrar o recargar la pestaña si hay cambios sin guardar.
+  useEffect(() => {
+    if (!sinGuardar) return;
+    const avisar = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+    };
+    window.addEventListener("beforeunload", avisar);
+    return () => window.removeEventListener("beforeunload", avisar);
+  }, [sinGuardar]);
 
   function moverModulo(index: number, direccion: -1 | 1) {
     const destino = index + direccion;
@@ -437,16 +462,23 @@ export default function AdminPage() {
   }
 
   async function toggleAtendido(id: number) {
+    const anteriores = solicitudes;
     const actualizadas = solicitudes.map((s) => (s.id === id ? { ...s, atendido: !s.atendido } : s));
     setSolicitudes(actualizadas);
     localStorage.setItem(STORAGE_KEY_SOLICITUDES, JSON.stringify(actualizadas));
     try {
-      await fetch("/api/config", {
+      const res = await fetch("/api/config", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ solicitudes: actualizadas }),
       });
-    } catch {}
+      if (!res.ok) throw new Error(String(res.status));
+    } catch {
+      // Si el servidor no confirma, se devuelve la solicitud a su estado anterior.
+      setSolicitudes(anteriores);
+      localStorage.setItem(STORAGE_KEY_SOLICITUDES, JSON.stringify(anteriores));
+      setErrorGuardar("No se pudo actualizar la solicitud. Intenta de nuevo.");
+    }
   }
 
   const tabs: { id: SeccionAdmin | "superadmin"; label: string }[] = [
@@ -527,11 +559,16 @@ export default function AdminPage() {
               {esSuper && (
                 <button
                   type="button"
-                  onClick={() => setConfig(obtenerPlantillaBase(config.tradicion))}
+                  onClick={() => window.confirm("Esto reemplaza todo el contenido y el diseño por la plantilla base. La portada no cambia hasta que pulses Guardar cambios. ¿Continuar?") && setConfig(obtenerPlantillaBase(config.tradicion))}
                   className="hidden sm:inline-flex px-3.5 py-2 rounded-full border border-slate-300 text-xs font-bold items-center gap-1.5 hover:bg-slate-50 cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" /> Restaurar plantilla
                 </button>
+              )}
+              {sinGuardar && (
+                <span role="status" className="hidden sm:inline text-xs font-bold text-amber-700 bg-amber-50 rounded-full px-3 py-1.5">
+                  Cambios sin guardar
+                </span>
               )}
               <button
                 type="button"
@@ -547,6 +584,19 @@ export default function AdminPage() {
           </div>
         </header>
 
+        {avisoCarga && (
+          <div className="px-4 sm:px-8 pt-4">
+            <div role="status" className="p-3.5 rounded-2xl bg-amber-50 text-amber-900 text-xs font-bold">{avisoCarga}</div>
+          </div>
+        )}
+        {errorGuardar && (
+          <div className="px-4 sm:px-8 pt-4">
+            <div role="alert" className="p-3.5 rounded-2xl bg-rose-600 text-white text-xs font-bold flex items-center justify-between gap-3">
+              <span>{errorGuardar}</span>
+              <button type="button" onClick={() => setErrorGuardar("")} className="underline cursor-pointer shrink-0">Cerrar</button>
+            </div>
+          </div>
+        )}
         {guardadoOk && (
           <div className="px-4 sm:px-8 pt-4">
             <div className="p-3.5 rounded-2xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-2">
@@ -591,6 +641,11 @@ export default function AdminPage() {
               </div>
             </div>
             <h2 className="text-xl font-bold border-b border-slate-100 pb-3">Identidad, Logo, Favicon & Hero</h2>
+            {!esSuper && (
+              <p className="text-xs bg-slate-50 rounded-xl px-3.5 py-2.5 text-slate-600">
+                Los ajustes visuales del hero (colores, altura, posición, filtros y fondo) los administra el equipo de diseño. Aquí puedes cambiar textos, fotos, dirección y mapa.
+              </p>
+            )}
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-bold mb-1">Nombre de la comunidad</label>
@@ -612,6 +667,7 @@ export default function AdminPage() {
                 <label className="block text-xs font-bold mb-1">Titular principal (Hero)</label>
                 <input type="text" value={config.heroTitulo} onChange={(e) => setConfig({ ...config, heroTitulo: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
               </div>
+{esSuper && (<>
               <div>
                 <label className="block text-xs font-bold mb-1">Color del texto del Hero (sobre foto o video)</label>
                 <div className="flex items-center gap-2">
@@ -621,10 +677,12 @@ export default function AdminPage() {
                   <button type="button" onClick={() => setConfig({ ...config, heroTextoColor: "" })} className="px-3 py-2 rounded-lg border text-xs font-bold">Paleta</button>
                 </div>
               </div>
+</>)}
               <div>
                 <label className="block text-xs font-bold mb-1">Palabras rotatorias (coma)</label>
                 <input type="text" value={config.heroHighlight.join(", ")} onChange={(e) => setConfig({ ...config, heroHighlight: e.target.value.split(",").map((w) => w.trim()).filter(Boolean) })} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
               </div>
+{esSuper && (<>
               <div>
                 <label className="block text-xs font-bold mb-1">Color de las palabras rotatorias</label>
                 <div className="flex items-center gap-2">
@@ -634,6 +692,7 @@ export default function AdminPage() {
                   <button type="button" onClick={() => setConfig({ ...config, heroPalabraColor: "" })} className="px-3 py-2 rounded-lg border text-xs font-bold">{config.heroPalabraColor ? "Paleta" : "Paleta ✓"}</button>
                 </div>
               </div>
+</>)}
               <div>
                 <label className="block text-xs font-bold mb-1">Dirección</label>
                 <input type="text" value={config.direccion} onChange={(e) => setConfig({ ...config, direccion: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
@@ -649,6 +708,7 @@ export default function AdminPage() {
                 </div>
                 <p className="text-[11px] text-slate-500 mt-1">Si dejas latitud y longitud vacías, el mapa busca la dirección automáticamente.</p>
               </div>
+{esSuper && (<>
               <div className="grid grid-cols-2 gap-3">
                 <label className="block text-xs font-bold">
                   Texto: horizontal
@@ -679,6 +739,7 @@ export default function AdminPage() {
                   className="w-full"
                 />
               </div>
+</>)}
               <div className="sm:col-span-2 space-y-2">
                 <label className="flex items-center gap-2 text-xs font-bold">
                   <input type="checkbox" checked={Boolean(config.heroCarrusel)} onChange={(e) => setConfig({ ...config, heroCarrusel: e.target.checked })} />
@@ -706,6 +767,7 @@ export default function AdminPage() {
 
               <div className="sm:col-span-2 rounded-2xl border border-slate-200 p-4 space-y-4">
                 <h3 className="text-sm font-bold">Fondo de la portada</h3>
+{esSuper && (<>
                 <div className="grid sm:grid-cols-3 gap-3">
                   {(
                     [
@@ -743,6 +805,7 @@ export default function AdminPage() {
                   </div>
                 </div>
 
+</>)}
                 <div className="relative h-44 rounded-xl overflow-hidden bg-slate-200">
                   {config.heroTipoMedio === "video" && config.heroImagen ? (
                     <video src={config.heroImagen} autoPlay muted loop playsInline style={estiloMedioHero(config)} className="w-full h-full object-cover" />
@@ -756,6 +819,7 @@ export default function AdminPage() {
                   )}
                 </div>
 
+{esSuper && (<>
                 <div className="grid sm:grid-cols-2 gap-3">
                   {(
                     [
@@ -803,6 +867,7 @@ export default function AdminPage() {
                 >
                   Restablecer ajustes de imagen
                 </button>
+</>)}
               </div>
             </div>
           </div>
