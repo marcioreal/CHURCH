@@ -325,6 +325,18 @@ export default function Portada({ inicial }: { inicial: string | null }) {
   const mostrarCierre = (modContacto?.activo ?? true) || (modOfrendas?.activo ?? true);
   // Peticiones y Ofrendas comparten una sola sección: manda la configuración de "contacto".
   const redesConfig = normalizarRedesSociales(estudio.redesSociales);
+  // Con la sección de redes activa y con publicaciones, aparece también en el menú y en el pie.
+  const redesEnMenu =
+    redesConfig.modo === "seccion" &&
+    Boolean(estudio.modulosPortada.find((m) => m.id === "redes")?.activo) &&
+    redesActivas(redesConfig.items).length > 0;
+  const enlacesMenu = (() => {
+    if (!redesEnMenu) return NAV_LINKS_PIE;
+    const copia = [...NAV_LINKS_PIE];
+    const pos = copia.findIndex((l) => l.href === "#contacto");
+    copia.splice(pos < 0 ? copia.length : pos, 0, { href: "#redes", label: "Redes" });
+    return copia;
+  })();
   const modCierre: ModuloPortadaConfig = modContacto ?? ({ id: "contacto", nombre: "", activo: true, fondo: "alterno" } as ModuloPortadaConfig);
 
   // Colores propios de cada sección: si no se definen, manda el estilo de la paleta.
@@ -619,7 +631,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
           "redes",
           <>
             {encabezadoModulo(mod, { eyebrow: "Conéctate", title: "Últimas publicaciones", subtitle: "Lo más reciente de nuestra comunidad en redes" }, paleta.acento)}
-            <RedesSociales items={redesConfig.items} paleta={paleta} claseEsquinas={claseEsquinas} estilo={estiloSuperficie(false)} colorTextoSuave={colorTextoSuave} anim={anim} intensidad={intensidad} />
+            <RedesSociales items={redesConfig.items} paleta={paleta} claseEsquinas={claseEsquinas} estilo={estiloSuperficie(false)} anim={anim} intensidad={intensidad} />
           </>
         );
       }
@@ -668,6 +680,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
           subnombre={config.subnombre}
           paleta={paleta}
           estiloNavbar={estudio.estiloNavbar || "editorial-pill"}
+          enlaces={enlacesMenu}
           colorSobreHero={colorHero}
           menuAltura={estudio.menuAltura}
           colorReposo={estudio.menuColorReposo}
@@ -864,7 +877,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-widest mb-3 opacity-100">Enlaces</h3>
                 <ul className="space-y-2">
-                  {NAV_LINKS_PIE.map((l) => (
+                  {enlacesMenu.map((l) => (
                     <li key={l.href}>
                       <a href={l.href} className="hover:underline">{l.label}</a>
                     </li>

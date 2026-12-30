@@ -19,6 +19,8 @@ interface EditorialNavbarProps {
   /** Color del texto del menú cuando está sobre el hero (solo "solo-letras-morph"). */
   colorSobreHero?: string;
   menuAltura?: AlturaMenuTipo;
+  /** Enlaces del menú; por defecto, las secciones de la portada. */
+  enlaces?: { href: string; label: string }[];
   /** Texto del menú en reposo y al pasar el cursor; vacío = color por defecto. */
   colorReposo?: string;
   colorHover?: string;
@@ -42,6 +44,7 @@ export function EditorialNavbar({
   estiloNavbar = "editorial-pill",
   colorSobreHero,
   menuAltura = "normal",
+  enlaces = NAV_LINKS,
   colorReposo,
   colorHover,
   sinEspaciador = false,
@@ -158,7 +161,7 @@ export function EditorialNavbar({
               onMouseLeave={() => setHoveredHref(null)}
               className="hidden md:flex items-center gap-1 lg:gap-2"
             >
-              {NAV_LINKS.map((item) => {
+              {enlaces.map((item) => {
                 const isHovered = hoveredHref === item.href;
                 const usesUnderline = estiloNavbar !== "editorial-pill";
                 return (
@@ -216,7 +219,7 @@ export function EditorialNavbar({
                 className="md:hidden overflow-hidden border-t border-current/15 px-4 pb-4 pt-2"
               >
                 <div className="flex flex-col gap-1">
-                  {NAV_LINKS.map((item, idx) => (
+                  {enlaces.map((item, idx) => (
                     <motion.a
                       key={item.href}
                       href={item.href}

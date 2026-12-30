@@ -71,15 +71,23 @@ export const REDES_SOCIALES_CATALOGO: { id: RedSocialId; nombre: string }[] = [
   { id: "x", nombre: "X" },
 ];
 
-export interface RedSocialItem {
-  red: RedSocialId;
-  activa: boolean;
-  /** Enlace a la red o a la última publicación. */
+export interface PublicacionRed {
+  id: string;
+  /** Enlace a la publicación (o al perfil). */
   url: string;
   titulo: string;
   fecha: string;
   extracto: string;
+  /** Miniatura: se obtiene automáticamente del sitio o se sube a mano. */
   imagen: string;
+}
+
+export interface RedSocialItem {
+  red: RedSocialId;
+  activa: boolean;
+  /** Varias publicaciones por red; la tarjeta muestra la elegida en "publicacionDestacada". */
+  publicaciones: PublicacionRed[];
+  publicacionDestacada: string;
 }
 
 export interface RedesSocialesConfig {
@@ -89,21 +97,37 @@ export interface RedesSocialesConfig {
   items: RedSocialItem[];
 }
 
+function normalizarPublicacion(p: Partial<PublicacionRed> | null | undefined, i: number): PublicacionRed {
+  return {
+    id: p?.id || `pub-${i}`,
+    url: p?.url ?? "",
+    titulo: p?.titulo ?? "",
+    fecha: p?.fecha ?? "",
+    extracto: p?.extracto ?? "",
+    imagen: p?.imagen ?? "",
+  };
+}
+
+/** Visible publication of a network: the chosen one, or the first one. */
+export function publicacionVisible(item: RedSocialItem): PublicacionRed | undefined {
+  return item.publicaciones.find((p) => p.id === item.publicacionDestacada) ?? item.publicaciones[0];
+}
+
 export function normalizarRedesSociales(r?: Partial<RedesSocialesConfig> | null): RedesSocialesConfig {
   const guardadas = Array.isArray(r?.items) ? r!.items! : [];
   return {
     modo: r?.modo === "pie" ? "pie" : "seccion",
     items: REDES_SOCIALES_CATALOGO.map(({ id }) => {
-      const previa = guardadas.find((i) => i && i.red === id);
-      return {
-        red: id,
-        activa: previa?.activa ?? false,
-        url: previa?.url ?? "",
-        titulo: previa?.titulo ?? "",
-        fecha: previa?.fecha ?? "",
-        extracto: previa?.extracto ?? "",
-        imagen: previa?.imagen ?? "",
-      };
+      const previa = guardadas.find((i) => i && i.red === id) as (Partial<RedSocialItem> & Record<string, unknown>) | undefined;
+      let publicaciones: PublicacionRed[] = Array.isArray(previa?.publicaciones)
+        ? previa!.publicaciones!.map((p, i) => normalizarPublicacion(p, i))
+        : [];
+      // Formato anterior: una sola publicación en los campos de la red.
+      if (!publicaciones.length && previa?.url) {
+        publicaciones = [normalizarPublicacion({ id: "pub-0", url: String(previa.url), titulo: String(previa.titulo ?? ""), fecha: String(previa.fecha ?? ""), extracto: String(previa.extracto ?? ""), imagen: String(previa.imagen ?? "") }, 0)];
+      }
+      const destacada = publicaciones.some((p) => p.id === previa?.publicacionDestacada) ? previa!.publicacionDestacada! : publicaciones[0]?.id ?? "";
+      return { red: id, activa: previa?.activa ?? false, publicaciones, publicacionDestacada: destacada };
     }),
   };
 }
