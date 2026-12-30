@@ -981,6 +981,30 @@ export default function AdminPage() {
                     <option value="floating-island">Isla flotante</option>
                   </select>
                 </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Altura del menú</label>
+                  <select value={estudio.menuAltura || "normal"} onChange={(e) => actualizarEstudio({ menuAltura: e.target.value as "compacto" | "normal" | "amplio" })} className="w-full px-3 py-2.5 rounded-xl border text-xs font-semibold">
+                    <option value="compacto">Compacta</option>
+                    <option value="normal">Normal</option>
+                    <option value="amplio">Amplia</option>
+                  </select>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold mb-1">Texto del menú en reposo</label>
+                    <div className="flex items-center gap-2">
+                      <input type="color" aria-label="Color del texto en reposo" value={estudio.menuColorReposo || "#1f2937"} onChange={(e) => actualizarEstudio({ menuColorReposo: e.target.value })} className="w-10 h-10 rounded-lg border cursor-pointer" />
+                      <button type="button" onClick={() => actualizarEstudio({ menuColorReposo: "" })} className="text-xs font-bold underline cursor-pointer">Por defecto</button>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold mb-1">Texto al pasar el cursor</label>
+                    <div className="flex items-center gap-2">
+                      <input type="color" aria-label="Color del texto al pasar el cursor" value={estudio.menuColorHover || "#d97706"} onChange={(e) => actualizarEstudio({ menuColorHover: e.target.value })} className="w-10 h-10 rounded-lg border cursor-pointer" />
+                      <button type="button" onClick={() => actualizarEstudio({ menuColorHover: "" })} className="text-xs font-bold underline cursor-pointer">Por defecto</button>
+                    </div>
+                  </div>
+                </div>
                 <label className="flex items-center gap-2 text-xs font-bold">
                   <input type="checkbox" checked={Boolean(estudio.heroPantallaCompleta)} onChange={(e) => actualizarEstudio({ heroPantallaCompleta: e.target.checked })} />
                   Hero a pantalla completa (la imagen de fondo ocupa toda la pantalla)

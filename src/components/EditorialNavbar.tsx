@@ -3,7 +3,13 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
-import { EstiloNavbarTipo, PaletaConfig } from "@/data/comunidadData";
+import { AlturaMenuTipo, EstiloNavbarTipo, PaletaConfig } from "@/data/comunidadData";
+
+const ALTURA_MENU: Record<AlturaMenuTipo, string> = {
+  compacto: "h-12 sm:h-14",
+  normal: "h-16 sm:h-20",
+  amplio: "h-20 sm:h-28",
+};
 
 interface EditorialNavbarProps {
   nombreComunidad: React.ReactNode;
@@ -12,6 +18,10 @@ interface EditorialNavbarProps {
   estiloNavbar?: EstiloNavbarTipo;
   /** Color del texto del menú cuando está sobre el hero (solo "solo-letras-morph"). */
   colorSobreHero?: string;
+  menuAltura?: AlturaMenuTipo;
+  /** Texto del menú en reposo y al pasar el cursor; vacío = color por defecto. */
+  colorReposo?: string;
+  colorHover?: string;
   /** Sin el bloque que reserva el alto del menú: el hero empieza detrás de la barra. */
   sinEspaciador?: boolean;
 }
@@ -31,6 +41,9 @@ export function EditorialNavbar({
   paleta,
   estiloNavbar = "editorial-pill",
   colorSobreHero,
+  menuAltura = "normal",
+  colorReposo,
+  colorHover,
   sinEspaciador = false,
 }: EditorialNavbarProps) {
   const [hoveredHref, setHoveredHref] = useState<string | null>(null);
@@ -76,7 +89,10 @@ export function EditorialNavbar({
   // aparece una barra de vidrio translúcido. Si el usuario ya bajó, el texto vuelve al color de la paleta.
   const soloLetras = estiloNavbar === "solo-letras-morph";
   const sobreHero = soloLetras && !scrolled && !mobileOpen;
-  const colorTexto = sobreHero ? colorSobreHero || paleta.primario : paleta.primario;
+  const colorBase = sobreHero ? colorSobreHero || paleta.primario : paleta.primario;
+  const colorTexto = colorReposo || colorBase;
+  const colorAlPasar = colorHover || paleta.secundario;
+  const alturaFila = ALTURA_MENU[menuAltura] || ALTURA_MENU.normal;
   const vidrioSoloLetras = paleta.esOscura ? "rgba(18, 18, 18, 0.86)" : "rgba(255, 255, 255, 0.86)";
 
   const barStyle: React.CSSProperties = sobreHero
@@ -92,7 +108,7 @@ export function EditorialNavbar({
           ? `rgba(18, 18, 18, ${surfaceAlpha})`
           : `rgba(255, 255, 255, ${surfaceAlpha})`,
         borderColor: paleta.esOscura ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.1)",
-        color: paleta.primario,
+        color: colorTexto,
       };
   const claseBarra = sobreHero
     ? "w-full transition-all duration-300"
@@ -116,7 +132,7 @@ export function EditorialNavbar({
         >
           <div
             className={`max-w-6xl mx-auto px-4 sm:px-8 ${
-              scrolled && estiloNavbar === "transparent-morph" ? "h-14 sm:h-16" : "h-16 sm:h-20"
+              scrolled && estiloNavbar === "transparent-morph" ? "h-14 sm:h-16" : alturaFila
             } flex items-center justify-between gap-4 transition-all duration-300`}
           >
             <a href="#" className="min-w-0 shrink-0">
@@ -164,7 +180,7 @@ export function EditorialNavbar({
                       />
                     )}
                     <span
-                      style={{ color: isHovered ? paleta.secundario : colorTexto }}
+                      style={{ color: isHovered ? colorAlPasar : colorTexto }}
                       className="transition-colors duration-200"
                     >
                       {item.label}
@@ -204,7 +220,9 @@ export function EditorialNavbar({
                       animate={{ x: 0, opacity: 1 }}
                       transition={{ delay: idx * 0.03 }}
                       onClick={(e) => irASeccion(e, item.href)}
-                      style={{ color: paleta.primario }}
+                      style={{ color: hoveredHref === item.href ? colorAlPasar : colorTexto }}
+                      onMouseEnter={() => setHoveredHref(item.href)}
+                      onMouseLeave={() => setHoveredHref(null)}
                       className="py-2.5 px-3 rounded-md text-xs font-semibold uppercase tracking-wider hover:bg-current/5 flex items-center justify-between"
                     >
                       <span>{item.label}</span>
@@ -218,7 +236,7 @@ export function EditorialNavbar({
         </nav>
       </header>
 
-      {!sinEspaciador && <div className="h-16 sm:h-20 w-full" aria-hidden="true" />}
+      {!sinEspaciador && <div className={`${alturaFila} w-full`} aria-hidden="true" />}
     </>
   );
 }

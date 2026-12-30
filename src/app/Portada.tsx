@@ -668,6 +668,9 @@ export default function Portada({ inicial }: { inicial: string | null }) {
           paleta={paleta}
           estiloNavbar={estudio.estiloNavbar || "editorial-pill"}
           colorSobreHero={colorHero}
+          menuAltura={estudio.menuAltura}
+          colorReposo={estudio.menuColorReposo}
+          colorHover={estudio.menuColorHover}
           sinEspaciador={estudio.estiloNavbar === "solo-letras-morph"}
         />
 

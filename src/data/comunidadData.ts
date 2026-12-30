@@ -51,6 +51,8 @@ export interface CapaHero {
   /** "cubrir" ocupa todo el hero; "contener" usa el ancho y alto propios de la imagen. */
   ajuste?: "contener" | "cubrir";
 }
+export type AlturaMenuTipo = "compacto" | "normal" | "amplio";
+
 export type EstiloNavbarTipo =
   | "editorial-pill"
   | "transparent-morph"
@@ -225,6 +227,11 @@ export interface EstudioVisualConfig {
   estiloNavbar?: EstiloNavbarTipo;
   /** El hero ocupa toda la altura de la pantalla (100svh) en vez de la altura configurada. */
   heroPantallaCompleta?: boolean;
+  /** Alto de la barra del menú. */
+  menuAltura?: AlturaMenuTipo;
+  /** Color del texto del menú en reposo y al pasar el cursor; vacío = color por defecto. */
+  menuColorReposo?: string;
+  menuColorHover?: string;
   /** Últimas publicaciones por red. Solo lo edita el super admin. */
   redesSociales?: RedesSocialesConfig;
   estiloEventos?: EstiloEventosTipo;
