@@ -888,7 +888,7 @@ export default function AdminPage() {
                 <input type="text" value={h.hora} onChange={(e) => { const c = [...config.horarios]; c[idx] = { ...h, hora: e.target.value }; setConfig({ ...config, horarios: c }); }} className="sm:col-span-2 px-3 py-2 rounded-xl border text-xs" />
                 <input type="text" value={h.titulo} onChange={(e) => { const c = [...config.horarios]; c[idx] = { ...h, titulo: e.target.value }; setConfig({ ...config, horarios: c }); }} className="sm:col-span-4 px-3 py-2 rounded-xl border text-xs font-bold" />
                 <input type="text" value={h.lugar} onChange={(e) => { const c = [...config.horarios]; c[idx] = { ...h, lugar: e.target.value }; setConfig({ ...config, horarios: c }); }} className="sm:col-span-3 px-3 py-2 rounded-xl border text-xs" />
-                <button type="button" onClick={() => setConfig({ ...config, horarios: config.horarios.filter((_, i) => i !== idx) })} className="sm:col-span-1 p-2 text-rose-600 cursor-pointer flex justify-center"><Trash2 className="w-4 h-4" /></button>
+                <button type="button" onClick={() => window.confirm(`¿Borrar el horario "${h.dia} ${h.hora}"?`) && setConfig({ ...config, horarios: config.horarios.filter((_, i) => i !== idx) })} aria-label={`Borrar horario ${h.dia} ${h.hora}`} className="sm:col-span-1 p-2 text-rose-600 cursor-pointer flex justify-center"><Trash2 className="w-4 h-4" /></button>
                 <textarea rows={2} value={h.desc} onChange={(e) => { const c = [...config.horarios]; c[idx] = { ...h, desc: e.target.value }; setConfig({ ...config, horarios: c }); }} className="sm:col-span-12 px-3 py-2 rounded-xl border text-xs" />
               </div>
             ))}
