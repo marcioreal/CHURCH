@@ -2,7 +2,7 @@ import React from "react";
 import { siFacebook, siInstagram, siYoutube, siTiktok, siX } from "simple-icons";
 import { InteractiveEffectCard } from "@/components/InteractiveEffectCard";
 import type { AnimacionModuloConfig, PaletaConfig, RedSocialId, RedSocialItem } from "@/data/comunidadData";
-import { REDES_SOCIALES_CATALOGO, publicacionVisible } from "@/data/comunidadData";
+import { REDES_SOCIALES_CATALOGO } from "@/data/comunidadData";
 
 // Logos oficiales de cada marca (paquete simple-icons). El color de marca viene con el icono.
 const LOGOS: Record<RedSocialId, { path: string; hex: string }> = {
@@ -17,9 +17,8 @@ const LOGOS: Record<RedSocialId, { path: string; hex: string }> = {
 export function redesActivas(items: RedSocialItem[]) {
   return REDES_SOCIALES_CATALOGO.map((c) => {
     const item = items.find((i) => i.red === c.id);
-    const pub = item && item.activa ? publicacionVisible(item) : undefined;
-    return item && pub && pub.url.trim() ? { item, pub, nombre: c.nombre } : null;
-  }).filter((x): x is { item: RedSocialItem; pub: NonNullable<ReturnType<typeof publicacionVisible>>; nombre: string } => x !== null);
+    return item && item.activa && item.url.trim() ? { item, nombre: c.nombre } : null;
+  }).filter((x): x is { item: RedSocialItem; nombre: string } => x !== null);
 }
 
 type IntensidadTarjeta = React.ComponentProps<typeof InteractiveEffectCard>["intensidad"];
@@ -40,7 +39,7 @@ export function RedesSociales({ items, paleta, claseEsquinas, estilo, anim, inte
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-      {activas.map(({ item, pub, nombre }, i) => {
+      {activas.map(({ item, nombre }, i) => {
         const logo = LOGOS[item.red];
         const color = `#${logo.hex}`;
         return (
@@ -53,12 +52,12 @@ export function RedesSociales({ items, paleta, claseEsquinas, estilo, anim, inte
             style={estilo}
             className={`${claseEsquinas} border overflow-hidden flex flex-col`}
           >
-            <a href={pub.url.trim()} target="_blank" rel="noreferrer" className="group flex flex-col justify-between flex-1">
+            <a href={item.url.trim()} target="_blank" rel="noreferrer" className="group flex flex-col justify-between flex-1">
               <div>
                 <div className="aspect-video overflow-hidden relative" style={{ backgroundColor: color }}>
-                  {pub.imagen.trim() && (
+                  {item.imagen.trim() && (
                     <img
-                      src={pub.imagen.trim()}
+                      src={item.imagen.trim()}
                       alt=""
                       loading="lazy"
                       decoding="async"
@@ -79,16 +78,16 @@ export function RedesSociales({ items, paleta, claseEsquinas, estilo, anim, inte
                   </span>
                 </div>
                 <div className="p-5 space-y-2">
-                  <h3 className="text-lg font-medium leading-snug">{pub.titulo.trim() || nombre}</h3>
-                  {pub.extracto.trim() && (
+                  <h3 className="text-lg font-medium leading-snug">{item.titulo.trim() || nombre}</h3>
+                  {item.extracto.trim() && (
                     <p style={{ color: paleta.esOscura ? "rgba(248, 250, 252, 0.78)" : `${paleta.primario}C2` }} className="text-xs leading-relaxed line-clamp-3">
-                      {pub.extracto}
+                      {item.extracto}
                     </p>
                   )}
                 </div>
               </div>
               <div className="px-5 pb-5 pt-3 border-t border-current/15 flex items-center justify-between text-xs font-semibold">
-                <span className="opacity-80">{pub.fecha.trim()}</span>
+                <span className="opacity-80">{item.fecha.trim()}</span>
                 <span style={{ color: paleta.secundario }}>Ver publicación →</span>
               </div>
             </a>
@@ -105,10 +104,10 @@ export function RedesSocialesPie({ items }: { items: RedSocialItem[] }) {
   if (!activas.length) return null;
   return (
     <ul className="flex flex-wrap items-center gap-2.5" aria-label="Redes sociales">
-      {activas.map(({ item, pub, nombre }) => (
+      {activas.map(({ item, nombre }) => (
         <li key={item.red}>
           <a
-            href={pub.url.trim()}
+            href={item.url.trim()}
             target="_blank"
             rel="noreferrer"
             aria-label={nombre}

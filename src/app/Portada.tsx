@@ -31,7 +31,7 @@ import {
   obtenerPaletaActiva,
   obtenerPlantillaBase,
   estiloMedioHero,
-  normalizarRedesSociales,
+  normalizarRedes,
 } from "@/data/comunidadData";
 const HeroCanvasAnimation = dynamic(() => import("@/components/HeroCanvasAnimation"), { ssr: false });
 import { normalizarEfecto } from "@/components/fondos-tech/FondoEfectos";
@@ -324,12 +324,13 @@ export default function Portada({ inicial }: { inicial: string | null }) {
   const modOfrendas = estudio.modulosPortada.find((m) => (m.id as string) === "ofrendas");
   const mostrarCierre = (modContacto?.activo ?? true) || (modOfrendas?.activo ?? true);
   // Peticiones y Ofrendas comparten una sola sección: manda la configuración de "contacto".
-  const redesConfig = normalizarRedesSociales(estudio.redesSociales);
+  const redesItems = normalizarRedes(config.redes).items;
+  const redesModo = estudio.redesModo === "pie" ? "pie" : "seccion";
   // Con la sección de redes activa y con publicaciones, aparece también en el menú y en el pie.
   const redesEnMenu =
-    redesConfig.modo === "seccion" &&
+    redesModo === "seccion" &&
     Boolean(estudio.modulosPortada.find((m) => m.id === "redes")?.activo) &&
-    redesActivas(redesConfig.items).length > 0;
+    redesActivas(redesItems).length > 0;
   const enlacesMenu = (() => {
     if (!redesEnMenu) return NAV_LINKS_PIE;
     const copia = [...NAV_LINKS_PIE];
@@ -624,14 +625,14 @@ export default function Portada({ inicial }: { inicial: string | null }) {
 
       case "redes": {
         // En modo "pie" la sección no se dibuja aquí: los logos van en el pie de página.
-        if (redesConfig.modo === "pie" || !redesActivas(redesConfig.items).length) return null;
+        if (redesModo === "pie" || !redesActivas(redesItems).length) return null;
         return envolverModulo(
           mod,
           idx,
           "redes",
           <>
             {encabezadoModulo(mod, { eyebrow: "Conéctate", title: "Últimas publicaciones", subtitle: "Lo más reciente de nuestra comunidad en redes" }, paleta.acento)}
-            <RedesSociales items={redesConfig.items} paleta={paleta} claseEsquinas={claseEsquinas} estilo={estiloSuperficie(false)} anim={anim} intensidad={intensidad} />
+            <RedesSociales items={redesItems} paleta={paleta} claseEsquinas={claseEsquinas} estilo={estiloSuperficie(false)} anim={anim} intensidad={intensidad} />
           </>
         );
       }
@@ -858,9 +859,9 @@ export default function Portada({ inicial }: { inicial: string | null }) {
                 <p className="text-lg font-semibold">{config.nombreComunidad}</p>
                 <p className="opacity-100">{config.subnombre}</p>
                 <p className="opacity-100">{config.direccion}</p>
-                {redesConfig.modo === "pie" && (
+                {redesModo === "pie" && (
                   <div className="pt-3">
-                    <RedesSocialesPie items={redesConfig.items} />
+                    <RedesSocialesPie items={redesItems} />
                   </div>
                 )}
               </div>

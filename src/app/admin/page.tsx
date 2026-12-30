@@ -27,9 +27,9 @@ import {
   ConfiguracionComunidadData,
   REDES_SOCIALES_CATALOGO,
   RedSocialId,
-  PublicacionRed,
+  ModoRedes,
   RedSocialItem,
-  normalizarRedesSociales,
+  normalizarRedes,
   ESTUDIO_VISUAL_DEFAULT,
   EfectoHoverTarjeta,
   EstiloEsquinas,
@@ -294,79 +294,49 @@ export default function AdminPage() {
       .catch(() => setMensajeSeccion((prev) => ({ ...prev, [modId]: "No se pudo subir." })));
   }
 
-  const redesAdmin = normalizarRedesSociales(estudio.redesSociales);
+  const redesAdmin = normalizarRedes(config.redes);
   const [mensajeMiniatura, setMensajeMiniatura] = useState<Record<string, string>>({});
-  // Las funciones usan la forma funcional de setConfig: así no se pierden cambios hechos mientras carga una miniatura.
-  function editarRedes(fn: (items: RedSocialItem[]) => RedSocialItem[], extra: Partial<{ modo: "seccion" | "pie" }> = {}) {
+  // Forma funcional de setConfig: no se pierden cambios hechos mientras carga una miniatura.
+  function editarRed(red: RedSocialId, cambios: Partial<RedSocialItem>) {
     setConfig((prev) => {
-      const actual = normalizarRedesSociales(prev.estudioVisual?.redesSociales);
-      return {
-        ...prev,
-        estudioVisual: {
-          ...(prev.estudioVisual || ESTUDIO_VISUAL_DEFAULT),
-          redesSociales: { ...actual, ...extra, items: fn(actual.items) },
-        },
-      };
+      const actual = normalizarRedes(prev.redes);
+      return { ...prev, redes: { items: actual.items.map((i) => (i.red === red ? { ...i, ...cambios } : i)) } };
     });
   }
-  function editarRed(red: RedSocialId, cambios: Partial<RedSocialItem>) {
-    editarRedes((items) => items.map((i) => (i.red === red ? { ...i, ...cambios } : i)));
+  function cambiarModoRedes(modo: ModoRedes) {
+    setConfig((prev) => ({ ...prev, estudioVisual: { ...(prev.estudioVisual || ESTUDIO_VISUAL_DEFAULT), redesModo: modo } }));
   }
-  function editarPublicacion(red: RedSocialId, pubId: string, cambios: Partial<PublicacionRed>) {
-    editarRedes((items) => items.map((i) => (i.red === red ? { ...i, publicaciones: i.publicaciones.map((p) => (p.id === pubId ? { ...p, ...cambios } : p)) } : i)));
-  }
-  function agregarPublicacion(red: RedSocialId) {
-    const id = `pub-${Date.now()}`;
-    editarRedes((items) =>
-      items.map((i) =>
-        i.red === red
-          ? { ...i, publicaciones: [...i.publicaciones, { id, url: "", titulo: "", fecha: "", extracto: "", imagen: "" }], publicacionDestacada: i.publicacionDestacada || id }
-          : i
-      )
-    );
-  }
-  function quitarPublicacion(red: RedSocialId, pubId: string) {
-    editarRedes((items) =>
-      items.map((i) => {
-        if (i.red !== red) return i;
-        const restantes = i.publicaciones.filter((p) => p.id !== pubId);
-        return { ...i, publicaciones: restantes, publicacionDestacada: i.publicacionDestacada === pubId ? restantes[0]?.id ?? "" : i.publicacionDestacada };
-      })
-    );
-  }
-  function obtenerMiniatura(red: RedSocialId, pubId: string, url: string) {
-    const clave = `${red}-${pubId}`;
-    setMensajeMiniatura((prev) => ({ ...prev, [clave]: "Buscando miniatura..." }));
+  function obtenerMiniatura(red: RedSocialId, url: string) {
+    setMensajeMiniatura((prev) => ({ ...prev, [red]: "Buscando miniatura..." }));
     fetch(`/api/miniatura?url=${encodeURIComponent(url.trim())}`)
       .then((r) => r.json())
       .then((res) => {
         if (res.ok) {
-          editarPublicacion(red, pubId, { imagen: res.imagen });
-          setMensajeMiniatura((prev) => ({ ...prev, [clave]: "Miniatura lista. Recuerda guardar los cambios." }));
+          editarRed(red, { imagen: res.imagen });
+          setMensajeMiniatura((prev) => ({ ...prev, [red]: "Miniatura lista. Recuerda guardar los cambios." }));
         } else {
-          setMensajeMiniatura((prev) => ({ ...prev, [clave]: res.error || "No se encontró miniatura." }));
+          setMensajeMiniatura((prev) => ({ ...prev, [red]: res.error || "No se encontró miniatura." }));
         }
       })
-      .catch(() => setMensajeMiniatura((prev) => ({ ...prev, [clave]: "No se pudo consultar el enlace." })));
+      .catch(() => setMensajeMiniatura((prev) => ({ ...prev, [red]: "No se pudo consultar el enlace." })));
   }
-  function subirMiniaturaRed(red: RedSocialId, pubId: string, e: React.ChangeEvent<HTMLInputElement>) {
+  function subirMiniaturaRed(red: RedSocialId, e: React.ChangeEvent<HTMLInputElement>) {
     const archivo = e.target.files?.[0];
     if (!archivo) return;
-    const clave = `${red}-${pubId}`;
-    setMensajeMiniatura((prev) => ({ ...prev, [clave]: "Subiendo..." }));
+    setMensajeMiniatura((prev) => ({ ...prev, [red]: "Subiendo..." }));
     const datos = new FormData();
     datos.append("archivo", archivo);
     fetch("/api/subir", { method: "POST", body: datos })
       .then((r) => r.json())
       .then((res) => {
         if (res.ok) {
-          editarPublicacion(red, pubId, { imagen: res.url });
-          setMensajeMiniatura((prev) => ({ ...prev, [clave]: "Miniatura lista. Recuerda guardar los cambios." }));
+          editarRed(red, { imagen: res.url });
+          setMensajeMiniatura((prev) => ({ ...prev, [red]: "Miniatura lista. Recuerda guardar los cambios." }));
         } else {
-          setMensajeMiniatura((prev) => ({ ...prev, [clave]: res.error || "No se pudo subir." }));
+          setMensajeMiniatura((prev) => ({ ...prev, [red]: res.error || "No se pudo subir." }));
         }
       })
-      .catch(() => setMensajeMiniatura((prev) => ({ ...prev, [clave]: "No se pudo subir." })));
+      .catch(() => setMensajeMiniatura((prev) => ({ ...prev, [red]: "No se pudo subir." })));
   }
 
   function cambiarMinisterio(id: number, cambios: Record<string, string>) {
@@ -486,6 +456,7 @@ export default function AdminPage() {
     { id: "horarios", label: "Horarios" },
     { id: "palabra", label: "Palabra / Video" },
     { id: "ministerios", label: "Ministerios" },
+    { id: "redes", label: "Redes sociales" },
     { id: "noticias", label: "Eventos & Noticias" },
     { id: "ofrendas", label: "Ofrendas & Contacto" },
     { id: "bandeja", label: `Bandeja (${solicitudes.filter((s) => !s.atendido).length})` },
@@ -934,6 +905,60 @@ export default function AdminPage() {
                 </button>
                 </div>
               ))}
+            </div>
+          </div>
+        )}
+
+        {tabActiva === "redes" && (
+          <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-5">
+            {editarTextosModulo("redes")}
+            <div className="flex items-center gap-2"><Inbox className="w-5 h-5 text-amber-600" /><h2 className="text-xl font-bold">Redes sociales</h2></div>
+            <p className="text-xs text-slate-600">Activa solo las redes que tiene tu iglesia (por ejemplo, Instagram y YouTube). Cada red aparece una sola vez, con su enlace y su última publicación o su perfil.</p>
+            <p className="text-xs text-amber-800 bg-amber-50 rounded-xl px-3 py-2">
+              Miniatura: "Obtener miniatura del sitio" toma la imagen principal del enlace. Si la red la bloquea (Instagram y Facebook suelen hacerlo), pega la dirección directa de una imagen. Subir archivos todavía no funciona en la web publicada.
+            </p>
+            <div className="grid lg:grid-cols-2 gap-4">
+              {REDES_SOCIALES_CATALOGO.map((c) => {
+                const item = redesAdmin.items.find((i) => i.red === c.id);
+                if (!item) return null;
+                const faltaEnlace = item.activa && !item.url.trim();
+                return (
+                  <div key={c.id} className="p-4 rounded-2xl border space-y-3">
+                    <label className="flex items-center gap-2 text-xs font-bold">
+                      <input type="checkbox" checked={item.activa} onChange={(e) => editarRed(c.id, { activa: e.target.checked })} />
+                      {c.nombre}
+                      <span className="font-semibold text-slate-500">{item.activa ? "(se muestra)" : "(oculta)"}</span>
+                    </label>
+                    <div>
+                      <input
+                        type="text"
+                        aria-label={`Enlace de ${c.nombre}`}
+                        aria-invalid={faltaEnlace}
+                        aria-describedby={faltaEnlace ? `aviso-red-${c.id}` : undefined}
+                        placeholder="Enlace al perfil o a una publicación"
+                        value={item.url}
+                        onChange={(e) => editarRed(c.id, { url: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl border text-xs"
+                      />
+                      {faltaEnlace && <p id={`aviso-red-${c.id}`} className="mt-1 text-xs font-semibold text-rose-700">Para mostrar {c.nombre} en la web, pega su enlace.</p>}
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <button type="button" disabled={!item.url.trim()} onClick={() => obtenerMiniatura(c.id, item.url)} className="px-3 py-2 rounded-xl border bg-white text-xs font-bold cursor-pointer disabled:opacity-40">
+                        Obtener miniatura del sitio
+                      </button>
+                      <label className="px-3 py-2 rounded-xl border bg-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+                        <Upload className="w-3.5 h-3.5" /> Subir miniatura
+                        <input type="file" accept="image/*" onChange={(e) => subirMiniaturaRed(c.id, e)} className="hidden" />
+                      </label>
+                    </div>
+                    <input type="text" aria-label={`Dirección de la miniatura de ${c.nombre}`} placeholder="Dirección de la miniatura" value={item.imagen} onChange={(e) => editarRed(c.id, { imagen: e.target.value })} className="w-full px-3 py-2 rounded-xl border text-xs" />
+                    {mensajeMiniatura[c.id] && <p role="status" className="text-xs font-semibold text-slate-700">{mensajeMiniatura[c.id]}</p>}
+                    <input type="text" aria-label={`Título de ${c.nombre}`} placeholder="Título (opcional)" value={item.titulo} onChange={(e) => editarRed(c.id, { titulo: e.target.value })} className="w-full px-3 py-2 rounded-xl border text-xs" />
+                    <input type="text" aria-label={`Fecha de ${c.nombre}`} placeholder="Fecha (ej. 28 dic)" value={item.fecha} onChange={(e) => editarRed(c.id, { fecha: e.target.value })} className="w-full px-3 py-2 rounded-xl border text-xs" />
+                    <textarea rows={2} aria-label={`Extracto de ${c.nombre}`} placeholder="Extracto breve (opcional)" value={item.extracto} onChange={(e) => editarRed(c.id, { extracto: e.target.value })} className="w-full px-3 py-2 rounded-xl border text-xs" />
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}
@@ -1391,76 +1416,17 @@ export default function AdminPage() {
             </div>
 
             <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-5">
-              <div className="flex items-center gap-2"><Inbox className="w-5 h-5 text-amber-600" /><h2 className="text-lg font-bold">5. Redes Sociales & Últimas Publicaciones</h2></div>
-              <p className="text-xs text-slate-600">Cada red puede tener varias publicaciones. La tarjeta muestra la que elijas en "Publicación que se muestra". La sección aparece en el menú y en la lista de secciones (punto 4).</p>
-              <p className="text-xs text-amber-800 bg-amber-50 rounded-xl px-3 py-2">
-                Miniatura: "Obtener miniatura del sitio" toma la imagen principal del enlace. Si la red la bloquea (Instagram y Facebook suelen hacerlo), pega la dirección directa de una imagen. Subir archivos solo funciona en local, no en el sitio publicado.
-              </p>
+              <div className="flex items-center gap-2"><Inbox className="w-5 h-5 text-amber-600" /><h2 className="text-lg font-bold">5. Redes Sociales: cómo se muestran</h2></div>
+              <p className="text-xs text-slate-600">Aquí eliges el formato y el texto de la sección. Las redes, sus enlaces y miniaturas los edita el cliente en la pestaña "Redes sociales".</p>
               {editarTextosModulo("redes")}
               <div>
                 <label className="block text-xs font-bold mb-1">Mostrar como</label>
-                <select value={redesAdmin.modo} onChange={(e) => editarRedes((items) => items, { modo: e.target.value as "seccion" | "pie" })} className="w-full sm:w-80 px-3 py-2.5 rounded-xl border text-xs font-semibold">
+                <select value={estudio.redesModo || "seccion"} onChange={(e) => cambiarModoRedes(e.target.value as ModoRedes)} className="w-full sm:w-80 px-3 py-2.5 rounded-xl border text-xs font-semibold">
                   <option value="seccion">Sección completa con tarjetas</option>
                   <option value="pie">Solo logos pequeños en el pie de página</option>
                 </select>
               </div>
-              <div className="grid lg:grid-cols-2 gap-4">
-                {REDES_SOCIALES_CATALOGO.map((c) => {
-                  const item = redesAdmin.items.find((i) => i.red === c.id);
-                  if (!item) return null;
-                  return (
-                    <div key={c.id} className="p-4 rounded-2xl border space-y-3">
-                      <label className="flex items-center gap-2 text-xs font-bold">
-                        <input type="checkbox" checked={item.activa} onChange={(e) => editarRed(c.id, { activa: e.target.checked })} />
-                        {c.nombre}
-                      </label>
-                      <div>
-                        <label className="block text-xs font-bold mb-1">Publicación que se muestra</label>
-                        <select value={item.publicacionDestacada} disabled={!item.publicaciones.length} onChange={(e) => editarRed(c.id, { publicacionDestacada: e.target.value })} className="w-full px-3 py-2 rounded-xl border text-xs">
-                          {item.publicaciones.length ? (
-                            item.publicaciones.map((p, n) => (
-                              <option key={p.id} value={p.id}>{`${n + 1}. ${p.titulo || p.url || "Sin título"}`}</option>
-                            ))
-                          ) : (
-                            <option value="">Sin publicaciones</option>
-                          )}
-                        </select>
-                      </div>
-                      {item.publicaciones.map((p, n) => {
-                        const clave = `${c.id}-${p.id}`;
-                        return (
-                          <div key={p.id} className="p-3 rounded-xl bg-slate-50 space-y-2">
-                            <div className="flex items-center justify-between">
-                              <span className="text-xs font-bold">Publicación {n + 1}</span>
-                              <button type="button" onClick={() => window.confirm("¿Borrar esta publicación?") && quitarPublicacion(c.id, p.id)} className="text-rose-600 text-xs font-bold inline-flex items-center gap-1 cursor-pointer">
-                                <Trash2 className="w-3.5 h-3.5" /> Borrar
-                              </button>
-                            </div>
-                            <input type="text" aria-label={`Enlace de la publicación ${n + 1} de ${c.nombre}`} placeholder="Enlace de la publicación" value={p.url} onChange={(e) => editarPublicacion(c.id, p.id, { url: e.target.value })} className="w-full px-3 py-2 rounded-xl border text-xs" />
-                            <div className="flex flex-wrap gap-2">
-                              <button type="button" disabled={!p.url.trim()} onClick={() => obtenerMiniatura(c.id, p.id, p.url)} className="px-3 py-2 rounded-xl border bg-white text-xs font-bold cursor-pointer disabled:opacity-40">
-                                Obtener miniatura del sitio
-                              </button>
-                              <label className="px-3 py-2 rounded-xl border bg-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
-                                <Upload className="w-3.5 h-3.5" /> Subir miniatura
-                                <input type="file" accept="image/*" onChange={(e) => subirMiniaturaRed(c.id, p.id, e)} className="hidden" />
-                              </label>
-                            </div>
-                            <input type="text" aria-label={`Miniatura de la publicación ${n + 1} de ${c.nombre}`} placeholder="URL de la miniatura" value={p.imagen} onChange={(e) => editarPublicacion(c.id, p.id, { imagen: e.target.value })} className="w-full px-3 py-2 rounded-xl border text-xs" />
-                            {mensajeMiniatura[clave] && <p className="text-xs font-semibold text-slate-700">{mensajeMiniatura[clave]}</p>}
-                            <input type="text" aria-label={`Título de la publicación ${n + 1} de ${c.nombre}`} placeholder="Título" value={p.titulo} onChange={(e) => editarPublicacion(c.id, p.id, { titulo: e.target.value })} className="w-full px-3 py-2 rounded-xl border text-xs font-bold" />
-                            <input type="text" aria-label={`Fecha de la publicación ${n + 1} de ${c.nombre}`} placeholder="Fecha (ej. 28 dic)" value={p.fecha} onChange={(e) => editarPublicacion(c.id, p.id, { fecha: e.target.value })} className="w-full px-3 py-2 rounded-xl border text-xs" />
-                            <textarea rows={2} aria-label={`Extracto de la publicación ${n + 1} de ${c.nombre}`} placeholder="Extracto breve" value={p.extracto} onChange={(e) => editarPublicacion(c.id, p.id, { extracto: e.target.value })} className="w-full px-3 py-2 rounded-xl border text-xs" />
-                          </div>
-                        );
-                      })}
-                      <button type="button" onClick={() => agregarPublicacion(c.id)} className="px-3 py-2 rounded-full bg-slate-900 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
-                        <Plus className="w-3.5 h-3.5" /> Agregar publicación
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
+              <p className="text-xs text-slate-600">La sección aparece en el menú cuando tiene al menos una red activa.</p>
             </div>
           </div>
         )}

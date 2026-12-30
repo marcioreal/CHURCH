@@ -3,7 +3,7 @@ import type { ModoFondoSeccion } from "@/components/SectionTransitionWrapper";
 import type { ConfigEfecto, EfectoFondo } from "@/components/fondos-tech/FondoEfectos";
 
 export type PerfilTradicion = "evangelica" | "catolica";
-export type SeccionAdmin = "identidad" | "horarios" | "palabra" | "ministerios" | "noticias" | "ofrendas" | "bandeja";
+export type SeccionAdmin = "identidad" | "horarios" | "palabra" | "ministerios" | "redes" | "noticias" | "ofrendas" | "bandeja";
 export type EstiloEsquinas = "cuadradas" | "suaves" | "redondeadas" | "squircle";
 export type NivelTransparencia = "solido" | "cristal" | "sutil";
 export type TipoEfectos = "destellos" | "glow" | "neon" | "aurora" | "cristal-prisma" | "ninguno";
@@ -71,66 +71,57 @@ export const REDES_SOCIALES_CATALOGO: { id: RedSocialId; nombre: string }[] = [
   { id: "x", nombre: "X" },
 ];
 
-export interface PublicacionRed {
-  id: string;
-  /** Enlace a la publicación (o al perfil). */
+/** Una entrada por red: la última publicación (o el perfil) que muestra la web. */
+export interface RedSocialItem {
+  red: RedSocialId;
+  /** Solo se muestran las redes activas; cada iglesia activa las que tiene. */
+  activa: boolean;
+  /** Enlace a la publicación o al perfil. */
   url: string;
   titulo: string;
   fecha: string;
   extracto: string;
-  /** Miniatura: se obtiene automáticamente del sitio o se sube a mano. */
+  /** Miniatura: se obtiene del sitio o se sube a mano. */
   imagen: string;
 }
 
-export interface RedSocialItem {
-  red: RedSocialId;
-  activa: boolean;
-  /** Varias publicaciones por red; la tarjeta muestra la elegida en "publicacionDestacada". */
-  publicaciones: PublicacionRed[];
-  publicacionDestacada: string;
-}
-
+/** Lista de redes de la iglesia. La edita el cliente en la pestaña "Redes sociales". */
 export interface RedesSocialesConfig {
-  /** "seccion": tarjetas en el cuerpo de la página. "pie": solo logos pequeños en el pie de página. */
-  modo: "seccion" | "pie";
-  /** Siempre una entrada por red del catálogo (ver normalizarRedesSociales). */
   items: RedSocialItem[];
 }
 
-function normalizarPublicacion(p: Partial<PublicacionRed> | null | undefined, i: number): PublicacionRed {
-  return {
-    id: p?.id || `pub-${i}`,
-    url: p?.url ?? "",
-    titulo: p?.titulo ?? "",
-    fecha: p?.fecha ?? "",
-    extracto: p?.extracto ?? "",
-    imagen: p?.imagen ?? "",
-  };
+export type ModoRedes = "seccion" | "pie";
+
+/** Formato anterior (varias publicaciones por red). Solo se usa para migrar datos guardados. */
+export interface RedesSocialesLegadas {
+  modo?: string;
+  items?: Array<Partial<RedSocialItem> & { publicaciones?: Array<Partial<RedSocialItem> & { id?: string }>; publicacionDestacada?: string }>;
 }
 
-/** Visible publication of a network: the chosen one, or the first one. */
-export function publicacionVisible(item: RedSocialItem): PublicacionRed | undefined {
-  return item.publicaciones.find((p) => p.id === item.publicacionDestacada) ?? item.publicaciones[0];
-}
-
-export function normalizarRedesSociales(r?: Partial<RedesSocialesConfig> | null): RedesSocialesConfig {
-  const guardadas = Array.isArray(r?.items) ? r!.items! : [];
+/** Normaliza la lista: siempre una entrada por red del catálogo, y migra el formato anterior. */
+export function normalizarRedes(r?: { items?: unknown } | null): RedesSocialesConfig {
+  const guardadas = (Array.isArray(r?.items) ? r!.items : []) as RedesSocialesLegadas["items"];
   return {
-    modo: r?.modo === "pie" ? "pie" : "seccion",
     items: REDES_SOCIALES_CATALOGO.map(({ id }) => {
-      const previa = guardadas.find((i) => i && i.red === id) as (Partial<RedSocialItem> & Record<string, unknown>) | undefined;
-      let publicaciones: PublicacionRed[] = Array.isArray(previa?.publicaciones)
-        ? previa!.publicaciones!.map((p, i) => normalizarPublicacion(p, i))
-        : [];
-      // Formato anterior: una sola publicación en los campos de la red.
-      if (!publicaciones.length && previa?.url) {
-        publicaciones = [normalizarPublicacion({ id: "pub-0", url: String(previa.url), titulo: String(previa.titulo ?? ""), fecha: String(previa.fecha ?? ""), extracto: String(previa.extracto ?? ""), imagen: String(previa.imagen ?? "") }, 0)];
-      }
-      const destacada = publicaciones.some((p) => p.id === previa?.publicacionDestacada) ? previa!.publicacionDestacada! : publicaciones[0]?.id ?? "";
-      return { red: id, activa: previa?.activa ?? false, publicaciones, publicacionDestacada: destacada };
+      const previa = guardadas?.find((i) => i && i.red === id);
+      // Formato anterior: la publicación elegida pasa a ser la entrada de la red.
+      const elegida = previa?.publicaciones?.length
+        ? previa.publicaciones.find((p) => p.id === previa.publicacionDestacada) ?? previa.publicaciones[0]
+        : undefined;
+      const f = { ...previa, ...elegida };
+      return {
+        red: id,
+        activa: Boolean(previa?.activa),
+        url: String(f.url ?? ""),
+        titulo: String(f.titulo ?? ""),
+        fecha: String(f.fecha ?? ""),
+        extracto: String(f.extracto ?? ""),
+        imagen: String(f.imagen ?? ""),
+      };
     }),
   };
 }
+
 export type EstiloEventosTipo =
   | "agenda-editorial"
   | "destacado-mas-lista"
@@ -253,8 +244,10 @@ export interface EstudioVisualConfig {
   /** Color del texto del menú en reposo y al pasar el cursor; vacío = color por defecto. */
   menuColorReposo?: string;
   menuColorHover?: string;
-  /** Últimas publicaciones por red. Solo lo edita el super admin. */
-  redesSociales?: RedesSocialesConfig;
+  /** Cómo se muestran las redes: tarjetas en la página o solo logos en el pie. Lo edita el super admin. */
+  redesModo?: ModoRedes;
+  /** Formato anterior, solo para migrar. */
+  redesSociales?: RedesSocialesLegadas;
   estiloEventos?: EstiloEventosTipo;
   transicionBloques?: TransicionBloqueTipo;
   intensidadBloques?: Exclude<IntensidadAnimacionBloque, "heredar-global">;
@@ -339,6 +332,8 @@ export interface ConfiguracionComunidadData {
   ofrendaTexto: string;
   datosCuentaOfrenda: string;
   estudioVisual: EstudioVisualConfig;
+  /** Redes sociales de la iglesia (las edita el cliente). */
+  redes?: RedesSocialesConfig;
 }
 
 export interface SolicitudPastoralItem {
@@ -409,7 +404,7 @@ export const ESTUDIO_VISUAL_DEFAULT: EstudioVisualConfig = {
   estiloMarquee: "marquee-infinito",
   estiloNavbar: "editorial-pill",
   heroPantallaCompleta: false,
-  redesSociales: normalizarRedesSociales(null),
+  redesModo: "seccion",
   estiloEventos: "agenda-editorial",
   transicionBloques: "editorial-rise",
   intensidadBloques: "moderada",
@@ -537,8 +532,9 @@ export function obtenerPlantillaBase(tradicion: PerfilTradicion): ConfiguracionC
   const base = CONTENIDO_POR_TRADICION[tradicion];
   return {
     tradicion,
-    pestanasHabilitadas: ["identidad", "horarios", "palabra", "ministerios", "noticias", "ofrendas", "bandeja"],
+    pestanasHabilitadas: ["identidad", "horarios", "palabra", "ministerios", "redes", "noticias", "ofrendas", "bandeja"],
     ...base,
+    redes: normalizarRedes(null),
     heroImagen: "",
     heroOpacidad: 55,
     heroOverlayOpacidad: 75,
@@ -580,6 +576,8 @@ export function hidratarConfiguracion(raw: string | null): ConfiguracionComunida
     return {
       ...base,
       ...parsed,
+      // Formato anterior: las redes estaban dentro de estudioVisual.
+      redes: normalizarRedes(parsed.redes ?? parsed.estudioVisual?.redesSociales),
       tradicion,
       pestanasHabilitadas: parsed.pestanasHabilitadas?.length ? parsed.pestanasHabilitadas : base.pestanasHabilitadas,
       noticiasEventos: parsed.noticiasEventos || base.noticiasEventos,
@@ -593,7 +591,7 @@ export function hidratarConfiguracion(raw: string | null): ConfiguracionComunida
         heroEfecto: EFECTOS_HERO.includes(ev.heroEfecto as EfectoFondo) ? (ev.heroEfecto as EfectoFondo) : "constelacion",
         intensidadBloques: ev.intensidadBloques || "moderada",
         heroPantallaCompleta: Boolean(ev.heroPantallaCompleta),
-        redesSociales: normalizarRedesSociales(ev.redesSociales),
+        redesModo: ev.redesModo === "pie" || ev.redesSociales?.modo === "pie" ? "pie" : "seccion",
         modulosPortada: modulosConRedes,
       },
     };
