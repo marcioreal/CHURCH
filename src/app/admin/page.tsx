@@ -25,6 +25,11 @@ import {
 import {
   ANIMACION_MODULO_DEFAULT,
   ConfiguracionComunidadData,
+  REDES_SOCIALES_CATALOGO,
+  RedSocialId,
+  RedSocialItem,
+  RedesSocialesConfig,
+  normalizarRedesSociales,
   ESTUDIO_VISUAL_DEFAULT,
   EfectoHoverTarjeta,
   EstiloEsquinas,
@@ -281,6 +286,14 @@ export default function AdminPage() {
         setMensajeSeccion((prev) => ({ ...prev, [modId]: `Listo: ${res.url}` }));
       })
       .catch(() => setMensajeSeccion((prev) => ({ ...prev, [modId]: "No se pudo subir." })));
+  }
+
+  const redesAdmin = normalizarRedesSociales(estudio.redesSociales);
+  function cambiarRedSocial(red: RedSocialId, cambios: Partial<RedSocialItem>) {
+    actualizarEstudio({ redesSociales: { ...redesAdmin, items: redesAdmin.items.map((i) => (i.red === red ? { ...i, ...cambios } : i)) } });
+  }
+  function cambiarTextosRedes(cambios: Partial<RedesSocialesConfig>) {
+    actualizarEstudio({ redesSociales: { ...redesAdmin, ...cambios } });
   }
 
   function cambiarMinisterio(id: number, cambios: Record<string, string>) {
@@ -963,10 +976,15 @@ export default function AdminPage() {
                   <select value={estudio.estiloNavbar || "editorial-pill"} onChange={(e) => actualizarEstudio({ estiloNavbar: e.target.value as EstiloNavbarTipo })} className="w-full px-3 py-2.5 rounded-xl border text-xs font-semibold">
                     <option value="editorial-pill">Píldora magnética</option>
                     <option value="transparent-morph">Transparente → Compacto</option>
+                    <option value="solo-letras-morph">Solo letras → Vidrio blanco al bajar</option>
                     <option value="underline-center">Línea al centro</option>
                     <option value="floating-island">Isla flotante</option>
                   </select>
                 </div>
+                <label className="flex items-center gap-2 text-xs font-bold">
+                  <input type="checkbox" checked={Boolean(estudio.heroPantallaCompleta)} onChange={(e) => actualizarEstudio({ heroPantallaCompleta: e.target.checked })} />
+                  Hero a pantalla completa (la imagen de fondo ocupa toda la pantalla)
+                </label>
                 <div>
                   <label className="block text-xs font-bold mb-1">Diseño de Eventos</label>
                   <select value={estudio.estiloEventos || "agenda-editorial"} onChange={(e) => actualizarEstudio({ estiloEventos: e.target.value as EstiloEventosTipo })} className="w-full px-3 py-2.5 rounded-xl border text-xs font-semibold">
@@ -1214,6 +1232,35 @@ export default function AdminPage() {
                   </div>
                 );
               })}
+            </div>
+
+            <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-4">
+              <div className="flex items-center gap-2"><Inbox className="w-5 h-5 text-amber-600" /><h2 className="text-lg font-bold">5. Redes Sociales & Últimas Publicaciones</h2></div>
+              <p className="text-xs text-slate-600">Una entrada por red: pega el enlace de la última publicación, su título, fecha y, si quieres, una imagen. Los logos son los oficiales de cada marca. La sección se muestra u oculta en la lista de secciones (punto 4).</p>
+              <div className="grid sm:grid-cols-3 gap-3">
+                <input type="text" aria-label="Etiqueta de la sección" placeholder="Etiqueta" value={redesAdmin.etiqueta} onChange={(e) => cambiarTextosRedes({ etiqueta: e.target.value })} className="w-full px-3 py-2 rounded-xl border text-xs" />
+                <input type="text" aria-label="Título de la sección" placeholder="Título" value={redesAdmin.titulo} onChange={(e) => cambiarTextosRedes({ titulo: e.target.value })} className="w-full px-3 py-2 rounded-xl border text-xs" />
+                <input type="text" aria-label="Subtítulo de la sección" placeholder="Subtítulo" value={redesAdmin.subtitulo} onChange={(e) => cambiarTextosRedes({ subtitulo: e.target.value })} className="w-full px-3 py-2 rounded-xl border text-xs" />
+              </div>
+              <div className="grid md:grid-cols-2 gap-4">
+                {REDES_SOCIALES_CATALOGO.map((c) => {
+                  const r = redesAdmin.items.find((i) => i.red === c.id);
+                  if (!r) return null;
+                  return (
+                    <div key={c.id} className="p-4 rounded-2xl border space-y-2">
+                      <label className="flex items-center gap-2 text-xs font-bold">
+                        <input type="checkbox" checked={r.activa} onChange={(e) => cambiarRedSocial(c.id, { activa: e.target.checked })} />
+                        {c.nombre}
+                      </label>
+                      <input type="text" aria-label={`Enlace de ${c.nombre}`} placeholder="Enlace (perfil o última publicación)" value={r.url} onChange={(e) => cambiarRedSocial(c.id, { url: e.target.value })} className="w-full px-3 py-2 rounded-xl border text-xs" />
+                      <input type="text" aria-label={`Título de la última publicación de ${c.nombre}`} placeholder="Título de la publicación" value={r.titulo} onChange={(e) => cambiarRedSocial(c.id, { titulo: e.target.value })} className="w-full px-3 py-2 rounded-xl border text-xs font-bold" />
+                      <input type="text" aria-label={`Fecha de ${c.nombre}`} placeholder="Fecha (ej. 28 dic)" value={r.fecha} onChange={(e) => cambiarRedSocial(c.id, { fecha: e.target.value })} className="w-full px-3 py-2 rounded-xl border text-xs" />
+                      <textarea rows={2} aria-label={`Extracto de ${c.nombre}`} placeholder="Extracto breve" value={r.extracto} onChange={(e) => cambiarRedSocial(c.id, { extracto: e.target.value })} className="w-full px-3 py-2 rounded-xl border text-xs" />
+                      <input type="text" aria-label={`Imagen de ${c.nombre}`} placeholder="URL de la imagen (opcional)" value={r.imagen} onChange={(e) => cambiarRedSocial(c.id, { imagen: e.target.value })} className="w-full px-3 py-2 rounded-xl border text-xs" />
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
         )}

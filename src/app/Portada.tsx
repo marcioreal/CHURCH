@@ -31,6 +31,7 @@ import {
   obtenerPaletaActiva,
   obtenerPlantillaBase,
   estiloMedioHero,
+  normalizarRedesSociales,
 } from "@/data/comunidadData";
 const HeroCanvasAnimation = dynamic(() => import("@/components/HeroCanvasAnimation"), { ssr: false });
 import { normalizarEfecto } from "@/components/fondos-tech/FondoEfectos";
@@ -54,6 +55,7 @@ import { obtenerEmbedUrl, KineticCounter, WordToken, ScrubVerse, EditorialSectio
 import { HeroCarrusel } from "@/components/portada/HeroCarrusel";
 import CargaCruz from "@/components/portada/CargaCruz";
 import { HeroCapasProfundidad } from "@/components/portada/HeroCapasProfundidad";
+import { RedesSociales } from "@/components/portada/RedesSociales";
 import dynamic from "next/dynamic";
 // El mapa (MapLibre, varios cientos de KB) y las animaciones del hero solo se cargan cuando se muestran.
 const MapaMarca = dynamic(() => import("@/components/portada/MapaMarca").then((m) => m.MapaMarca), { ssr: false, loading: () => <div aria-hidden="true" className="w-full h-[420px] rounded-2xl bg-current/5" /> });
@@ -607,6 +609,20 @@ export default function Portada({ inicial }: { inicial: string | null }) {
           </>
         );
 
+      case "redes": {
+        const redes = normalizarRedesSociales(estudio.redesSociales);
+        if (!redes.items.some((i) => i.activa && i.url.trim())) return null;
+        return envolverModulo(
+          mod,
+          idx,
+          "redes",
+          <>
+            {encabezadoModulo(mod, { eyebrow: redes.etiqueta, title: redes.titulo, subtitle: redes.subtitulo }, paleta.acento)}
+            <RedesSociales items={redes.items} paleta={paleta} claseEsquinas={claseEsquinas} estilo={estiloSuperficie(false)} colorTextoSuave={colorTextoSuave} />
+          </>
+        );
+      }
+
       case "noticias":
         return envolverModulo(
           mod,
@@ -651,9 +667,11 @@ export default function Portada({ inicial }: { inicial: string | null }) {
           subnombre={config.subnombre}
           paleta={paleta}
           estiloNavbar={estudio.estiloNavbar || "editorial-pill"}
+          colorSobreHero={colorHero}
+          sinEspaciador={estudio.estiloNavbar === "solo-letras-morph"}
         />
 
-        <header style={{ minHeight: `${alturaHeroVh}vh` }} className={`relative flex ${claseHeroV} overflow-hidden px-4 sm:px-8 py-20`}>
+        <header style={{ minHeight: estudio.heroPantallaCompleta ? "100svh" : `${alturaHeroVh}vh` }} className={`relative flex ${claseHeroV} overflow-hidden px-4 sm:px-8 py-20`}>
           {(
             <div className={`absolute inset-0 z-0 overflow-hidden${capa("fondo")}`}>
               {config.heroTipoMedio === "video" && config.heroImagen ? (

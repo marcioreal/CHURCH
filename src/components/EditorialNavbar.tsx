@@ -10,6 +10,10 @@ interface EditorialNavbarProps {
   subnombre: string;
   paleta: PaletaConfig;
   estiloNavbar?: EstiloNavbarTipo;
+  /** Color del texto del menú cuando está sobre el hero (solo "solo-letras-morph"). */
+  colorSobreHero?: string;
+  /** Sin el bloque que reserva el alto del menú: el hero empieza detrás de la barra. */
+  sinEspaciador?: boolean;
 }
 
 const NAV_LINKS = [
@@ -26,6 +30,8 @@ export function EditorialNavbar({
   subnombre,
   paleta,
   estiloNavbar = "editorial-pill",
+  colorSobreHero,
+  sinEspaciador = false,
 }: EditorialNavbarProps) {
   const [hoveredHref, setHoveredHref] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -66,13 +72,35 @@ export function EditorialNavbar({
   const isFloating = estiloNavbar === "floating-island";
   const surfaceAlpha = isTransparentHero ? (paleta.esOscura ? 0.72 : 0.78) : 0.96;
 
-  const barStyle: React.CSSProperties = {
-    backgroundColor: paleta.esOscura
-      ? `rgba(18, 18, 18, ${surfaceAlpha})`
-      : `rgba(255, 255, 255, ${surfaceAlpha})`,
-    borderColor: paleta.esOscura ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.1)",
-    color: paleta.primario,
-  };
+  // "Solo letras": sobre el hero no hay fondo ni borde, solo el texto. Al bajar (o al abrir el menú móvil)
+  // aparece una barra de vidrio translúcido. Si el usuario ya bajó, el texto vuelve al color de la paleta.
+  const soloLetras = estiloNavbar === "solo-letras-morph";
+  const sobreHero = soloLetras && !scrolled && !mobileOpen;
+  const colorTexto = sobreHero ? colorSobreHero || paleta.primario : paleta.primario;
+  const vidrioSoloLetras = paleta.esOscura ? "rgba(18, 18, 18, 0.86)" : "rgba(255, 255, 255, 0.86)";
+
+  const barStyle: React.CSSProperties = sobreHero
+    ? { backgroundColor: "transparent", borderColor: "transparent", color: colorTexto }
+    : soloLetras
+    ? {
+        backgroundColor: vidrioSoloLetras,
+        borderColor: paleta.esOscura ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.08)",
+        color: colorTexto,
+      }
+    : {
+        backgroundColor: paleta.esOscura
+          ? `rgba(18, 18, 18, ${surfaceAlpha})`
+          : `rgba(255, 255, 255, ${surfaceAlpha})`,
+        borderColor: paleta.esOscura ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.1)",
+        color: paleta.primario,
+      };
+  const claseBarra = sobreHero
+    ? "w-full transition-all duration-300"
+    : isFloating
+    ? "max-w-6xl mx-auto rounded-2xl border shadow-xl backdrop-blur-md transition-all duration-300"
+    : soloLetras
+    ? "w-full border-b backdrop-blur-xl shadow-sm transition-all duration-300"
+    : "w-full border-b backdrop-blur-md shadow-sm transition-all duration-300";
 
   return (
     <>
@@ -84,11 +112,7 @@ export function EditorialNavbar({
         <nav
           aria-label="Navegación principal"
           style={barStyle}
-          className={`${
-            isFloating
-              ? "max-w-6xl mx-auto rounded-2xl border shadow-xl backdrop-blur-md"
-              : "w-full border-b backdrop-blur-md shadow-sm"
-          } transition-all duration-300`}
+          className={claseBarra}
         >
           <div
             className={`max-w-6xl mx-auto px-4 sm:px-8 ${
@@ -97,12 +121,12 @@ export function EditorialNavbar({
           >
             <a href="#" className="min-w-0 shrink-0">
               <span
-                style={{ color: paleta.primario }}
+                style={{ color: colorTexto }}
                 className="font-semibold text-base sm:text-lg tracking-tight block truncate"
               >
                 {nombreComunidad}
               </span>
-              <span style={{ color: paleta.primario }} className="text-xs opacity-80 block truncate">
+              <span style={{ color: colorTexto }} className="text-xs opacity-80 block truncate">
                 {subnombre}
               </span>
             </a>
@@ -140,7 +164,7 @@ export function EditorialNavbar({
                       />
                     )}
                     <span
-                      style={{ color: isHovered ? paleta.secundario : paleta.primario }}
+                      style={{ color: isHovered ? paleta.secundario : colorTexto }}
                       className="transition-colors duration-200"
                     >
                       {item.label}
@@ -155,7 +179,7 @@ export function EditorialNavbar({
               onClick={() => setMobileOpen((v) => !v)}
               aria-label={mobileOpen ? "Cerrar menú" : "Abrir menú"}
               aria-expanded={mobileOpen}
-              style={{ color: paleta.primario }}
+              style={{ color: colorTexto }}
               className="md:hidden p-2 rounded-md border border-current/25 cursor-pointer shrink-0"
             >
               {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
@@ -194,7 +218,7 @@ export function EditorialNavbar({
         </nav>
       </header>
 
-      <div className="h-16 sm:h-20 w-full" aria-hidden="true" />
+      {!sinEspaciador && <div className="h-16 sm:h-20 w-full" aria-hidden="true" />}
     </>
   );
 }

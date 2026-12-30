@@ -9,7 +9,7 @@ export type NivelTransparencia = "solido" | "cristal" | "sutil";
 export type TipoEfectos = "destellos" | "glow" | "neon" | "aurora" | "cristal-prisma" | "ninguno";
 export type EstiloMarquee = "estatico" | "marquee-infinito";
 export type EstiloHeroTitular = "fijo" | "rotador-letras";
-export type ModuloPortadaId = "identidad" | "horarios" | "palabra" | "ministerios" | "noticias" | "contacto";
+export type ModuloPortadaId = "identidad" | "horarios" | "palabra" | "ministerios" | "noticias" | "redes" | "contacto";
 export type TipoFondoHero = "canvas" | "efecto-tecnologico" | "capas-profundidad";
 
 /** Movimiento de las capas del hero. */
@@ -54,8 +54,60 @@ export interface CapaHero {
 export type EstiloNavbarTipo =
   | "editorial-pill"
   | "transparent-morph"
+  | "solo-letras-morph"
   | "underline-center"
   | "floating-island";
+
+export type RedSocialId = "facebook" | "instagram" | "youtube" | "tiktok" | "x";
+
+/** Redes que aparecen en la sección "redes", en este orden. El nombre es lo que se muestra; el logo oficial sale de simple-icons. */
+export const REDES_SOCIALES_CATALOGO: { id: RedSocialId; nombre: string }[] = [
+  { id: "facebook", nombre: "Facebook" },
+  { id: "instagram", nombre: "Instagram" },
+  { id: "youtube", nombre: "YouTube" },
+  { id: "tiktok", nombre: "TikTok" },
+  { id: "x", nombre: "X" },
+];
+
+export interface RedSocialItem {
+  red: RedSocialId;
+  activa: boolean;
+  /** Enlace a la red o a la última publicación. */
+  url: string;
+  titulo: string;
+  fecha: string;
+  extracto: string;
+  imagen: string;
+}
+
+export interface RedesSocialesConfig {
+  etiqueta: string;
+  titulo: string;
+  subtitulo: string;
+  /** Siempre una entrada por red del catálogo (ver normalizarRedesSociales). */
+  items: RedSocialItem[];
+}
+
+export function normalizarRedesSociales(r?: Partial<RedesSocialesConfig> | null): RedesSocialesConfig {
+  const guardadas = Array.isArray(r?.items) ? r!.items! : [];
+  return {
+    etiqueta: r?.etiqueta ?? "Conéctate",
+    titulo: r?.titulo ?? "Últimas publicaciones",
+    subtitulo: r?.subtitulo ?? "Lo más reciente de nuestra comunidad en redes",
+    items: REDES_SOCIALES_CATALOGO.map(({ id }) => {
+      const previa = guardadas.find((i) => i && i.red === id);
+      return {
+        red: id,
+        activa: previa?.activa ?? false,
+        url: previa?.url ?? "",
+        titulo: previa?.titulo ?? "",
+        fecha: previa?.fecha ?? "",
+        extracto: previa?.extracto ?? "",
+        imagen: previa?.imagen ?? "",
+      };
+    }),
+  };
+}
 export type EstiloEventosTipo =
   | "agenda-editorial"
   | "destacado-mas-lista"
@@ -171,6 +223,10 @@ export interface EstudioVisualConfig {
   estiloHeroTitular?: EstiloHeroTitular;
   estiloMarquee?: EstiloMarquee;
   estiloNavbar?: EstiloNavbarTipo;
+  /** El hero ocupa toda la altura de la pantalla (100svh) en vez de la altura configurada. */
+  heroPantallaCompleta?: boolean;
+  /** Últimas publicaciones por red. Solo lo edita el super admin. */
+  redesSociales?: RedesSocialesConfig;
   estiloEventos?: EstiloEventosTipo;
   transicionBloques?: TransicionBloqueTipo;
   intensidadBloques?: Exclude<IntensidadAnimacionBloque, "heredar-global">;
@@ -324,6 +380,8 @@ export const ESTUDIO_VISUAL_DEFAULT: EstudioVisualConfig = {
   estiloHeroTitular: "rotador-letras",
   estiloMarquee: "marquee-infinito",
   estiloNavbar: "editorial-pill",
+  heroPantallaCompleta: false,
+  redesSociales: normalizarRedesSociales(null),
   estiloEventos: "agenda-editorial",
   transicionBloques: "editorial-rise",
   intensidadBloques: "moderada",
@@ -333,6 +391,7 @@ export const ESTUDIO_VISUAL_DEFAULT: EstudioVisualConfig = {
     { id: "palabra", nombre: "Mensaje Destacado / Prédica", activo: true, fondo: "base", transicionBloque: "heredar-global", intensidadBloque: "heredar-global", animacion: { entrada: "izquierda", cascada: "rapido", hover: "elevar" } },
     { id: "ministerios", nombre: "Ministerios & Comunidad", activo: true, fondo: "alterno", transicionBloque: "heredar-global", intensidadBloque: "heredar-global", animacion: { entrada: "subir", cascada: "rapido", hover: "bento-parallax" } },
     { id: "noticias", nombre: "Upcoming Events & Noticias", activo: true, fondo: "base", transicionBloque: "heredar-global", intensidadBloque: "heredar-global", animacion: { entrada: "subir", cascada: "rapido", hover: "elevar" } },
+    { id: "redes", nombre: "Redes Sociales & Últimas Publicaciones", activo: true, fondo: "alterno", transicionBloque: "heredar-global", intensidadBloque: "heredar-global", animacion: { entrada: "subir", cascada: "rapido", hover: "elevar" } },
     { id: "contacto", nombre: "Oración, Intenciones & Ofrendas", activo: true, fondo: "alterno", transicionBloque: "heredar-global", intensidadBloque: "heredar-global", animacion: { entrada: "fade", cascada: "pausado", hover: "ninguno" } },
   ],
 };
@@ -480,6 +539,16 @@ export function hidratarConfiguracion(raw: string | null): ConfiguracionComunida
         }))
       : ESTUDIO_VISUAL_DEFAULT.modulosPortada;
     const ev: Partial<EstudioVisualConfig> = parsed.estudioVisual || {};
+    // Configuraciones guardadas antes de existir la sección "redes": se agrega antes de "contacto".
+    const modulosConRedes = modulosGuardados.some((m) => m.id === "redes")
+      ? modulosGuardados
+      : (() => {
+          const redes = ESTUDIO_VISUAL_DEFAULT.modulosPortada.find((m) => m.id === "redes")!;
+          const pos = modulosGuardados.findIndex((m) => m.id === "contacto");
+          const copia = [...modulosGuardados];
+          copia.splice(pos < 0 ? copia.length : pos, 0, redes);
+          return copia;
+        })();
     return {
       ...base,
       ...parsed,
@@ -495,7 +564,9 @@ export function hidratarConfiguracion(raw: string | null): ConfiguracionComunida
         heroCapasEfecto: EFECTOS_CAPAS_HERO.some((e) => e.id === ev.heroCapasEfecto) ? ev.heroCapasEfecto : "profundidad",
         heroEfecto: EFECTOS_HERO.includes(ev.heroEfecto as EfectoFondo) ? (ev.heroEfecto as EfectoFondo) : "constelacion",
         intensidadBloques: ev.intensidadBloques || "moderada",
-        modulosPortada: modulosGuardados,
+        heroPantallaCompleta: Boolean(ev.heroPantallaCompleta),
+        redesSociales: normalizarRedesSociales(ev.redesSociales),
+        modulosPortada: modulosConRedes,
       },
     };
   } catch {
