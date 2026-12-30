@@ -83,9 +83,8 @@ export interface RedSocialItem {
 }
 
 export interface RedesSocialesConfig {
-  etiqueta: string;
-  titulo: string;
-  subtitulo: string;
+  /** "seccion": tarjetas en el cuerpo de la página. "pie": solo logos pequeños en el pie de página. */
+  modo: "seccion" | "pie";
   /** Siempre una entrada por red del catálogo (ver normalizarRedesSociales). */
   items: RedSocialItem[];
 }
@@ -93,9 +92,7 @@ export interface RedesSocialesConfig {
 export function normalizarRedesSociales(r?: Partial<RedesSocialesConfig> | null): RedesSocialesConfig {
   const guardadas = Array.isArray(r?.items) ? r!.items! : [];
   return {
-    etiqueta: r?.etiqueta ?? "Conéctate",
-    titulo: r?.titulo ?? "Últimas publicaciones",
-    subtitulo: r?.subtitulo ?? "Lo más reciente de nuestra comunidad en redes",
+    modo: r?.modo === "pie" ? "pie" : "seccion",
     items: REDES_SOCIALES_CATALOGO.map(({ id }) => {
       const previa = guardadas.find((i) => i && i.red === id);
       return {

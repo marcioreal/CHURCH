@@ -55,7 +55,7 @@ import { obtenerEmbedUrl, KineticCounter, WordToken, ScrubVerse, EditorialSectio
 import { HeroCarrusel } from "@/components/portada/HeroCarrusel";
 import CargaCruz from "@/components/portada/CargaCruz";
 import { HeroCapasProfundidad } from "@/components/portada/HeroCapasProfundidad";
-import { RedesSociales } from "@/components/portada/RedesSociales";
+import { RedesSociales, RedesSocialesPie, redesActivas } from "@/components/portada/RedesSociales";
 import dynamic from "next/dynamic";
 // El mapa (MapLibre, varios cientos de KB) y las animaciones del hero solo se cargan cuando se muestran.
 const MapaMarca = dynamic(() => import("@/components/portada/MapaMarca").then((m) => m.MapaMarca), { ssr: false, loading: () => <div aria-hidden="true" className="w-full h-[420px] rounded-2xl bg-current/5" /> });
@@ -324,6 +324,7 @@ export default function Portada({ inicial }: { inicial: string | null }) {
   const modOfrendas = estudio.modulosPortada.find((m) => (m.id as string) === "ofrendas");
   const mostrarCierre = (modContacto?.activo ?? true) || (modOfrendas?.activo ?? true);
   // Peticiones y Ofrendas comparten una sola sección: manda la configuración de "contacto".
+  const redesConfig = normalizarRedesSociales(estudio.redesSociales);
   const modCierre: ModuloPortadaConfig = modContacto ?? ({ id: "contacto", nombre: "", activo: true, fondo: "alterno" } as ModuloPortadaConfig);
 
   // Colores propios de cada sección: si no se definen, manda el estilo de la paleta.
@@ -610,15 +611,15 @@ export default function Portada({ inicial }: { inicial: string | null }) {
         );
 
       case "redes": {
-        const redes = normalizarRedesSociales(estudio.redesSociales);
-        if (!redes.items.some((i) => i.activa && i.url.trim())) return null;
+        // En modo "pie" la sección no se dibuja aquí: los logos van en el pie de página.
+        if (redesConfig.modo === "pie" || !redesActivas(redesConfig.items).length) return null;
         return envolverModulo(
           mod,
           idx,
           "redes",
           <>
-            {encabezadoModulo(mod, { eyebrow: redes.etiqueta, title: redes.titulo, subtitle: redes.subtitulo }, paleta.acento)}
-            <RedesSociales items={redes.items} paleta={paleta} claseEsquinas={claseEsquinas} estilo={estiloSuperficie(false)} colorTextoSuave={colorTextoSuave} />
+            {encabezadoModulo(mod, { eyebrow: "Conéctate", title: "Últimas publicaciones", subtitle: "Lo más reciente de nuestra comunidad en redes" }, paleta.acento)}
+            <RedesSociales items={redesConfig.items} paleta={paleta} claseEsquinas={claseEsquinas} estilo={estiloSuperficie(false)} colorTextoSuave={colorTextoSuave} anim={anim} intensidad={intensidad} />
           </>
         );
       }
@@ -844,6 +845,11 @@ export default function Portada({ inicial }: { inicial: string | null }) {
                 <p className="text-lg font-semibold">{config.nombreComunidad}</p>
                 <p className="opacity-100">{config.subnombre}</p>
                 <p className="opacity-100">{config.direccion}</p>
+                {redesConfig.modo === "pie" && (
+                  <div className="pt-3">
+                    <RedesSocialesPie items={redesConfig.items} />
+                  </div>
+                )}
               </div>
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-widest mb-3 opacity-100">Horarios</h3>

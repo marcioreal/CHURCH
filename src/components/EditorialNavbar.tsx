@@ -95,7 +95,7 @@ export function EditorialNavbar({
   const alturaFila = ALTURA_MENU[menuAltura] || ALTURA_MENU.normal;
   const vidrioSoloLetras = paleta.esOscura ? "rgba(18, 18, 18, 0.86)" : "rgba(255, 255, 255, 0.86)";
 
-  const barStyle: React.CSSProperties = sobreHero
+  const barStyleBase: React.CSSProperties = sobreHero
     ? { backgroundColor: "transparent", borderColor: "transparent", color: colorTexto }
     : soloLetras
     ? {
@@ -110,6 +110,12 @@ export function EditorialNavbar({
         borderColor: paleta.esOscura ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.1)",
         color: colorTexto,
       };
+  // Colores de reposo y de cursor por variables CSS: el cambio al pasar el cursor no depende de JavaScript.
+  const barStyle = {
+    ...barStyleBase,
+    ["--menu-reposo" as string]: colorTexto,
+    ["--menu-hover" as string]: colorAlPasar,
+  } as React.CSSProperties;
   const claseBarra = sobreHero
     ? "w-full transition-all duration-300"
     : isFloating
@@ -120,6 +126,7 @@ export function EditorialNavbar({
 
   return (
     <>
+      <style>{`.menu-enlace:hover, .menu-enlace:focus-visible { color: var(--menu-hover); }`}</style>
       <header
         className={`fixed top-0 left-0 right-0 z-50 w-full transition-all duration-300 ${
           isFloating ? "pt-3 px-3 sm:px-6" : ""
@@ -160,7 +167,7 @@ export function EditorialNavbar({
                     href={item.href}
                     onClick={(e) => irASeccion(e, item.href)}
                     onMouseEnter={() => setHoveredHref(item.href)}
-                    className="relative px-3 py-2 text-xs uppercase tracking-wider font-semibold transition-colors whitespace-nowrap"
+                    className="menu-enlace relative px-3 py-2 text-xs uppercase tracking-wider font-semibold transition-colors whitespace-nowrap"
                   >
                     {estiloNavbar === "editorial-pill" && isHovered && (
                       <motion.span
@@ -179,10 +186,7 @@ export function EditorialNavbar({
                         className="absolute left-2.5 right-2.5 bottom-1 h-0.5 origin-center rounded-full"
                       />
                     )}
-                    <span
-                      style={{ color: isHovered ? colorAlPasar : colorTexto }}
-                      className="transition-colors duration-200"
-                    >
+                    <span className="transition-colors duration-200">
                       {item.label}
                     </span>
                   </a>
@@ -220,10 +224,7 @@ export function EditorialNavbar({
                       animate={{ x: 0, opacity: 1 }}
                       transition={{ delay: idx * 0.03 }}
                       onClick={(e) => irASeccion(e, item.href)}
-                      style={{ color: hoveredHref === item.href ? colorAlPasar : colorTexto }}
-                      onMouseEnter={() => setHoveredHref(item.href)}
-                      onMouseLeave={() => setHoveredHref(null)}
-                      className="py-2.5 px-3 rounded-md text-xs font-semibold uppercase tracking-wider hover:bg-current/5 flex items-center justify-between"
+                      className="menu-enlace py-2.5 px-3 rounded-md text-xs font-semibold uppercase tracking-wider hover:bg-current/5 flex items-center justify-between"
                     >
                       <span>{item.label}</span>
                       <span style={{ color: paleta.secundario }}>→</span>

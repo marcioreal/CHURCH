@@ -28,7 +28,6 @@ import {
   REDES_SOCIALES_CATALOGO,
   RedSocialId,
   RedSocialItem,
-  RedesSocialesConfig,
   normalizarRedesSociales,
   ESTUDIO_VISUAL_DEFAULT,
   EfectoHoverTarjeta,
@@ -292,8 +291,8 @@ export default function AdminPage() {
   function cambiarRedSocial(red: RedSocialId, cambios: Partial<RedSocialItem>) {
     actualizarEstudio({ redesSociales: { ...redesAdmin, items: redesAdmin.items.map((i) => (i.red === red ? { ...i, ...cambios } : i)) } });
   }
-  function cambiarTextosRedes(cambios: Partial<RedesSocialesConfig>) {
-    actualizarEstudio({ redesSociales: { ...redesAdmin, ...cambios } });
+  function cambiarModoRedes(modo: "seccion" | "pie") {
+    actualizarEstudio({ redesSociales: { ...redesAdmin, modo } });
   }
 
   function cambiarMinisterio(id: number, cambios: Record<string, string>) {
@@ -1261,10 +1260,16 @@ export default function AdminPage() {
             <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-4">
               <div className="flex items-center gap-2"><Inbox className="w-5 h-5 text-amber-600" /><h2 className="text-lg font-bold">5. Redes Sociales & Últimas Publicaciones</h2></div>
               <p className="text-xs text-slate-600">Una entrada por red: pega el enlace de la última publicación, su título, fecha y, si quieres, una imagen. Los logos son los oficiales de cada marca. La sección se muestra u oculta en la lista de secciones (punto 4).</p>
-              <div className="grid sm:grid-cols-3 gap-3">
-                <input type="text" aria-label="Etiqueta de la sección" placeholder="Etiqueta" value={redesAdmin.etiqueta} onChange={(e) => cambiarTextosRedes({ etiqueta: e.target.value })} className="w-full px-3 py-2 rounded-xl border text-xs" />
-                <input type="text" aria-label="Título de la sección" placeholder="Título" value={redesAdmin.titulo} onChange={(e) => cambiarTextosRedes({ titulo: e.target.value })} className="w-full px-3 py-2 rounded-xl border text-xs" />
-                <input type="text" aria-label="Subtítulo de la sección" placeholder="Subtítulo" value={redesAdmin.subtitulo} onChange={(e) => cambiarTextosRedes({ subtitulo: e.target.value })} className="w-full px-3 py-2 rounded-xl border text-xs" />
+              <p className="text-xs text-amber-800 bg-amber-50 rounded-xl px-3 py-2">
+                Imágenes: pega la dirección directa de la imagen (que termine en .jpg, .png o .webp). Los enlaces de Instagram y Facebook suelen bloquearse o caducar; si la imagen no carga, la tarjeta muestra el color de la marca. Subir archivos solo funciona en modo local, no en el sitio publicado.
+              </p>
+              {editarTextosModulo("redes")}
+              <div>
+                <label className="block text-xs font-bold mb-1">Mostrar como</label>
+                <select value={redesAdmin.modo} onChange={(e) => cambiarModoRedes(e.target.value as "seccion" | "pie")} className="w-full sm:w-80 px-3 py-2.5 rounded-xl border text-xs font-semibold">
+                  <option value="seccion">Sección completa con tarjetas</option>
+                  <option value="pie">Solo logos pequeños en el pie de página</option>
+                </select>
               </div>
               <div className="grid md:grid-cols-2 gap-4">
                 {REDES_SOCIALES_CATALOGO.map((c) => {
