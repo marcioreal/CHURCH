@@ -66,6 +66,7 @@ import { normalizarEfecto, type EfectoFondo } from "@/components/fondos-tech/Fon
 import { ControlesEfecto } from "@/components/fondos-tech/ControlesEfecto";
 import { seccionesMesh } from "@/data/comunidadData";
 import { PanelResumen } from "@/components/admin/PanelResumen";
+import { gruposNavegacion } from "@/components/admin/navegacion";
 
 export default function AdminPage() {
   const esSuper = useRol() === "super";
@@ -433,18 +434,8 @@ export default function AdminPage() {
     }
   }
 
-  const tabs: { id: SeccionAdmin | "superadmin"; label: string }[] = [
-    { id: "estadisticas", label: "Resumen" },
-    { id: "identidad", label: "Identidad & Hero" },
-    { id: "horarios", label: "Horarios" },
-    { id: "palabra", label: "Palabra / Video" },
-    { id: "ministerios", label: "Ministerios" },
-    { id: "redes", label: "Redes sociales" },
-    { id: "noticias", label: "Eventos & Noticias" },
-    { id: "ofrendas", label: "Ofrendas & Contacto" },
-    { id: "bandeja", label: `Bandeja (${solicitudes.filter((s) => !s.atendido).length})` },
-    ...(esSuper ? [{ id: "superadmin" as const, label: "✦ Estudio Visual" }] : []),
-  ];
+  const grupos = gruposNavegacion({ esSuper, solicitudesPendientes: solicitudes.filter((s) => !s.atendido).length });
+  const tabs = grupos.flatMap((g) => g.destinos);
 
   // El panel usa las mismas tipografías que la portada.
   const juegoAdmin = JUEGOS_PORTADA[estudioExt.tipografiaId || "editorial-clasica"] || JUEGOS_PORTADA["editorial-clasica"];
@@ -459,6 +450,9 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900 md:flex" style={{ fontFamily: fuenteAdminCuerpo }}>
+      <a href="#contenido-admin" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-full focus:bg-white focus:text-slate-900 focus:text-sm focus:font-bold focus:shadow-lg">
+        Saltar al contenido
+      </a>
       <link rel="stylesheet" href="/fonts/google/fonts.css" precedence="default" />
       <aside
         style={{ backgroundColor: paleta.fondoContraste, color: "#FFFFFF" }}
@@ -473,22 +467,27 @@ export default function AdminPage() {
         </div>
 
         <nav aria-label="Secciones del panel" className="flex md:flex-col gap-1 p-3 overflow-x-auto md:overflow-y-auto md:flex-1">
-          {tabs.map((t) => {
-            const activa = tabActiva === t.id;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setTabActiva(t.id)}
-                aria-current={activa ? "page" : undefined}
-                className={`whitespace-nowrap text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
-                  activa ? "bg-white text-slate-900 shadow-sm" : "text-white/85 hover:bg-white/10"
-                }`}
-              >
-                {t.label}
-              </button>
-            );
-          })}
+          {grupos.map((g) => (
+            <div key={g.id} role="group" aria-label={g.titulo} className="flex md:flex-col gap-1 shrink-0 md:mb-2">
+              <p className="hidden md:block px-3.5 pt-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-white/60">{g.titulo}</p>
+              {g.destinos.map((t) => {
+                const activa = tabActiva === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setTabActiva(t.id)}
+                    aria-current={activa ? "page" : undefined}
+                    className={`whitespace-nowrap text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
+                      activa ? "bg-white text-slate-900 shadow-sm" : "text-white/85 hover:bg-white/10"
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
         <div className="hidden md:block p-4 border-t border-white/15">
@@ -559,7 +558,7 @@ export default function AdminPage() {
           </div>
         )}
 
-      <main className="max-w-5xl px-4 sm:px-8 py-8 space-y-6">
+      <main id="contenido-admin" tabIndex={-1} className="max-w-5xl px-4 sm:px-8 py-8 space-y-6">
         {tabActiva === "estadisticas" && (
           <PanelResumen
             solicitudes={solicitudes}
