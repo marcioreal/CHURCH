@@ -65,11 +65,12 @@ import type { ExtConfig } from "@/data/tipos-estudio";
 import { normalizarEfecto, type EfectoFondo } from "@/components/fondos-tech/FondoEfectos";
 import { ControlesEfecto } from "@/components/fondos-tech/ControlesEfecto";
 import { seccionesMesh } from "@/data/comunidadData";
+import { PanelResumen } from "@/components/admin/PanelResumen";
 
 export default function AdminPage() {
   const esSuper = useRol() === "super";
   const [config, setConfig] = useState<ExtConfig>(() => obtenerPlantillaBase("evangelica"));
-  const [tabActiva, setTabActiva] = useState<SeccionAdmin | "superadmin">("identidad");
+  const [tabActiva, setTabActiva] = useState<SeccionAdmin | "superadmin">("estadisticas");
   const [guardadoOk, setGuardadoOk] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [mensajeHero, setMensajeHero] = useState("");
@@ -433,6 +434,7 @@ export default function AdminPage() {
   }
 
   const tabs: { id: SeccionAdmin | "superadmin"; label: string }[] = [
+    { id: "estadisticas", label: "Resumen" },
     { id: "identidad", label: "Identidad & Hero" },
     { id: "horarios", label: "Horarios" },
     { id: "palabra", label: "Palabra / Video" },
@@ -558,6 +560,15 @@ export default function AdminPage() {
         )}
 
       <main className="max-w-5xl px-4 sm:px-8 py-8 space-y-6">
+        {tabActiva === "estadisticas" && (
+          <PanelResumen
+            solicitudes={solicitudes}
+            ministerios={config.ministerios}
+            modulos={estudio.modulosPortada}
+            redes={redesAdmin.items}
+          />
+        )}
+
         {tabActiva === "identidad" && (
           <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-6">
             {editarTextosModulo("identidad", false)}

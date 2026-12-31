@@ -3,7 +3,7 @@ import type { ModoFondoSeccion } from "@/components/SectionTransitionWrapper";
 import type { ConfigEfecto, EfectoFondo } from "@/components/fondos-tech/FondoEfectos";
 
 export type PerfilTradicion = "evangelica" | "catolica";
-export type SeccionAdmin = "identidad" | "horarios" | "palabra" | "ministerios" | "redes" | "noticias" | "ofrendas" | "bandeja";
+export type SeccionAdmin = "estadisticas" | "identidad" | "horarios" | "palabra" | "ministerios" | "redes" | "noticias" | "ofrendas" | "bandeja";
 export type EstiloEsquinas = "cuadradas" | "suaves" | "redondeadas" | "squircle";
 export type NivelTransparencia = "solido" | "cristal" | "sutil";
 export type TipoEfectos = "destellos" | "glow" | "neon" | "aurora" | "cristal-prisma" | "ninguno";
