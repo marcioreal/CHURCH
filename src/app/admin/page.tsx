@@ -82,8 +82,11 @@ export default function AdminPage() {
   const sinGuardar = publicado !== "" && JSON.stringify(config) !== publicado;
 
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY_CMS);
-    setConfig(hidratarConfiguracion(saved));
+    // Copia vieja de versiones anteriores: ya no se usa, así que se elimina.
+    try {
+      localStorage.removeItem(STORAGE_KEY_CMS);
+    } catch {}
+    setConfig(hidratarConfiguracion(null));
     try {
       const rawSol = localStorage.getItem(STORAGE_KEY_SOLICITUDES);
       if (rawSol) setSolicitudes(JSON.parse(rawSol));
@@ -96,7 +99,6 @@ export default function AdminPage() {
           const remota = hidratarConfiguracion(JSON.stringify(data.config));
           setConfig(remota);
           setPublicado(JSON.stringify(remota));
-          localStorage.setItem(STORAGE_KEY_CMS, JSON.stringify(remota));
         }
         if (Array.isArray(data?.solicitudes)) {
           setSolicitudes(data.solicitudes);
@@ -384,17 +386,17 @@ export default function AdminPage() {
       <div className="grid sm:grid-cols-3 gap-3 p-4 rounded-2xl border bg-slate-50/70">
         <label className="block text-xs font-bold">
           Etiqueta
-          <input type="text" value={mod.eyebrow ?? ""} onChange={(e) => cambiar({ eyebrow: e.target.value })} placeholder="Texto pequeño sobre el título" className={campo} />
+          <input type="text" value={mod.eyebrow ?? ""} onChange={(e) => cambiar({ eyebrow: e.target.value })} aria-label="Texto pequeño sobre el título del módulo" placeholder="Texto pequeño sobre el título" className={campo} />
         </label>
         {conTitulo && (
           <>
             <label className="block text-xs font-bold">
               Título
-              <input type="text" value={mod.titulo ?? ""} onChange={(e) => cambiar({ titulo: e.target.value })} placeholder="Vacío = título por defecto" className={campo} />
+              <input type="text" value={mod.titulo ?? ""} onChange={(e) => cambiar({ titulo: e.target.value })} aria-label="Título del módulo" placeholder="Vacío = título por defecto" className={campo} />
             </label>
             <label className="block text-xs font-bold">
               Subtítulo
-              <input type="text" value={mod.subtitulo ?? ""} onChange={(e) => cambiar({ subtitulo: e.target.value })} placeholder="Vacío = subtítulo por defecto" className={campo} />
+              <input type="text" value={mod.subtitulo ?? ""} onChange={(e) => cambiar({ subtitulo: e.target.value })} aria-label="Subtítulo del módulo" placeholder="Vacío = subtítulo por defecto" className={campo} />
             </label>
           </>
         )}
@@ -429,9 +431,6 @@ export default function AdminPage() {
         );
         return;
       }
-      // Solo se copia en este navegador después de que el servidor confirmó el guardado.
-      localStorage.setItem(STORAGE_KEY_CMS, JSON.stringify(config));
-      window.dispatchEvent(new StorageEvent("storage", { key: STORAGE_KEY_CMS }));
       setPublicado(JSON.stringify(config));
       setGuardadoOk(true);
       setTimeout(() => setGuardadoOk(false), 3200);
@@ -631,10 +630,10 @@ export default function AdminPage() {
                   const campo = "w-full px-3 py-2 rounded-xl border bg-white text-xs font-semibold";
                   return (
                     <div key={i} className="p-4 rounded-2xl border bg-slate-50/70 space-y-2">
-                      <input type="number" value={m.target} onChange={(e) => cambiarMetrica({ target: Number(e.target.value) })} placeholder="Número" className={campo} />
-                      <input type="text" value={m.suffix} onChange={(e) => cambiarMetrica({ suffix: e.target.value })} placeholder="Sufijo (+, %)" className={campo} />
-                      <input type="text" value={m.label} onChange={(e) => cambiarMetrica({ label: e.target.value })} placeholder="Etiqueta" className={campo} />
-                      <input type="text" value={m.sub} onChange={(e) => cambiarMetrica({ sub: e.target.value })} placeholder="Descripción" className={campo} />
+                      <input type="number" value={m.target} onChange={(e) => cambiarMetrica({ target: Number(e.target.value) })} aria-label="Meta numérica de la métrica" placeholder="Número" className={campo} />
+                      <input type="text" value={m.suffix} onChange={(e) => cambiarMetrica({ suffix: e.target.value })} aria-label="Sufijo de la métrica" placeholder="Sufijo (+, %)" className={campo} />
+                      <input type="text" value={m.label} onChange={(e) => cambiarMetrica({ label: e.target.value })} aria-label="Etiqueta de la métrica" placeholder="Etiqueta" className={campo} />
+                      <input type="text" value={m.sub} onChange={(e) => cambiarMetrica({ sub: e.target.value })} aria-label="Descripción de la métrica" placeholder="Descripción" className={campo} />
                     </div>
                   );
                 })}
@@ -657,11 +656,11 @@ export default function AdminPage() {
               </div>
               <div>
                 <label className="block text-xs font-bold mb-1">Logo (URL o /uploads/...)</label>
-                <input type="text" value={config.logoUrl || ""} onChange={(e) => setConfig({ ...config, logoUrl: e.target.value })} placeholder="https://... o /logo.png" className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                <input type="text" value={config.logoUrl || ""} onChange={(e) => setConfig({ ...config, logoUrl: e.target.value })} aria-label="Dirección del logo" placeholder="https://... o /logo.png" className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
               </div>
               <div>
                 <label className="block text-xs font-bold mb-1">Favicon (URL o /favicon.ico)</label>
-                <input type="text" value={config.faviconUrl || ""} onChange={(e) => setConfig({ ...config, faviconUrl: e.target.value })} placeholder="https://... o /favicon.ico" className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                <input type="text" value={config.faviconUrl || ""} onChange={(e) => setConfig({ ...config, faviconUrl: e.target.value })} aria-label="Dirección del favicon" placeholder="https://... o /favicon.ico" className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
               </div>
               <div>
                 <label className="block text-xs font-bold mb-1">Titular principal (Hero)</label>
@@ -697,14 +696,14 @@ export default function AdminPage() {
                 <label className="block text-xs font-bold mb-1">Dirección</label>
                 <input type="text" value={config.direccion} onChange={(e) => setConfig({ ...config, direccion: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
                 <div className="grid grid-cols-2 gap-2 mt-2">
-                  <input type="number" step="any" placeholder="Latitud (ej. -33.45)" value={config.mapaLat ?? ""} onChange={(e) => setConfig({ ...config, mapaLat: e.target.value === "" ? undefined : Number(e.target.value) })} className="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-                  <input type="number" step="any" placeholder="Longitud (ej. -70.66)" value={config.mapaLng ?? ""} onChange={(e) => setConfig({ ...config, mapaLng: e.target.value === "" ? undefined : Number(e.target.value) })} className="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+                  <input type="number" step="any" aria-label="Latitud del mapa" placeholder="Latitud (ej. -33.45)" value={config.mapaLat ?? ""} onChange={(e) => setConfig({ ...config, mapaLat: e.target.value === "" ? undefined : Number(e.target.value) })} className="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+                  <input type="number" step="any" aria-label="Longitud del mapa" placeholder="Longitud (ej. -70.66)" value={config.mapaLng ?? ""} onChange={(e) => setConfig({ ...config, mapaLng: e.target.value === "" ? undefined : Number(e.target.value) })} className="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
                 </div>
-                <input type="text" placeholder="Foto del marcador del mapa (URL o /uploads/...)" value={config.mapaFotoUrl || ""} onChange={(e) => setConfig({ ...config, mapaFotoUrl: e.target.value })} className="w-full mt-2 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+                <input type="text" aria-label="Foto del marcador del mapa" placeholder="Foto del marcador del mapa (URL o /uploads/...)" value={config.mapaFotoUrl || ""} onChange={(e) => setConfig({ ...config, mapaFotoUrl: e.target.value })} className="w-full mt-2 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
                 <div className="grid sm:grid-cols-3 gap-2 mt-2">
-                  <input type="text" placeholder="Etiqueta pequeña" value={config.mapaEtiqueta || ""} onChange={(e) => setConfig({ ...config, mapaEtiqueta: e.target.value })} className="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-                  <input type="text" placeholder="Título (vacío = sin título)" value={config.mapaTitulo || ""} onChange={(e) => setConfig({ ...config, mapaTitulo: e.target.value })} className="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-                  <input type="text" placeholder="Subtítulo" value={config.mapaSubtitulo || ""} onChange={(e) => setConfig({ ...config, mapaSubtitulo: e.target.value })} className="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+                  <input type="text" aria-label="Etiqueta pequeña del mapa" placeholder="Etiqueta pequeña" value={config.mapaEtiqueta || ""} onChange={(e) => setConfig({ ...config, mapaEtiqueta: e.target.value })} className="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+                  <input type="text" aria-label="Título del mapa" placeholder="Título (vacío = sin título)" value={config.mapaTitulo || ""} onChange={(e) => setConfig({ ...config, mapaTitulo: e.target.value })} className="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+                  <input type="text" aria-label="Subtítulo del mapa" placeholder="Subtítulo" value={config.mapaSubtitulo || ""} onChange={(e) => setConfig({ ...config, mapaSubtitulo: e.target.value })} className="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
                 </div>
                 <p className="text-[11px] text-slate-500 mt-1">Si dejas latitud y longitud vacías, el mapa busca la dirección automáticamente.</p>
               </div>
@@ -801,7 +800,7 @@ export default function AdminPage() {
                   </div>
                   <div className="sm:col-span-2">
                     <label className="block text-xs font-bold mb-1">URL de imagen o video</label>
-                    <input type="text" value={config.heroImagen?.startsWith("data:") ? "" : config.heroImagen || ""} onChange={(e) => setConfig({ ...config, heroImagen: e.target.value })} placeholder="https://..." className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                    <input type="text" value={config.heroImagen?.startsWith("data:") ? "" : config.heroImagen || ""} onChange={(e) => setConfig({ ...config, heroImagen: e.target.value })} aria-label="Dirección de la imagen del hero" placeholder="https://..." className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
                   </div>
                 </div>
 
@@ -900,11 +899,11 @@ export default function AdminPage() {
             {editarTextosModulo("palabra")}
             <h2 className="text-xl font-bold">Mensaje Destacado</h2>
             <div className="grid sm:grid-cols-2 gap-4">
-              <input type="text" value={config.palabraItem.serie} onChange={(e) => setConfig({ ...config, palabraItem: { ...config.palabraItem, serie: e.target.value } })} placeholder="Serie" className="px-3.5 py-2.5 rounded-xl border text-sm" />
-              <input type="text" value={config.palabraItem.cita} onChange={(e) => setConfig({ ...config, palabraItem: { ...config.palabraItem, cita: e.target.value } })} placeholder="Cita" className="px-3.5 py-2.5 rounded-xl border text-sm" />
-              <input type="text" value={config.palabraItem.titulo} onChange={(e) => setConfig({ ...config, palabraItem: { ...config.palabraItem, titulo: e.target.value } })} placeholder="Título" className="sm:col-span-2 px-3.5 py-2.5 rounded-xl border text-sm" />
-              <input type="text" value={config.palabraItem.predicador} onChange={(e) => setConfig({ ...config, palabraItem: { ...config.palabraItem, predicador: e.target.value } })} placeholder="Predicador" className="px-3.5 py-2.5 rounded-xl border text-sm" />
-              <input type="text" value={config.palabraItem.urlVideo || ""} onChange={(e) => setConfig({ ...config, palabraItem: { ...config.palabraItem, urlVideo: e.target.value } })} placeholder="URL YouTube" className="px-3.5 py-2.5 rounded-xl border text-sm" />
+              <input type="text" value={config.palabraItem.serie} onChange={(e) => setConfig({ ...config, palabraItem: { ...config.palabraItem, serie: e.target.value } })} aria-label="Serie de la palabra" placeholder="Serie" className="px-3.5 py-2.5 rounded-xl border text-sm" />
+              <input type="text" value={config.palabraItem.cita} onChange={(e) => setConfig({ ...config, palabraItem: { ...config.palabraItem, cita: e.target.value } })} aria-label="Cita de la palabra" placeholder="Cita" className="px-3.5 py-2.5 rounded-xl border text-sm" />
+              <input type="text" value={config.palabraItem.titulo} onChange={(e) => setConfig({ ...config, palabraItem: { ...config.palabraItem, titulo: e.target.value } })} aria-label="Título de la palabra" placeholder="Título" className="sm:col-span-2 px-3.5 py-2.5 rounded-xl border text-sm" />
+              <input type="text" value={config.palabraItem.predicador} onChange={(e) => setConfig({ ...config, palabraItem: { ...config.palabraItem, predicador: e.target.value } })} aria-label="Predicador de la palabra" placeholder="Predicador" className="px-3.5 py-2.5 rounded-xl border text-sm" />
+              <input type="text" value={config.palabraItem.urlVideo || ""} onChange={(e) => setConfig({ ...config, palabraItem: { ...config.palabraItem, urlVideo: e.target.value } })} aria-label="Enlace de YouTube de la palabra" placeholder="URL YouTube" className="px-3.5 py-2.5 rounded-xl border text-sm" />
               <textarea rows={3} value={config.palabraItem.resumen} onChange={(e) => setConfig({ ...config, palabraItem: { ...config.palabraItem, resumen: e.target.value } })} className="sm:col-span-2 px-3.5 py-2.5 rounded-xl border text-sm" />
             </div>
           </div>
@@ -967,17 +966,17 @@ export default function AdminPage() {
             {editarTextosModulo("contacto")}
             <h2 className="text-xl font-bold">Generosidad, Transferencia & Mercado Pago</h2>
             <input type="text" value={config.ofrendaTitulo} onChange={(e) => setConfig({ ...config, ofrendaTitulo: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
-            <input type="text" value={config.ofrendaEtiqueta ?? ""} onChange={(e) => setConfig({ ...config, ofrendaEtiqueta: e.target.value })} placeholder="Etiqueta pequeña (por defecto: Generosidad)" className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+            <input type="text" value={config.ofrendaEtiqueta ?? ""} onChange={(e) => setConfig({ ...config, ofrendaEtiqueta: e.target.value })} aria-label="Etiqueta pequeña de ofrendas" placeholder="Etiqueta pequeña (por defecto: Generosidad)" className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
             <textarea rows={2} value={config.ofrendaTexto} onChange={(e) => setConfig({ ...config, ofrendaTexto: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
             <textarea rows={2} value={config.datosCuentaOfrenda} onChange={(e) => setConfig({ ...config, datosCuentaOfrenda: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
             <div className="grid sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
               <div>
                 <label className="block text-xs font-bold mb-1">Enlace externo de donación (Mercado Pago, etc.)</label>
-                <input type="url" value={config.ofrendaUrlExterna || ""} onChange={(e) => setConfig({ ...config, ofrendaUrlExterna: e.target.value })} placeholder="https://mpago.la/..." className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+                <input type="url" value={config.ofrendaUrlExterna || ""} onChange={(e) => setConfig({ ...config, ofrendaUrlExterna: e.target.value })} aria-label="Enlace externo de ofrendas" placeholder="https://mpago.la/..." className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
               </div>
               <div>
                 <label className="block text-xs font-bold mb-1">Texto del botón de pago</label>
-                <input type="text" value={config.ofrendaBotonTexto || ""} onChange={(e) => setConfig({ ...config, ofrendaBotonTexto: e.target.value })} placeholder="Donar con Mercado Pago" className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+                <input type="text" value={config.ofrendaBotonTexto || ""} onChange={(e) => setConfig({ ...config, ofrendaBotonTexto: e.target.value })} aria-label="Texto del botón de ofrendas" placeholder="Donar con Mercado Pago" className="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
               </div>
             </div>
           </div>
@@ -1060,8 +1059,8 @@ export default function AdminPage() {
 
               {estudioExt.tipografiaId === "local-public-fonts" && (
                 <div className="grid sm:grid-cols-2 gap-3 pt-2">
-                  <input type="text" value={estudioExt.fuenteLocalDisplayUrl || ""} onChange={(e) => actualizarEstudio({ fuenteLocalDisplayUrl: e.target.value })} placeholder="/fonts/AlteixsansRegulardemo-E4j1n.otf" className="px-3.5 py-2.5 rounded-xl border text-xs" />
-                  <input type="text" value={estudioExt.fuenteLocalBodyUrl || ""} onChange={(e) => actualizarEstudio({ fuenteLocalBodyUrl: e.target.value })} placeholder="/fonts/MiCuerpo.woff2" className="px-3.5 py-2.5 rounded-xl border text-xs" />
+                  <input type="text" value={estudioExt.fuenteLocalDisplayUrl || ""} onChange={(e) => actualizarEstudio({ fuenteLocalDisplayUrl: e.target.value })} aria-label="Ruta local de la fuente de títulos" placeholder="/fonts/AlteixsansRegulardemo-E4j1n.otf" className="px-3.5 py-2.5 rounded-xl border text-xs" />
+                  <input type="text" value={estudioExt.fuenteLocalBodyUrl || ""} onChange={(e) => actualizarEstudio({ fuenteLocalBodyUrl: e.target.value })} aria-label="Ruta local de la fuente de cuerpo" placeholder="/fonts/MiCuerpo.woff2" className="px-3.5 py-2.5 rounded-xl border text-xs" />
                 </div>
               )}
             </div>
@@ -1356,7 +1355,7 @@ export default function AdminPage() {
                       <div className="grid sm:grid-cols-12 gap-3 items-center">
                         {mod.fondoModo === "foto-estatica" ? (
                           <>
-                            <input type="text" value={mod.fondoImagenUrl || ""} onChange={(e) => patchModulo({ fondoImagenUrl: e.target.value })} placeholder="URL de foto o /uploads/..." className="sm:col-span-6 px-3 py-2 rounded-xl border bg-white text-xs" />
+                            <input type="text" value={mod.fondoImagenUrl || ""} onChange={(e) => patchModulo({ fondoImagenUrl: e.target.value })} aria-label="Foto de fondo del módulo" placeholder="URL de foto o /uploads/..." className="sm:col-span-6 px-3 py-2 rounded-xl border bg-white text-xs" />
                             <label className="sm:col-span-3 px-3 py-2 rounded-xl border bg-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer">
                               <Upload className="w-3.5 h-3.5" /> Subir foto
                               <input type="file" accept="image/*" onChange={(e) => subirMedioSeccion(mod.id, "imagen", e)} className="hidden" />
@@ -1364,7 +1363,7 @@ export default function AdminPage() {
                           </>
                         ) : (
                           <>
-                            <input type="text" value={mod.fondoVideoUrl || ""} onChange={(e) => patchModulo({ fondoVideoUrl: e.target.value })} placeholder="URL de video (.mp4/.webm) o /uploads/..." className="sm:col-span-6 px-3 py-2 rounded-xl border bg-white text-xs" />
+                            <input type="text" value={mod.fondoVideoUrl || ""} onChange={(e) => patchModulo({ fondoVideoUrl: e.target.value })} aria-label="Video de fondo del módulo" placeholder="URL de video (.mp4/.webm) o /uploads/..." className="sm:col-span-6 px-3 py-2 rounded-xl border bg-white text-xs" />
                             <label className="sm:col-span-3 px-3 py-2 rounded-xl border bg-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer">
                               <Upload className="w-3.5 h-3.5" /> Subir video
                               <input type="file" accept="video/mp4,video/webm" onChange={(e) => subirMedioSeccion(mod.id, "video", e)} className="hidden" />
