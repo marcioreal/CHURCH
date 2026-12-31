@@ -320,25 +320,6 @@ export default function AdminPage() {
       })
       .catch(() => setMensajeMiniatura((prev) => ({ ...prev, [red]: "No se pudo consultar el enlace." })));
   }
-  function subirMiniaturaRed(red: RedSocialId, e: React.ChangeEvent<HTMLInputElement>) {
-    const archivo = e.target.files?.[0];
-    if (!archivo) return;
-    setMensajeMiniatura((prev) => ({ ...prev, [red]: "Subiendo..." }));
-    const datos = new FormData();
-    datos.append("archivo", archivo);
-    fetch("/api/subir", { method: "POST", body: datos })
-      .then((r) => r.json())
-      .then((res) => {
-        if (res.ok) {
-          editarRed(red, { imagen: res.url });
-          setMensajeMiniatura((prev) => ({ ...prev, [red]: "Miniatura lista. Recuerda guardar los cambios." }));
-        } else {
-          setMensajeMiniatura((prev) => ({ ...prev, [red]: res.error || "No se pudo subir." }));
-        }
-      })
-      .catch(() => setMensajeMiniatura((prev) => ({ ...prev, [red]: "No se pudo subir." })));
-  }
-
   function cambiarMinisterio(id: number, cambios: Record<string, string>) {
     setConfig((prev) => ({ ...prev, ministerios: prev.ministerios.map((m) => (m.id === id ? { ...m, ...cambios } : m)) }));
   }
@@ -915,7 +896,7 @@ export default function AdminPage() {
             <div className="flex items-center gap-2"><Inbox className="w-5 h-5 text-amber-600" /><h2 className="text-xl font-bold">Redes sociales</h2></div>
             <p className="text-xs text-slate-600">Activa solo las redes que tiene tu iglesia (por ejemplo, Instagram y YouTube). Cada red aparece una sola vez, con su enlace y su última publicación o su perfil.</p>
             <p className="text-xs text-amber-800 bg-amber-50 rounded-xl px-3 py-2">
-              Miniatura: "Obtener miniatura del sitio" toma la imagen principal del enlace. Si la red la bloquea (Instagram y Facebook suelen hacerlo), pega la dirección directa de una imagen. Subir archivos todavía no funciona en la web publicada.
+              Miniatura: "Obtener miniatura del sitio" toma la imagen principal del enlace. Si la red la bloquea (Instagram y Facebook suelen hacerlo), pega la dirección directa de una imagen.
             </p>
             <div className="grid lg:grid-cols-2 gap-4">
               {REDES_SOCIALES_CATALOGO.map((c) => {
@@ -946,10 +927,6 @@ export default function AdminPage() {
                       <button type="button" disabled={!item.url.trim()} onClick={() => obtenerMiniatura(c.id, item.url)} className="px-3 py-2 rounded-xl border bg-white text-xs font-bold cursor-pointer disabled:opacity-40">
                         Obtener miniatura del sitio
                       </button>
-                      <label className="px-3 py-2 rounded-xl border bg-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
-                        <Upload className="w-3.5 h-3.5" /> Subir miniatura
-                        <input type="file" accept="image/*" onChange={(e) => subirMiniaturaRed(c.id, e)} className="hidden" />
-                      </label>
                     </div>
                     <input type="text" aria-label={`Dirección de la miniatura de ${c.nombre}`} placeholder="Dirección de la miniatura" value={item.imagen} onChange={(e) => editarRed(c.id, { imagen: e.target.value })} className="w-full px-3 py-2 rounded-xl border text-xs" />
                     {mensajeMiniatura[c.id] && <p role="status" className="text-xs font-semibold text-slate-700">{mensajeMiniatura[c.id]}</p>}
