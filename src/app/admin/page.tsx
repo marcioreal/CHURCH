@@ -70,10 +70,20 @@ import { PanelResumen } from "@/components/admin/PanelResumen";
 import { gruposNavegacion } from "@/components/admin/navegacion";
 import { EditorTarjetaRed } from "@/components/admin/EditorTarjetaRed";
 
+type GrupoEstudio = "colores" | "animacion" | "portada" | "redes";
+
+const GRUPOS_ESTUDIO: { id: GrupoEstudio; titulo: string }[] = [
+  { id: "colores", titulo: "Colores y letras" },
+  { id: "portada", titulo: "Portada y secciones" },
+  { id: "animacion", titulo: "Movimiento y acabado" },
+  { id: "redes", titulo: "Redes sociales" },
+];
+
 export default function AdminPage() {
   const esSuper = useRol() === "super";
   const [config, setConfig] = useState<ExtConfig>(() => obtenerPlantillaBase("evangelica"));
   const [tabActiva, setTabActiva] = useState<SeccionAdmin | "superadmin">("estadisticas");
+  const [grupoEstudio, setGrupoEstudio] = useState<GrupoEstudio>("colores");
   const [guardadoOk, setGuardadoOk] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [mensajeHero, setMensajeHero] = useState("");
@@ -454,6 +464,25 @@ export default function AdminPage() {
       setSolicitudes(anteriores);
       localStorage.setItem(STORAGE_KEY_SOLICITUDES, JSON.stringify(anteriores));
       setErrorGuardar("No se pudo actualizar la solicitud. Intenta de nuevo.");
+    }
+  }
+
+  async function borrarSolicitud(id: number) {
+    const anteriores = solicitudes;
+    const actualizadas = solicitudes.filter((s) => s.id !== id);
+    setSolicitudes(actualizadas);
+    localStorage.setItem(STORAGE_KEY_SOLICITUDES, JSON.stringify(actualizadas));
+    try {
+      const res = await fetch("/api/config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ solicitudes: actualizadas }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+    } catch {
+      setSolicitudes(anteriores);
+      localStorage.setItem(STORAGE_KEY_SOLICITUDES, JSON.stringify(anteriores));
+      setErrorGuardar("No se pudo borrar la solicitud. Intenta de nuevo.");
     }
   }
 
@@ -984,6 +1013,13 @@ export default function AdminPage() {
                   </div>
                   <input type="text" value={n.titulo} onChange={(e) => { const c = [...config.noticiasEventos]; c[idx] = { ...n, titulo: e.target.value }; setConfig({ ...config, noticiasEventos: c }); }} className="w-full px-3 py-2 rounded-xl border text-xs font-bold" />
                   <textarea rows={2} value={n.resumen} onChange={(e) => { const c = [...config.noticiasEventos]; c[idx] = { ...n, resumen: e.target.value }; setConfig({ ...config, noticiasEventos: c }); }} className="w-full px-3 py-1.5 rounded-xl border text-xs" />
+                  <button
+                    type="button"
+                    onClick={() => window.confirm(`¿Borrar "${n.titulo}"? No se puede recuperar.`) && setConfig((prev) => ({ ...prev, noticiasEventos: prev.noticiasEventos.filter((x) => x.id !== n.id) }))}
+                    className="w-full px-3 py-2 rounded-xl border border-rose-200 text-rose-700 text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" /> Borrar evento
+                  </button>
                 </div>
               ))}
             </div>
@@ -1024,9 +1060,18 @@ export default function AdminPage() {
                     <h3 className="font-bold text-sm">{s.nombre} ({s.contacto})</h3>
                     <p className="text-xs text-slate-700">{s.mensaje}</p>
                   </div>
-                  <button type="button" onClick={() => toggleAtendido(s.id)} className="px-3.5 py-2 rounded-full border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
-                    <Check className="w-3.5 h-3.5" /> {s.atendido ? "Atendido" : "Marcar atendido"}
-                  </button>
+                  <div className="flex flex-col items-end gap-2 shrink-0">
+                    <button type="button" onClick={() => toggleAtendido(s.id)} className="px-3.5 py-2 rounded-full border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+                      <Check className="w-3.5 h-3.5" /> {s.atendido ? "Atendido" : "Marcar atendido"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => window.confirm(`¿Borrar la solicitud de ${s.nombre}? No se puede recuperar.`) && borrarSolicitud(s.id)}
+                      className="px-3.5 py-2 rounded-full border border-rose-200 text-rose-700 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" /> Borrar
+                    </button>
+                  </div>
                 </div>
               ))
             )}
@@ -1038,7 +1083,22 @@ export default function AdminPage() {
             <p className="text-xs text-amber-900 bg-amber-50 rounded-2xl px-4 py-3">
               Esta pantalla es solo para diseño y formato. El contenido (textos, horarios, ministerios, redes y solicitudes) lo edita el cliente en sus pestañas.
             </p>
-            <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-4">
+            <nav aria-label="Grupos del estudio visual" className="flex flex-wrap gap-2">
+              {GRUPOS_ESTUDIO.map((g) => (
+                <button
+                  key={g.id}
+                  type="button"
+                  aria-pressed={grupoEstudio === g.id}
+                  onClick={() => setGrupoEstudio(g.id)}
+                  className={`px-4 py-2 rounded-full text-xs font-bold cursor-pointer border ${grupoEstudio === g.id ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"}`}
+                >
+                  {g.titulo}
+                </button>
+              ))}
+            </nav>
+                        {grupoEstudio === "colores" && (
+            <>
+<div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-4">
               <div className="flex items-center gap-2"><Palette className="w-5 h-5 text-amber-600" /><h2 className="text-lg font-bold">1. Paleta Cromática</h2></div>
               <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 {PALETAS_PANTONE.map((p) => (
@@ -1096,8 +1156,12 @@ export default function AdminPage() {
                 </div>
               )}
             </div>
+            </>
+            )}
 
-            <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-4">
+            {grupoEstudio === "animacion" && (
+            <>
+<div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-4">
               <div className="flex items-center gap-2"><Sparkles className="w-5 h-5 text-amber-600" /><h2 className="text-lg font-bold">3. Cinta, Animaciones & Acabados</h2></div>
               <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <label className="flex items-center gap-2 p-3 rounded-xl border text-xs font-bold cursor-pointer">
@@ -1308,8 +1372,12 @@ export default function AdminPage() {
                 </div>
               </div>
             </div>
+            </>
+            )}
 
-            <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-4">
+            {grupoEstudio === "portada" && (
+            <>
+<div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-4">
               <div className="flex items-center gap-2"><Layers className="w-5 h-5 text-amber-600" /><h2 className="text-lg font-bold">4. Secciones, Fondos en Movimiento, Fotos & Videos</h2></div>
               {estudio.modulosPortada.map((mod, idx) => {
                 const anim = mod.animacion || ANIMACION_MODULO_DEFAULT;
@@ -1420,8 +1488,12 @@ export default function AdminPage() {
                 );
               })}
             </div>
+            </>
+            )}
 
-            <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-5">
+            {grupoEstudio === "redes" && (
+            <>
+<div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-5">
               <div className="flex items-center gap-2"><Inbox className="w-5 h-5 text-amber-600" /><h2 className="text-lg font-bold">5. Redes sociales: formato</h2></div>
               <p className="text-xs text-slate-600">Aquí eliges el formato y el texto de la sección. Las redes, sus enlaces y miniaturas los edita el cliente en la pestaña "Redes sociales".</p>
               {editarTextosModulo("redes")}
@@ -1434,6 +1506,10 @@ export default function AdminPage() {
               </div>
               <p className="text-xs text-slate-600">La sección aparece en el menú cuando tiene al menos una red activa.</p>
             </div>
+            </>
+            )}
+
+
           </div>
         )}
       </main>
