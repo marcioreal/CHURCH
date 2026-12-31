@@ -25,10 +25,11 @@ import {
 import {
   ANIMACION_MODULO_DEFAULT,
   ConfiguracionComunidadData,
-  REDES_SOCIALES_CATALOGO,
   RedSocialId,
   ModoRedes,
-  RedSocialItem,
+  TarjetaRed,
+  nuevaTarjetaRed,
+  MAX_TARJETAS_REDES,
   normalizarRedes,
   ESTUDIO_VISUAL_DEFAULT,
   EfectoHoverTarjeta,
@@ -67,6 +68,7 @@ import { ControlesEfecto } from "@/components/fondos-tech/ControlesEfecto";
 import { seccionesMesh } from "@/data/comunidadData";
 import { PanelResumen } from "@/components/admin/PanelResumen";
 import { gruposNavegacion } from "@/components/admin/navegacion";
+import { EditorTarjetaRed } from "@/components/admin/EditorTarjetaRed";
 
 export default function AdminPage() {
   const esSuper = useRol() === "super";
@@ -296,32 +298,53 @@ export default function AdminPage() {
       .catch(() => setMensajeSeccion((prev) => ({ ...prev, [modId]: "No se pudo subir." })));
   }
 
-  const redesAdmin = normalizarRedes(config.redes);
+  const tarjetasRedes = normalizarRedes(config.redes).items;
   const [mensajeMiniatura, setMensajeMiniatura] = useState<Record<string, string>>({});
   // Forma funcional de setConfig: no se pierden cambios hechos mientras carga una miniatura.
-  function editarRed(red: RedSocialId, cambios: Partial<RedSocialItem>) {
+  function editarTarjeta(id: string, cambios: Partial<TarjetaRed>) {
     setConfig((prev) => {
-      const actual = normalizarRedes(prev.redes);
-      return { ...prev, redes: { items: actual.items.map((i) => (i.red === red ? { ...i, ...cambios } : i)) } };
+      const actual = normalizarRedes(prev.redes).items;
+      return { ...prev, redes: { items: actual.map((t) => (t.id === id ? { ...t, ...cambios } : t)) } };
+    });
+  }
+  function agregarTarjeta() {
+    setConfig((prev) => {
+      const actual = normalizarRedes(prev.redes).items;
+      if (actual.length >= MAX_TARJETAS_REDES) return prev;
+      return { ...prev, redes: { items: [...actual, nuevaTarjetaRed()] } };
+    });
+  }
+  function quitarTarjeta(id: string) {
+    setConfig((prev) => ({ ...prev, redes: { items: normalizarRedes(prev.redes).items.filter((t) => t.id !== id) } }));
+  }
+  function moverTarjeta(id: string, direccion: -1 | 1) {
+    setConfig((prev) => {
+      const items = [...normalizarRedes(prev.redes).items];
+      const i = items.findIndex((t) => t.id === id);
+      const j = i + direccion;
+      if (i < 0 || j < 0 || j >= items.length) return prev;
+      [items[i], items[j]] = [items[j], items[i]];
+      return { ...prev, redes: { items } };
     });
   }
   function cambiarModoRedes(modo: ModoRedes) {
     setConfig((prev) => ({ ...prev, estudioVisual: { ...(prev.estudioVisual || ESTUDIO_VISUAL_DEFAULT), redesModo: modo } }));
   }
-  function obtenerMiniatura(red: RedSocialId, url: string) {
-    setMensajeMiniatura((prev) => ({ ...prev, [red]: "Buscando miniatura..." }));
+  function obtenerMiniatura(id: string, url: string) {
+    setMensajeMiniatura((prev) => ({ ...prev, [id]: "Buscando miniatura..." }));
     fetch(`/api/miniatura?url=${encodeURIComponent(url.trim())}`)
       .then((r) => r.json())
       .then((res) => {
         if (res.ok) {
-          editarRed(red, { imagen: res.imagen });
-          setMensajeMiniatura((prev) => ({ ...prev, [red]: "Miniatura lista. Recuerda guardar los cambios." }));
+          editarTarjeta(id, { imagen: res.imagen });
+          setMensajeMiniatura((prev) => ({ ...prev, [id]: "Miniatura lista. Recuerda guardar los cambios." }));
         } else {
-          setMensajeMiniatura((prev) => ({ ...prev, [red]: res.error || "No se encontró miniatura." }));
+          setMensajeMiniatura((prev) => ({ ...prev, [id]: res.error || "No se encontró miniatura." }));
         }
       })
-      .catch(() => setMensajeMiniatura((prev) => ({ ...prev, [red]: "No se pudo consultar el enlace." })));
+      .catch(() => setMensajeMiniatura((prev) => ({ ...prev, [id]: "No se pudo consultar el enlace." })));
   }
+
   function cambiarMinisterio(id: number, cambios: Record<string, string>) {
     setConfig((prev) => ({ ...prev, ministerios: prev.ministerios.map((m) => (m.id === id ? { ...m, ...cambios } : m)) }));
   }
@@ -564,7 +587,7 @@ export default function AdminPage() {
             solicitudes={solicitudes}
             ministerios={config.ministerios}
             modulos={estudio.modulosPortada}
-            redes={redesAdmin.items}
+            redes={tarjetasRedes}
           />
         )}
 
@@ -901,51 +924,44 @@ export default function AdminPage() {
         )}
 
         {tabActiva === "redes" && (
-          <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-5">
+          <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-6">
             {editarTextosModulo("redes")}
-            <div className="flex items-center gap-2"><Inbox className="w-5 h-5 text-amber-600" /><h2 className="text-xl font-bold">Redes sociales</h2></div>
-            <p className="text-xs text-slate-600">Activa solo las redes que tiene tu iglesia (por ejemplo, Instagram y YouTube). Cada red aparece una sola vez, con su enlace y su última publicación o su perfil.</p>
+            <div className="space-y-1">
+              <h2 className="text-xl font-bold flex items-center gap-2"><Inbox className="w-5 h-5 text-amber-600" /> Redes sociales</h2>
+              <p className="text-xs text-slate-600">Agrega una tarjeta por cada enlace que quieras mostrar: una red, otra red o un sitio como un blog. Puedes guardar tarjetas sin publicarlas.</p>
+            </div>
             <p className="text-xs text-amber-800 bg-amber-50 rounded-xl px-3 py-2">
-              Miniatura: "Obtener miniatura del sitio" toma la imagen principal del enlace. Si la red la bloquea (Instagram y Facebook suelen hacerlo), pega la dirección directa de una imagen.
+              Miniatura: "Obtener miniatura del enlace" toma la imagen principal de la página. Si la red la bloquea (Instagram y Facebook suelen hacerlo), pega la dirección directa de una imagen.
             </p>
-            <div className="grid lg:grid-cols-2 gap-4">
-              {REDES_SOCIALES_CATALOGO.map((c) => {
-                const item = redesAdmin.items.find((i) => i.red === c.id);
-                if (!item) return null;
-                const faltaEnlace = item.activa && !item.url.trim();
-                return (
-                  <div key={c.id} className="p-4 rounded-2xl border space-y-3">
-                    <label className="flex items-center gap-2 text-xs font-bold">
-                      <input type="checkbox" checked={item.activa} onChange={(e) => editarRed(c.id, { activa: e.target.checked })} />
-                      {c.nombre}
-                      <span className="font-semibold text-slate-500">{item.activa ? "(se muestra)" : "(oculta)"}</span>
-                    </label>
-                    <div>
-                      <input
-                        type="text"
-                        aria-label={`Enlace de ${c.nombre}`}
-                        aria-invalid={faltaEnlace}
-                        aria-describedby={faltaEnlace ? `aviso-red-${c.id}` : undefined}
-                        placeholder="Enlace al perfil o a una publicación"
-                        value={item.url}
-                        onChange={(e) => editarRed(c.id, { url: e.target.value })}
-                        className="w-full px-3 py-2 rounded-xl border text-xs"
-                      />
-                      {faltaEnlace && <p id={`aviso-red-${c.id}`} className="mt-1 text-xs font-semibold text-rose-700">Para mostrar {c.nombre} en la web, pega su enlace.</p>}
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      <button type="button" disabled={!item.url.trim()} onClick={() => obtenerMiniatura(c.id, item.url)} className="px-3 py-2 rounded-xl border bg-white text-xs font-bold cursor-pointer disabled:opacity-40">
-                        Obtener miniatura del sitio
-                      </button>
-                    </div>
-                    <input type="text" aria-label={`Dirección de la miniatura de ${c.nombre}`} placeholder="Dirección de la miniatura" value={item.imagen} onChange={(e) => editarRed(c.id, { imagen: e.target.value })} className="w-full px-3 py-2 rounded-xl border text-xs" />
-                    {mensajeMiniatura[c.id] && <p role="status" className="text-xs font-semibold text-slate-700">{mensajeMiniatura[c.id]}</p>}
-                    <input type="text" aria-label={`Título de ${c.nombre}`} placeholder="Título (opcional)" value={item.titulo} onChange={(e) => editarRed(c.id, { titulo: e.target.value })} className="w-full px-3 py-2 rounded-xl border text-xs" />
-                    <input type="text" aria-label={`Fecha de ${c.nombre}`} placeholder="Fecha (ej. 28 dic)" value={item.fecha} onChange={(e) => editarRed(c.id, { fecha: e.target.value })} className="w-full px-3 py-2 rounded-xl border text-xs" />
-                    <textarea rows={2} aria-label={`Extracto de ${c.nombre}`} placeholder="Extracto breve (opcional)" value={item.extracto} onChange={(e) => editarRed(c.id, { extracto: e.target.value })} className="w-full px-3 py-2 rounded-xl border text-xs" />
-                  </div>
-                );
-              })}
+            {tarjetasRedes.length === 0 && (
+              <p className="text-sm text-slate-600 rounded-2xl border border-dashed border-slate-300 p-6 text-center">Aún no hay tarjetas. Usa "Agregar tarjeta" para mostrar tus redes en la portada.</p>
+            )}
+            <ol className="space-y-4">
+              {tarjetasRedes.map((t, n) => (
+                <EditorTarjetaRed
+                  key={t.id}
+                  tarjeta={t}
+                  posicion={n}
+                  total={tarjetasRedes.length}
+                  mensajeMiniatura={mensajeMiniatura[t.id]}
+                  onCambiar={(cambios) => editarTarjeta(t.id, cambios)}
+                  onSubir={() => moverTarjeta(t.id, -1)}
+                  onBajar={() => moverTarjeta(t.id, 1)}
+                  onQuitar={() => quitarTarjeta(t.id)}
+                  onObtenerMiniatura={() => obtenerMiniatura(t.id, t.url)}
+                />
+              ))}
+            </ol>
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t">
+              <button
+                type="button"
+                onClick={agregarTarjeta}
+                disabled={tarjetasRedes.length >= MAX_TARJETAS_REDES}
+                className="px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
+              >
+                <Plus className="w-3.5 h-3.5" /> Agregar tarjeta
+              </button>
+              <p className="text-xs text-slate-500">{tarjetasRedes.length} de {MAX_TARJETAS_REDES} tarjetas · {tarjetasRedes.filter((t) => t.publicada).length} publicadas</p>
             </div>
           </div>
         )}
@@ -1019,6 +1035,9 @@ export default function AdminPage() {
 
         {esSuper && tabActiva === "superadmin" && (
           <div className="space-y-6">
+            <p className="text-xs text-amber-900 bg-amber-50 rounded-2xl px-4 py-3">
+              Esta pantalla es solo para diseño y formato. El contenido (textos, horarios, ministerios, redes y solicitudes) lo edita el cliente en sus pestañas.
+            </p>
             <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-4">
               <div className="flex items-center gap-2"><Palette className="w-5 h-5 text-amber-600" /><h2 className="text-lg font-bold">1. Paleta Cromática</h2></div>
               <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -1403,7 +1422,7 @@ export default function AdminPage() {
             </div>
 
             <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-5">
-              <div className="flex items-center gap-2"><Inbox className="w-5 h-5 text-amber-600" /><h2 className="text-lg font-bold">5. Redes Sociales: cómo se muestran</h2></div>
+              <div className="flex items-center gap-2"><Inbox className="w-5 h-5 text-amber-600" /><h2 className="text-lg font-bold">5. Redes sociales: formato</h2></div>
               <p className="text-xs text-slate-600">Aquí eliges el formato y el texto de la sección. Las redes, sus enlaces y miniaturas los edita el cliente en la pestaña "Redes sociales".</p>
               {editarTextosModulo("redes")}
               <div>

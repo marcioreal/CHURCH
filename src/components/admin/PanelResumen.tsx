@@ -1,5 +1,5 @@
 import { CheckCircle2, Clock, Inbox, Share2, TrendingDown, TrendingUp, Users } from "lucide-react";
-import type { RedSocialItem, SolicitudPastoralItem } from "@/data/comunidadData";
+import type { SolicitudPastoralItem, TarjetaRed } from "@/data/comunidadData";
 
 const DIA = 86_400_000;
 
@@ -18,7 +18,7 @@ interface PanelResumenProps {
   solicitudes: SolicitudPastoralItem[];
   ministerios: { titulo: string }[];
   modulos: { id: string; nombre: string; activo: boolean }[];
-  redes: RedSocialItem[];
+  redes: TarjetaRed[];
 }
 
 export function PanelResumen({ solicitudes, ministerios, modulos, redes }: PanelResumenProps) {
@@ -50,7 +50,7 @@ export function PanelResumen({ solicitudes, ministerios, modulos, redes }: Panel
   const maxTipo = Math.max(1, ...tipos.map(([, c]) => c));
 
   const seccionesVisibles = modulos.filter((m) => m.activo).length;
-  const redesActivas = redes.filter((r) => r.activa && r.url.trim()).length;
+  const redesActivas = redes.filter((r) => r.publicada && r.url.trim()).length;
   const pendientesRecientes = [...pendientes].sort((a, b) => a.id - b.id).slice(0, 5);
 
   const kpis = [
@@ -155,7 +155,7 @@ export function PanelResumen({ solicitudes, ministerios, modulos, redes }: Panel
               <dd className="mt-1 text-xl font-bold tabular-nums">{ministerios.length}</dd>
             </div>
             <div className="p-3 rounded-2xl bg-slate-50">
-              <dt className="text-slate-500 flex items-center gap-1.5"><Share2 className="w-3.5 h-3.5" aria-hidden="true" /> Redes activas</dt>
+              <dt className="text-slate-500 flex items-center gap-1.5"><Share2 className="w-3.5 h-3.5" aria-hidden="true" /> Tarjetas publicadas</dt>
               <dd className="mt-1 text-xl font-bold tabular-nums">{redesActivas} <span className="text-xs font-semibold text-slate-500">de {redes.length}</span></dd>
             </div>
             <div className="p-3 rounded-2xl bg-slate-50 col-span-2">

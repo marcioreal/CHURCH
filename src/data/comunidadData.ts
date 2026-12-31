@@ -71,55 +71,91 @@ export const REDES_SOCIALES_CATALOGO: { id: RedSocialId; nombre: string }[] = [
   { id: "x", nombre: "X" },
 ];
 
-/** Una entrada por red: la última publicación (o el perfil) que muestra la web. */
-export interface RedSocialItem {
-  red: RedSocialId;
-  /** Solo se muestran las redes activas; cada iglesia activa las que tiene. */
-  activa: boolean;
-  /** Enlace a la publicación o al perfil. */
+/** Una tarjeta de la sección de redes: de una red del catálogo, o "otra" con nombre propio (blog, WhatsApp...). */
+export interface TarjetaRed {
+  id: string;
+  red: RedSocialId | "otra";
+  /** Nombre que se muestra cuando red es "otra". */
+  nombreOtra: string;
+  /** Si es false, la tarjeta se guarda pero no aparece en la web. */
+  publicada: boolean;
   url: string;
   titulo: string;
   fecha: string;
   extracto: string;
-  /** Miniatura: se obtiene del sitio o se sube a mano. */
+  /** Miniatura: se obtiene del enlace o se pega a mano. */
   imagen: string;
 }
 
-/** Lista de redes de la iglesia. La edita el cliente en la pestaña "Redes sociales". */
+/** Lista de tarjetas de redes. La edita el cliente en la pestaña "Redes sociales". */
 export interface RedesSocialesConfig {
-  items: RedSocialItem[];
+  items: TarjetaRed[];
 }
 
 export type ModoRedes = "seccion" | "pie";
 
-/** Formato anterior (varias publicaciones por red). Solo se usa para migrar datos guardados. */
-export interface RedesSocialesLegadas {
-  modo?: string;
-  items?: Array<Partial<RedSocialItem> & { publicaciones?: Array<Partial<RedSocialItem> & { id?: string }>; publicacionDestacada?: string }>;
+export const MAX_TARJETAS_REDES = 12;
+
+let contadorTarjetas = 0;
+/** Tarjeta nueva, sin red elegida y sin publicar hasta que el cliente la complete. */
+export function nuevaTarjetaRed(): TarjetaRed {
+  contadorTarjetas += 1;
+  return {
+    id: `t${Date.now().toString(36)}${contadorTarjetas}`,
+    red: "" as RedSocialId | "otra",
+    nombreOtra: "",
+    publicada: false,
+    url: "",
+    titulo: "",
+    fecha: "",
+    extracto: "",
+    imagen: "",
+  };
 }
 
-/** Normaliza la lista: siempre una entrada por red del catálogo, y migra el formato anterior. */
+/** Formato anterior: una entrada por red (activa) o varias publicaciones por red. Solo para migrar. */
+type RedLegada = Partial<Omit<TarjetaRed, "publicada">> & {
+  activa?: boolean;
+  publicada?: boolean;
+  publicaciones?: Array<Partial<TarjetaRed> & { id?: string }>;
+  publicacionDestacada?: string;
+};
+
+export interface RedesSocialesLegadas {
+  modo?: string;
+  items?: RedLegada[];
+}
+
+/** Normaliza la lista de tarjetas y migra los formatos anteriores. Sin datos, la lista va vacía. */
 export function normalizarRedes(r?: { items?: unknown } | null): RedesSocialesConfig {
-  const guardadas = (Array.isArray(r?.items) ? r!.items : []) as RedesSocialesLegadas["items"];
-  return {
-    items: REDES_SOCIALES_CATALOGO.map(({ id }) => {
-      const previa = guardadas?.find((i) => i && i.red === id);
-      // Formato anterior: la publicación elegida pasa a ser la entrada de la red.
-      const elegida = previa?.publicaciones?.length
-        ? previa.publicaciones.find((p) => p.id === previa.publicacionDestacada) ?? previa.publicaciones[0]
-        : undefined;
-      const f = { ...previa, ...elegida };
-      return {
-        red: id,
-        activa: Boolean(previa?.activa),
-        url: String(f.url ?? ""),
-        titulo: String(f.titulo ?? ""),
-        fecha: String(f.fecha ?? ""),
-        extracto: String(f.extracto ?? ""),
-        imagen: String(f.imagen ?? ""),
-      };
-    }),
-  };
+  const lista = Array.isArray(r?.items) ? (r!.items as RedLegada[]) : [];
+  const items: TarjetaRed[] = [];
+  lista.forEach((previa, i) => {
+    if (!previa || typeof previa !== "object") return;
+    const elegida = previa.publicaciones?.length
+      ? previa.publicaciones.find((p) => p.id === previa.publicacionDestacada) ?? previa.publicaciones[0]
+      : undefined;
+    const f = { ...previa, ...elegida };
+    const red = REDES_SOCIALES_CATALOGO.some((c) => c.id === f.red) || f.red === "otra" ? (f.red as RedSocialId | "otra") : ("" as RedSocialId | "otra");
+    const publicada = typeof f.publicada === "boolean" ? f.publicada : Boolean(previa.activa);
+    const url = String(f.url ?? "");
+    // Formato anterior: cada red tenía una entrada aunque estuviera vacía. Esas no son tarjetas.
+    // Las tarjetas nuevas (con "publicada") se conservan siempre, aunque el cliente aún no las haya completado.
+    const legada = typeof f.publicada !== "boolean";
+    if (legada && !previa.activa && !url.trim()) return;
+    items.push({
+      id: typeof previa.id === "string" && previa.id ? previa.id : `${red || "tarjeta"}-${i}`,
+      red,
+      nombreOtra: String(f.nombreOtra ?? ""),
+      publicada,
+      url,
+      titulo: String(f.titulo ?? ""),
+      fecha: String(f.fecha ?? ""),
+      extracto: String(f.extracto ?? ""),
+      imagen: String(f.imagen ?? ""),
+    });
+  });
+  return { items: items.slice(0, MAX_TARJETAS_REDES) };
 }
 
 export type EstiloEventosTipo =
