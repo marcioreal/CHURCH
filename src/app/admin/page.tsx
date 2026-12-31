@@ -82,8 +82,11 @@ export default function AdminPage() {
   const sinGuardar = publicado !== "" && JSON.stringify(config) !== publicado;
 
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY_CMS);
-    setConfig(hidratarConfiguracion(saved));
+    // Copia vieja de versiones anteriores: ya no se usa, así que se elimina.
+    try {
+      localStorage.removeItem(STORAGE_KEY_CMS);
+    } catch {}
+    setConfig(hidratarConfiguracion(null));
     try {
       const rawSol = localStorage.getItem(STORAGE_KEY_SOLICITUDES);
       if (rawSol) setSolicitudes(JSON.parse(rawSol));
@@ -96,7 +99,6 @@ export default function AdminPage() {
           const remota = hidratarConfiguracion(JSON.stringify(data.config));
           setConfig(remota);
           setPublicado(JSON.stringify(remota));
-          localStorage.setItem(STORAGE_KEY_CMS, JSON.stringify(remota));
         }
         if (Array.isArray(data?.solicitudes)) {
           setSolicitudes(data.solicitudes);
@@ -429,9 +431,6 @@ export default function AdminPage() {
         );
         return;
       }
-      // Solo se copia en este navegador después de que el servidor confirmó el guardado.
-      localStorage.setItem(STORAGE_KEY_CMS, JSON.stringify(config));
-      window.dispatchEvent(new StorageEvent("storage", { key: STORAGE_KEY_CMS }));
       setPublicado(JSON.stringify(config));
       setGuardadoOk(true);
       setTimeout(() => setGuardadoOk(false), 3200);

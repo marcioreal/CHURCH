@@ -24,7 +24,6 @@ import {
   MinisterioItem,
   ModuloPortadaConfig,
   NoticiaEventoItem,
-  STORAGE_KEY_CMS,
   SolicitudPastoralItem,
   TipoFondoHero,
   hidratarConfiguracion,
@@ -101,15 +100,8 @@ export default function Portada({ inicial }: { inicial: string | null }) {
       if (hidratada.ministerios.length) setAcordeonAbierto((p) => p ?? hidratada.ministerios[0].id);
     };
 
-    const syncLocal = () => aplicar(hidratarConfiguracion(localStorage.getItem(STORAGE_KEY_CMS)));
-    // Lo publicado en el servidor manda; lo local solo se usa si aún no hay nada guardado.
-    if (inicial) aplicar(hidratarConfiguracion(inicial));
-    else syncLocal();
-
-    const onStorage = (e: StorageEvent) => e.key === STORAGE_KEY_CMS && syncLocal();
-    window.addEventListener("storage", onStorage);
-
-    return () => window.removeEventListener("storage", onStorage);
+    // La fuente de verdad es lo publicado en el servidor. Sin configuración publicada, se usan los valores por defecto.
+    aplicar(hidratarConfiguracion(inicial ?? null));
   }, [inicial]);
 
   useEffect(() => {
